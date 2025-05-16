@@ -1,0 +1,12 @@
+/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/bin/Debug/net9.0/Domain.deps.json
+/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/bin/Debug/net9.0/Domain.dll
+/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/bin/Debug/net9.0/Domain.pdb
+/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/Debug/net9.0/Domain.GeneratedMSBuildEditorConfig.editorconfig
+/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/Debug/net9.0/Domain.AssemblyInfoInputs.cache
+/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/Debug/net9.0/Domain.AssemblyInfo.cs
+/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/Debug/net9.0/Domain.csproj.CoreCompileInputs.cache
+/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/Debug/net9.0/Domain.sourcelink.json
+/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/Debug/net9.0/Domain.dll
+/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/Debug/net9.0/refint/Domain.dll
+/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/Debug/net9.0/Domain.pdb
+/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/Debug/net9.0/ref/Domain.dll
