@@ -10,3 +10,4 @@
 /home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/Debug/net9.0/refint/Domain.dll
 /home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/Debug/net9.0/Domain.pdb
 /home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/Debug/net9.0/ref/Domain.dll
+/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/Debug/net9.0/Domain.csproj.AssemblyReference.cache

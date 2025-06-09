@@ -100,3 +100,11 @@
 /home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/obj/Debug/net9.0/DomainTests.pdb
 /home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/obj/Debug/net9.0/DomainTests.genruntimeconfig.cache
 /home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/obj/Debug/net9.0/ref/DomainTests.dll
+/home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/bin/Debug/net9.0/Microsoft.Extensions.DependencyInjection.dll
+/home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/bin/Debug/net9.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll
+/home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/bin/Debug/net9.0/Castle.Core.dll
+/home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/bin/Debug/net9.0/Moq.dll
+/home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/bin/Debug/net9.0/System.Diagnostics.EventLog.dll
+/home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/bin/Debug/net9.0/runtimes/win/lib/net6.0/System.Diagnostics.EventLog.Messages.dll
+/home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/bin/Debug/net9.0/runtimes/win/lib/net6.0/System.Diagnostics.EventLog.dll
+/home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/bin/Debug/net9.0/xunit.runner.json
