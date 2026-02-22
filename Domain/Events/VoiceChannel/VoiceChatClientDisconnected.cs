@@ -1,24 +1,25 @@
-using Domain.Aggregates.ClientAggregate;
-using Domain.Aggregates.VoiceChatAggregate;
+using Domain.Aggregates.Client;
+using Domain.Entities.VoiceChat;
 
 namespace Domain.Events;
 
-public enum VoiceChatConnectionStateEventType
+/// <summary>
+/// Состояния подключения к голосовому чату
+/// </summary>
+public enum VoiceChatConnectionState
 {
     CONNECTED,
     DISCONNECTED
 }
-public record VoiceChatConnectionStateEvent : IDomainEvent
-{
-    public VoiceChatId voiceChatId { get; }
 
-    public ClientId clientId { get; }
-
-    public VoiceChatConnectionStateEventType eventType { get; }
-    public VoiceChatConnectionStateEvent(VoiceChatId voiceChatId, ClientId clientId, VoiceChatConnectionStateEventType eventType)
-    {
-        this.voiceChatId = voiceChatId;
-        this.clientId = clientId;
-        this.eventType = eventType;
-    }
-}
+/// <summary>
+/// Событие изменения подключения к голосовому чату
+/// </summary>
+/// <param name="VoiceChatId">идентификатор голосового чата</param>
+/// <param name="ClientId">идентификатор клиента</param>
+/// <param name="ConnectionState">состояния подключения</param>
+public record VoiceChatConnectionStateEvent(
+    IVoiceChatId VoiceChatId,
+    ClientId ClientId,
+    VoiceChatConnectionState ConnectionState)
+    : IDomainEvent;

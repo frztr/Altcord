@@ -1,12 +1,10 @@
-using Domain.Aggregates.MessageAggregate;
+using Domain.Aggregates.Message;
 
 namespace Domain.Repositories;
 
-public interface IMessageRepository
+/// <summary>
+/// Репозиторий для <see cref="Message"/>
+/// </summary>
+public interface IMessageRepository : IRepository<MessageId, Message>
 {
-    public Message GetById(MessageId messageId);
-
-    public void Save(Message message);
-
-    public void Add(Message message);
 }

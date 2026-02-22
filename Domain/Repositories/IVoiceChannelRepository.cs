@@ -1,14 +1,10 @@
-using Domain.Aggregates.VoiceChannelAggregate;
+using Domain.Aggregates.VoiceChannel;
 
 namespace Domain.Repositories;
 
-public interface IVoiceChannelRepository
+/// <summary>
+/// Репозиторий для <see cref="VoiceChannel"/>
+/// </summary>
+public interface IVoiceChannelRepository : IRepository<VoiceChannelId, VoiceChannel>
 {
-    public VoiceChannelId getNextId();
-
-    public void Add(VoiceChannel voiceChannel);
-
-    public void Delete(VoiceChannel voiceChannel);
-
-    public void Save(VoiceChannel voiceChannel);
 }

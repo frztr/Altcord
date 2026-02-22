@@ -1,10 +1,10 @@
-using Domain.Aggregates.ClientAggregate;
+using Domain.Aggregates.Client;
 
 namespace Domain.Repositories;
 
-public interface IClientRepository
+/// <summary>
+/// Репозиторий для <see cref="Client"/>
+/// </summary>
+public interface IClientRepository : IRepository<ClientId, Client>
 {
-    public Client getById(ClientId id);
-
-    public void Save(Client client);
 }

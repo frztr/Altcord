@@ -1,49 +1,65 @@
-using Domain.Aggregates.ChatAggregate;
-using Domain.Aggregates.MessageAggregate;
-using Domain.Aggregates.UserAggregate;
-using Domain.Events;
+using Domain.Aggregates.Server;
+using Domain.Aggregates.User;
+using Domain.Entities;
+using Domain.Entities.Channel;
+using Domain.Utils;
 
-namespace Domain.Aggregates.TextChannelAggregate;
+namespace Domain.Aggregates.TextChannel;
 
-public class TextChannelId : AbstractIdentity<Guid>
+/// <summary>
+/// Идентификатор текстового канала
+/// </summary>
+public class TextChannelId : AbstractIdentity<Guid>, IChannelId
 {
+    /// <summary>
+    /// Конструктор
+    /// </summary>
+    /// <param name="id">идентификатор</param>
     public TextChannelId(Guid id) : base(id)
     {
     }
 }
-public class TextChannel
+
+/// <summary>
+/// Текстовый канал
+/// </summary>
+public class TextChannel : Channel
 {
-    public TextChannelId Id { get; set; }
-
-    public string Name { get; set; }
-
-    public ChatId ChatId { get; set; }
-
-    public bool isPrivate { get; set; }
-
-    public List<UserId> Users { get; set; }
-
-    public TextChannel(
-        TextChannelId id,
-        string name,
-        ChatId chatId
-    )
+    /// <summary>
+    /// Конструктор текстового канала
+    /// </summary>
+    /// <param name="channelId">идентификатор канала</param>
+    /// <param name="name">название текстового канала</param>
+    /// <param name="serverId">идентификатор сервера</param>
+    /// <param name="isPrivate">флаг частного канала</param>
+    /// <param name="allowedUsers">список идентификаторов допущенных пользователей</param>
+    private TextChannel(IChannelId channelId, string name, ServerId serverId, bool isPrivate = false,
+        List<UserId>? allowedUsers = null) : base(channelId, name, serverId, isPrivate, allowedUsers)
     {
-        this.Id = id;
-        this.Name = name;
-        this.ChatId = chatId;
     }
 
-    public void SendMessage(User user, string text = "", List<MessageAttachment> attachments = null)
-    {
-        if (isPrivate && !Users.Contains(user.Id))
-            throw new Exception("Пользователь не имеет права отправлять сообщения в данном канале.");
-        DomainEventPublisher.Run(new TextChannelMessageSentEvent(
-            this.Id,
-            user.Id,
-            text,
-            attachments
-        ));
+    public TextChannelId Id => (TextChannelId)ChannelId;
 
+    /// <summary>
+    /// Создание текстового канала
+    /// </summary>
+    /// <param name="id">идентификатор канала</param>
+    /// <param name="name">название текстового канала</param>
+    /// <param name="serverId">идентификатор сервера</param>
+    /// <param name="isPrivate">флаг частного канала</param>
+    /// <param name="allowedUsers">список идентификаторов допущенных пользователей</param>
+    /// <returns>результат создания текстового канала</returns>
+    public static Result<TextChannel> Create(
+        TextChannelId id,
+        string name,
+        ServerId serverId,
+        bool isPrivate = false,
+        List<UserId>? allowedUsers = null)
+    {
+        var baseValidation = ValidateBaseProps(id, serverId, name);
+        if (baseValidation.IsFailure)
+            return Result<TextChannel>.Failure(baseValidation.Error);
+        var textChannel = new TextChannel(id, name, serverId, isPrivate, allowedUsers);
+        return Result<TextChannel>.Success(textChannel);
     }
 }

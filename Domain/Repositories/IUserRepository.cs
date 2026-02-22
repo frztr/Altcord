@@ -1,8 +1,10 @@
-using Domain.Aggregates.UserAggregate;
+using Domain.Aggregates.User;
 
 namespace Domain.Repositories;
 
-public interface IUserRepository
+/// <summary>
+/// Репозиторий для <see cref="IUserRepository"/>
+/// </summary>
+public interface IUserRepository : IRepository<UserId, User>
 {
-    public User getById(UserId userId);
 }

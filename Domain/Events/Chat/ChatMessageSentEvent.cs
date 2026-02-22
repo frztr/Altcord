@@ -1,29 +1,20 @@
-using Domain.Aggregates.ChatAggregate;
-using Domain.Aggregates.MessageAggregate;
-using Domain.Aggregates.UserAggregate;
+using Domain.Aggregates.Chat;
+using Domain.Aggregates.Message;
+using Domain.Aggregates.User;
 
-namespace Domain.Events;
+namespace Domain.Events.Chat;
 
-public class ChatMessageSentEvent : IDomainEvent
+/// <summary>
+/// Событие отправки сообщения в чат
+/// </summary>
+/// <param name="ChatId">идентификатор чата</param>
+/// <param name="UserId">идентификатор пользователя</param>
+/// <param name="Text">текст сообщения</param>
+/// <param name="Attachments">список вложений</param>
+public record ChatMessageSentEvent(
+    IChatId ChatId,
+    UserId UserId,
+    string Text = "",
+    List<MessageAttachment>? Attachments = null) : IDomainEvent
 {
-    public ChatId ChatId { get; set; }
-
-    public UserId UserId { get; set; }
-
-    public string Text { get; set; }
-
-    public List<MessageAttachment> Attachments { get; set; }
-
-    public ChatMessageSentEvent(
-        ChatId chatId,
-        UserId userId,
-        string text = "",
-        List<MessageAttachment> attachments = null
-    )
-    {
-        this.ChatId = chatId;
-        this.UserId = userId;
-        this.Text = text;
-        this.Attachments = attachments;
-    }
 }

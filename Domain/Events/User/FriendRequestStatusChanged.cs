@@ -1,7 +1,10 @@
-using Domain.Aggregates.UserAggregate;
+using Domain.Aggregates.User;
 
-namespace Domain.Events;
+namespace Domain.Events.User;
 
+/// <summary>
+/// Статус запроса в друзья
+/// </summary>
 public enum FriendRequestStatus
 {
     SENT,
@@ -10,16 +13,11 @@ public enum FriendRequestStatus
     CANCELED
 }
 
-public class FriendRequestStatusChanged : IDomainEvent
-{
-    public UserId From { get; }
-    public UserId To { get; }
-
-    public FriendRequestStatus Status { get; }
-    public FriendRequestStatusChanged(UserId from, UserId to, FriendRequestStatus status)
-    {
-        this.From = from;
-        this.To = to;
-        this.Status = status;
-    }
-}
+/// <summary>
+/// Событие изменения статуса запроса в друзья
+/// </summary>
+/// <param name="From">идентификатор отправителя</param>
+/// <param name="To">идентификатор получателя запроса</param>
+/// <param name="Status">статус запроса</param>
+public record FriendRequestStatusChanged(UserId From, UserId To, FriendRequestStatus Status) : IDomainEvent
+{}

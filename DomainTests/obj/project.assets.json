@@ -1189,11 +1189,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/DomainTests.csproj",
+      "projectUniqueName": "/home/forezzzter/projects/Altcord/Altcord/DomainTests/DomainTests.csproj",
       "projectName": "DomainTests",
-      "projectPath": "/home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/DomainTests.csproj",
+      "projectPath": "/home/forezzzter/projects/Altcord/Altcord/DomainTests/DomainTests.csproj",
       "packagesPath": "/home/forezzzter/.nuget/packages/",
-      "outputPath": "/home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/obj/",
+      "outputPath": "/home/forezzzter/projects/Altcord/Altcord/DomainTests/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/home/forezzzter/.nuget/NuGet/NuGet.Config"
@@ -1208,8 +1208,8 @@
         "net9.0": {
           "targetAlias": "net9.0",
           "projectReferences": {
-            "/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/Domain.csproj": {
-              "projectPath": "/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/Domain.csproj"
+            "/home/forezzzter/projects/Altcord/Altcord/Domain/Domain.csproj": {
+              "projectPath": "/home/forezzzter/projects/Altcord/Altcord/Domain/Domain.csproj"
             }
           }
         }
@@ -1224,7 +1224,7 @@
         "auditLevel": "low",
         "auditMode": "direct"
       },
-      "SdkAnalysisLevel": "9.0.200"
+      "SdkAnalysisLevel": "9.0.300"
     },
     "frameworks": {
       "net9.0": {
@@ -1267,7 +1267,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/home/forezzzter/.dotnet/sdk/9.0.200/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "/home/forezzzter/.dotnet/sdk/9.0.305/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

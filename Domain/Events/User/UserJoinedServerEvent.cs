@@ -1,20 +1,13 @@
-using Domain.Aggregates.ServerAggregate;
-using Domain.Aggregates.UserAggregate;
+using Domain.Aggregates.Server;
+using Domain.Aggregates.User;
 
-namespace Domain.Events;
+namespace Domain.Events.User;
 
-public class UserJoinedServerEvent : IDomainEvent
-{
-    public UserId UserId { get; set; }
-
-    public ServerId ServerId { get; set; }
-
-    public UserJoinedServerEvent(
-        UserId userId,
-        ServerId serverId
-    )
-    {
-        this.UserId = userId;
-        this.ServerId = serverId;
-    }
-}
+/// <summary>
+/// Событие присоединения пользователя к серверу
+/// </summary>
+/// <param name="UserId">идентификатор пользователя</param>
+/// <param name="ServerId">идентификатор сервера</param>
+public record UserJoinedServerEvent(
+    UserId UserId,
+    ServerId ServerId) : IDomainEvent {}

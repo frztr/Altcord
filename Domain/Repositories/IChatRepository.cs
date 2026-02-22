@@ -1,14 +1,10 @@
-using Domain.Aggregates.ChatAggregate;
+using Domain.Aggregates.Chat;
 
 namespace Domain.Repositories;
 
-public interface IChatRepository
+/// <summary>
+/// Репозиторий для <see cref="IChat"/>
+/// </summary>
+public interface IChatRepository : IRepository<IChatId, IChat>
 {
-    public Chat GetById(ChatId id);
-    public ChatId getNextId();
-
-    public void Add(Chat chat);
-
-    public void Delete(Chat chat);
-    
 }

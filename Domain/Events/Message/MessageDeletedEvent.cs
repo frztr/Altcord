@@ -1,13 +1,11 @@
-using Domain.Aggregates.MessageAggregate;
+using Domain.Aggregates.Message;
 
-namespace Domain.Events;
+namespace Domain.Events.Message;
 
-public class MessageDeletedEvent : IDomainEvent
+/// <summary>
+/// Событие удаления сообщения
+/// </summary>
+/// <param name="MessageId">Идентификатор сообщения</param>
+public record MessageDeletedEvent(MessageId MessageId) : IDomainEvent
 {
-    public MessageId Id { get; }
-
-    public MessageDeletedEvent(MessageId messageId)
-    {
-        this.Id = messageId;
-    }
 }

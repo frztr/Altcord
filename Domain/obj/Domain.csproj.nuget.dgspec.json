@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/Domain.csproj": {}
+    "/home/forezzzter/projects/Altcord/Altcord/Domain/Domain.csproj": {}
   },
   "projects": {
-    "/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/Domain.csproj": {
+    "/home/forezzzter/projects/Altcord/Altcord/Domain/Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/Domain.csproj",
+        "projectUniqueName": "/home/forezzzter/projects/Altcord/Altcord/Domain/Domain.csproj",
         "projectName": "Domain",
-        "projectPath": "/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/Domain.csproj",
+        "projectPath": "/home/forezzzter/projects/Altcord/Altcord/Domain/Domain.csproj",
         "packagesPath": "/home/forezzzter/.nuget/packages/",
-        "outputPath": "/home/forezzzter/Рабочий стол/Altcord/Altcord/Domain/obj/",
+        "outputPath": "/home/forezzzter/projects/Altcord/Altcord/Domain/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/home/forezzzter/.nuget/NuGet/NuGet.Config"
@@ -29,6 +29,7 @@
           }
         },
         "warningProperties": {
+          "allWarningsAsErrors": true,
           "warnAsError": [
             "NU1605"
           ]
@@ -38,15 +39,27 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.200"
+        "SdkAnalysisLevel": "9.0.300"
       },
       "frameworks": {
         "net9.0": {
           "targetAlias": "net9.0",
           "dependencies": {
+            "Microsoft.CodeAnalysis.NetAnalyzers": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[10.0.101, )"
+            },
             "Microsoft.Extensions.DependencyInjection": {
               "target": "Package",
               "version": "[9.0.5, )"
+            },
+            "Nullable": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[1.3.1, )"
             }
           },
           "imports": [
@@ -65,7 +78,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/home/forezzzter/.dotnet/sdk/9.0.200/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "/home/forezzzter/.dotnet/sdk/9.0.305/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

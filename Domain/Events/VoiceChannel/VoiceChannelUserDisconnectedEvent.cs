@@ -1,19 +1,15 @@
-using Domain.Aggregates.ClientAggregate;
-using Domain.Aggregates.VoiceChannelAggregate;
+using Domain.Aggregates.Client;
+using Domain.Aggregates.VoiceChannel;
 
 namespace Domain.Events;
 
-public class VoiceChannelUserDisconnectedEvent : IDomainEvent
+/// <summary>
+/// Событие отключения от голосового канала
+/// </summary>
+/// <param name="VoiceChannelId">идентификатор голосового канала</param>
+/// <param name="ClientId">идентификатор клиента</param>
+public record VoiceChannelUserDisconnectedEvent(
+    VoiceChannelId VoiceChannelId,
+    ClientId ClientId) : IDomainEvent
 {
-    public VoiceChannelId VoiceChannelId { get; set; }
-
-    public ClientId ClientId { get; set; }
-    public VoiceChannelUserDisconnectedEvent(
-        VoiceChannelId voiceChannelId,
-        ClientId clientId
-    )
-    {
-        this.ClientId = clientId;
-        this.VoiceChannelId = voiceChannelId;
-    }
 }

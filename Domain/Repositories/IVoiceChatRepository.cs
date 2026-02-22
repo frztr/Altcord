@@ -1,14 +1,10 @@
-using Domain.Aggregates.VoiceChatAggregate;
+using Domain.Entities.VoiceChat;
 
 namespace Domain.Repositories;
 
-public interface IVoiceChatRepository
+/// <summary>
+/// Репозиторий для <see cref="IVoiceChat"/>
+/// </summary>
+public interface IVoiceChatRepository : IRepository<IVoiceChatId, IVoiceChat>
 {
-    public VoiceChat getById(VoiceChatId id);
-
-    public void Save(VoiceChat voiceChat);
-
-    public VoiceChatId getNextId();
-
-    public void Add(VoiceChat voiceChat);
 }

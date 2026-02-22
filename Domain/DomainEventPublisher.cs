@@ -1,25 +1,37 @@
-using System.Text.Json;
 using Domain.Events;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Domain;
 
+/// <summary>
+/// Менеджер публикации доменных событий
+/// </summary>
 public class DomainEventPublisher
 {
-    private static IServiceProvider _provider;
+    private static IServiceProvider _provider = null!;
 
-    private static bool Initialized = false;
+    private static bool _initialized;
 
+    /// <summary>
+    /// Инициализация менеджера
+    /// </summary>
+    /// <param name="provider">провайдер сервисов DI</param>
     public static void Init(IServiceProvider provider)
     {
-        // if (!Initialized)
+        if (!_initialized)
         {
             _provider = provider;
-            // Initialized = true;
+            _initialized = true;
         }
     }
-    public static void Run<T>(T _event) where T : IDomainEvent
+
+    /// <summary>
+    /// Опубликовать событие в домене
+    /// </summary>
+    /// <param name="event">событие</param>
+    /// <typeparam name="T">тип события</typeparam>
+    public static void Publish<T>(T @event) where T : IDomainEvent
     {
-        _provider.GetServices<IHandler<T>>().ToList().ForEach(x => x.Handle(_event));
+        _provider.GetServices<ISubscriber<T>>().ToList().ForEach(x => x.Handle(@event));
     }
 }

@@ -1,14 +1,10 @@
-using Domain.Aggregates.TextChannelAggregate;
+using Domain.Aggregates.TextChannel;
 
-public interface ITextChannelRepository
+namespace Domain.Repositories;
+
+/// <summary>
+/// Репозиторий для <see cref="TextChannel"/>
+/// </summary>
+public interface ITextChannelRepository : IRepository<TextChannelId, TextChannel>
 {
-    public void getById(TextChannelId id);
-
-    public TextChannelId getNextId();
-
-    public void Add(TextChannel textChannel);
-
-    public void Remove(TextChannel textChannel);
-
-    public void Save(TextChannel textChannel);
 }

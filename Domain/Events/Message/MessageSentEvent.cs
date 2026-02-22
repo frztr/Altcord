@@ -1,37 +1,65 @@
-using Domain.Aggregates.ChatAggregate;
-using Domain.Aggregates.MessageAggregate;
-using Domain.Aggregates.UserAggregate;
-using Domain.Events;
+using Domain.Aggregates.Chat;
+using Domain.Aggregates.Message;
+using Domain.Aggregates.User;
 
+namespace Domain.Events.Message;
+
+/// <summary>
+/// Событие отправки сообщения сообщения
+/// </summary>
 public class MessageSentEvent : IDomainEvent
 {
-    public ChatId ChatId { get; set; }
+    /// <summary>
+    /// Идентификатор чата
+    /// </summary>
+    public IChatId ChatId { get; }
 
-    public UserId UserId { get; set; }
+    /// <summary>
+    /// Идентификатор пользователя
+    /// </summary>
+    public UserId UserId { get;  }
 
-    public string Text { get; set; }
+    /// <summary>
+    /// Текст сообщения
+    /// </summary>
+    public string? Text { get;  }
 
-    public List<MessageAttachment> Attachments { get; set; }
-
+    /// <summary>
+    /// Список вложений
+    /// </summary>
+    public List<MessageAttachment>? Attachments { get; }
+    
+    /// <summary>
+    /// Событие отправки текстового сообщения
+    /// </summary>
+    /// <param name="chatId">идентификатор чата</param>
+    /// <param name="user">идентификатор пользователя</param>
+    /// <param name="text">текст сообщения</param>
     public MessageSentEvent(
-        ChatId chatId,
+        IChatId chatId,
         UserId user,
         string text
     )
     {
-        this.ChatId = chatId;
-        this.UserId = user;
-        this.Text = text;
+        ChatId = chatId;
+        UserId = user;
+        Text = text;
     }
 
+    /// <summary>
+    /// Событие отправки сообщения
+    /// </summary>
+    /// <param name="chatId">идентификатор чата</param>
+    /// <param name="user">идентификатор пользователя</param>
+    /// <param name="attachments">список вложений</param>
     public MessageSentEvent(
-        ChatId chatId,
+        IChatId chatId,
         UserId user,
         List<MessageAttachment> attachments
     )
     {
-        this.ChatId = chatId;
-        this.UserId = user;
-        this.Attachments = attachments;
+        ChatId = chatId;
+        UserId = user;
+        Attachments = attachments;
     }
 }

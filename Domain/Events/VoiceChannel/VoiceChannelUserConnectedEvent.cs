@@ -1,20 +1,14 @@
-using Domain.Aggregates.ClientAggregate;
-using Domain.Aggregates.VoiceChannelAggregate;
-using Domain.Aggregates.VoiceChatAggregate;
-using Domain.Events;
+using Domain.Aggregates.Client;
+using Domain.Aggregates.VoiceChannel;
 
-public class VoiceChannelUserConnectedEvent : IDomainEvent
-{
-    public VoiceChannelId VoiceChannelId { get; set; }
+namespace Domain.Events.VoiceChannel;
 
-    public ClientId ClientId { get; set; }
-
-    public VoiceChannelUserConnectedEvent(
-        VoiceChannelId voiceChannelId,
-        ClientId clientId
-    )
-    {
-        this.ClientId = clientId;
-        this.VoiceChannelId = voiceChannelId;
-    }
-}
+/// <summary>
+/// Событие подключения пользователя к голосовому каналу
+/// </summary>
+/// <param name="VoiceChannelId">идентификатор голосового канала</param>
+/// <param name="ClientId">идентификатор клиента</param>
+public record VoiceChannelUserConnectedEvent(
+    VoiceChannelId VoiceChannelId,
+    ClientId ClientId) : IDomainEvent
+{}

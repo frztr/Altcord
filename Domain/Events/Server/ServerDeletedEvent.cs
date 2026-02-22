@@ -1,12 +1,9 @@
-using Domain.Aggregates.ServerAggregate;
-using Domain.Events;
+using Domain.Aggregates.Server;
 
-public class ServerDeletedEvent : IDomainEvent
-{
-    public ServerId ServerId { get; set; }
+namespace Domain.Events.Server;
 
-    public ServerDeletedEvent(ServerId serverId)
-    {
-        this.ServerId = serverId;
-    }
-}
+/// <summary>
+/// Событие удаления сервера
+/// </summary>
+/// <param name="ServerId">идентификатор сервера</param>
+public record ServerDeletedEvent(ServerId ServerId) : IDomainEvent {}

@@ -1,12 +1,10 @@
-using Domain.Aggregates.ServerAggregate;
+using Domain.Aggregates.Server;
 
 namespace Domain.Repositories;
 
-public interface IServerRepository
+/// <summary>
+/// Репозиторий для <see cref="Server"/>
+/// </summary>
+public interface IServerRepository : IRepository<ServerId, Server>
 {
-    public ServerId getNextId();
-    public Server getById(ServerId serverId);
-    public IEnumerable<Server> getByIds(IEnumerable<ServerId> serverIds);
-
-    public void Add(Server server);
 }

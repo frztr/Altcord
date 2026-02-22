@@ -1,5 +1,11 @@
-using Domain.Aggregates.VoiceChannelAggregate;
+using Domain.Aggregates.VoiceChannel;
 
-namespace Domain.Events;
+namespace Domain.Events.VoiceChannel;
 
-public class VoiceChannelDeletedEvent(VoiceChannelId voiceChannelId) : IDomainEvent{}
+/// <summary>
+/// Событие удаление голосового канала
+/// </summary>
+/// <param name="VoiceChannelId">идентификатор голосового канала</param>
+public record VoiceChannelDeletedEvent(VoiceChannelId VoiceChannelId) : IDomainEvent
+{
+}

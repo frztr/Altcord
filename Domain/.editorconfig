@@ -1,0 +1,15 @@
+# Указывает, что это корневой файл (опционально)
+root = true
+
+# Общие настройки для всех файлов
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Специфичные настройки для C#
+[*.{cs}]
+dotnet_diagnostic.CA1062.severity = error
+dotnet_diagnostic.nullable.severity = error
+csharp_style_var_for_built_in_types = false:suggestion

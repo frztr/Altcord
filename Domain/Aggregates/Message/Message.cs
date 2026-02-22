@@ -1,56 +1,103 @@
-using Domain.Aggregates.ChatAggregate;
-using Domain.Aggregates.UserAggregate;
+using Domain.Aggregates.Chat;
+using Domain.Aggregates.User;
+using Domain.Entities;
 using Domain.Events;
+using Domain.Events.Message;
+using Domain.Specifications;
+using Domain.Utils;
 
-namespace Domain.Aggregates.MessageAggregate;
+namespace Domain.Aggregates.Message;
 
-public class MessageId : AbstractIdentity<Message>
+/// <summary>
+/// Идентификатор сообщения
+/// </summary>
+public class MessageId : AbstractIdentity<Guid>
 {
-    public MessageId(Message id) : base(id)
+    /// <summary>
+    /// Конструктор
+    /// </summary>
+    /// <param name="id">Идентификатор</param>
+    public MessageId(Guid id) : base(id)
     {
     }
 }
 
-public class Message
+/// <summary>
+/// Сообщение в чате
+/// </summary>
+public abstract class Message
 {
-    public MessageId Id { get; set; }
+    /// <summary>
+    /// Идентификатор сообщения
+    /// </summary>
+    public MessageId Id { get; }
 
-    public DateTime DateTime { get; set; }
+    /// <summary>
+    /// Дата и время отправки
+    /// </summary>
+    public DateTime? DateTimeSent { get; private set; }
 
-    public UserId From { get; set; }
+    /// <summary>
+    /// Идентификатор отправителя
+    /// </summary>
+    public UserId From { get; }
 
-    public string Text { get; set; }
+    /// <summary>
+    /// Идентификатор чата
+    /// </summary>
+    public IChatId ChatId { get; }
 
-    public List<MessageAttachment> Attachments { get; set; }
+    /// <summary>
+    /// Флаг удаления сообщения
+    /// </summary>
+    public bool IsDeleted { get; private set; }
 
-    public ChatId ChatId { get; set; }
-
-    public bool IsDeleted { get; set; }
-
-    public Message(ChatId chatId, UserId from, string text)
+    /// <summary>
+    /// Конструктор
+    /// </summary>
+    /// <param name="id"><see cref="Id">Идентификатор сообщения</see></param>
+    /// <param name="chatId"><see cref="ChatId">Идентификатор чата</see></param>
+    /// <param name="from"><see cref="From">Идентификатор отправителя</see></param>
+    protected Message(MessageId id, IChatId chatId, UserId from)
     {
-
-        this.ChatId = chatId;
-        this.From = from;
-        this.Text = text;
-        this.DateTime = DateTime.Now;
+        Id = id;
+        ChatId = chatId;
+        From = from;
+        DateTimeSent = DateTime.Now;
     }
 
-    public Message(ChatId chatId, UserId from, List<MessageAttachment> attachments)
+    /// <summary>
+    /// Валидация свойств сообщения
+    /// </summary>
+    /// <param name="id"><see cref="Id">Идентификатор сообщения</see></param>
+    /// <param name="chatId"><see cref="ChatId">Идентификатор чата</see></param>
+    /// <param name="from"><see cref="From">Идентификатор отправителя</see></param>
+    /// <returns><see cref="Result">Результат валидации</see></returns>
+    protected static Result ValidateMessageProps(MessageId id, IChatId chatId, UserId from)
     {
-        this.ChatId = chatId;
-        this.From = from;
-        this.Attachments = attachments;
-        this.DateTime = DateTime.Now;
+        var result = new List<Func<Result>>
+        {
+            () => new NotNullValueSpecification("идентификатор сообщения").validate(id),
+            () => new NotNullValueSpecification("идентификатор отправителя").validate(from),
+            () => new NotNullValueSpecification("идентификатор чата").validate(chatId)
+        }.GetResultOrFirstFailure();
+        if (result.IsFailure)
+            return result;
+        return Result.Success();
     }
 
-    public void markAsDeleted()
+    /// <summary>
+    /// Пометить сообщение как удалённое
+    /// </summary>
+    /// <returns><see cref="Result">Результат операции</see></returns>
+    public Result MarkAsDeleted()
     {
         if (IsDeleted)
-            throw new Exception("Сообщение уже удалено.");
-        this.IsDeleted = true;
-        DomainEventPublisher.Run(
-            new MessageDeletedEvent(this.Id)
+            return Result.Failure("Сообщение уже удалено.");
+        IsDeleted = true;
+        DomainEventPublisher.Publish(
+            new MessageDeletedEvent(Id)
         );
+        return Result.Success();
     }
 }

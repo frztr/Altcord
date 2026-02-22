@@ -1,13 +1,9 @@
-using Domain.Aggregates.TextChannelAggregate;
+using Domain.Aggregates.TextChannel;
 
-namespace Domain.Events;
+namespace Domain.Events.TextChannel;
 
-public class TextChannelDeletedEvent : IDomainEvent
-{
-    public TextChannelId TextChannelId { get; set; }
-
-    public TextChannelDeletedEvent(TextChannelId id)
-    {
-        this.TextChannelId = id;
-    } 
-}
+/// <summary>
+/// Событие удаления текстового канала
+/// </summary>
+public record TextChannelDeletedEvent(TextChannelId Id) : IDomainEvent
+{}

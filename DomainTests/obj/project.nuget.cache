@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "qVe/AU1fImg=",
+  "dgSpecHash": "MMDvxAPu+zY=",
   "success": true,
-  "projectFilePath": "/home/forezzzter/Рабочий стол/Altcord/Altcord/DomainTests/DomainTests.csproj",
+  "projectFilePath": "/home/forezzzter/projects/Altcord/Altcord/DomainTests/DomainTests.csproj",
   "expectedPackageFiles": [
     "/home/forezzzter/.nuget/packages/castle.core/5.1.1/castle.core.5.1.1.nupkg.sha512",
     "/home/forezzzter/.nuget/packages/coverlet.collector/6.0.2/coverlet.collector.6.0.2.nupkg.sha512",
