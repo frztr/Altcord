@@ -5,7 +5,7 @@ using Domain.Aggregates.Server;
 using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
 using Domain.Repositories;
-using Domain.Services.ChatService;
+using Domain.Services.Chat;
 using Domain.Utils;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;

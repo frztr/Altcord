@@ -102140,19 +102140,6 @@
 						},
 						{
 							"_type": "UMLDependency",
-							"_id": "AAAAAAGXtmo+ZLpUV6c=",
-							"_parent": {
-								"$ref": "AAAAAAGXsorWhjdk+lQ="
-							},
-							"source": {
-								"$ref": "AAAAAAGXsorWhjdk+lQ="
-							},
-							"target": {
-								"$ref": "AAAAAAGXtmo+BrnRuS0="
-							}
-						},
-						{
-							"_type": "UMLDependency",
 							"_id": "AAAAAAGchQjht9aIvCA=",
 							"_parent": {
 								"$ref": "AAAAAAGXsorWhjdk+lQ="
@@ -112491,7 +112478,7 @@
 											"parentStyle": true,
 											"left": 3013,
 											"top": 1335,
-											"width": 395.79827880859375,
+											"width": 437.798095703125,
 											"height": 14,
 											"text": "Room"
 										},
@@ -112520,7 +112507,9 @@
 											"fillColor": "#B6FF6D",
 											"font": "JetBrains Mono;14;0",
 											"parentStyle": true,
-											"top": 1054,
+											"left": 3013,
+											"top": 1335,
+											"width": 437.798095703125,
 											"height": 14,
 											"horizontalAlignment": 1
 										}
@@ -112530,7 +112519,7 @@
 									"parentStyle": true,
 									"left": 3008,
 									"top": 1328,
-									"width": 405.79827880859375,
+									"width": 447.798095703125,
 									"height": 26,
 									"stereotypeLabel": {
 										"$ref": "AAAAAAGXtpgu6/Djd5k="
@@ -112569,7 +112558,7 @@
 											"parentStyle": true,
 											"left": 3013,
 											"top": 1359,
-											"width": 395.79827880859375,
+											"width": 437.798095703125,
 											"height": 14,
 											"text": "+Id: RoomId{get;}",
 											"horizontalAlignment": 0
@@ -112588,7 +112577,7 @@
 											"parentStyle": true,
 											"left": 3013,
 											"top": 1375,
-											"width": 395.79827880859375,
+											"width": 437.798095703125,
 											"height": 14,
 											"text": "+Users: IReadOnlyCollection<UserId> {get;}",
 											"horizontalAlignment": 0
@@ -112607,7 +112596,7 @@
 											"parentStyle": true,
 											"left": 3013,
 											"top": 1391,
-											"width": 395.79827880859375,
+											"width": 437.798095703125,
 											"height": 14,
 											"text": "+ActiveCall: CallId {get;}",
 											"horizontalAlignment": 0
@@ -112618,7 +112607,7 @@
 									"parentStyle": true,
 									"left": 3008,
 									"top": 1354,
-									"width": 405.79827880859375,
+									"width": 447.798095703125,
 									"height": 56
 								},
 								{
@@ -112645,9 +112634,9 @@
 											"parentStyle": true,
 											"left": 3013,
 											"top": 1415,
-											"width": 395.79827880859375,
+											"width": 437.798095703125,
 											"height": 14,
-											"text": "+Room(users: List<UserId>, calls: List<CallId>)",
+											"text": "+Room(users: List<UserId>, activeCall: List<CallId>)",
 											"horizontalAlignment": 0
 										},
 										{
@@ -112664,7 +112653,7 @@
 											"parentStyle": true,
 											"left": 3013,
 											"top": 1431,
-											"width": 395.79827880859375,
+											"width": 437.798095703125,
 											"height": 14,
 											"text": "+CreateCall(id: CallId): Call",
 											"horizontalAlignment": 0
@@ -112675,7 +112664,7 @@
 									"parentStyle": true,
 									"left": 3008,
 									"top": 1410,
-									"width": 405.79827880859375,
+									"width": 447.798095703125,
 									"height": 40
 								},
 								{
@@ -112719,7 +112708,7 @@
 							"containerChangeable": true,
 							"left": 3008,
 							"top": 1272,
-							"width": 404.79827880859375,
+							"width": 446.798095703125,
 							"height": 178,
 							"stereotypeDisplay": "icon",
 							"nameCompartment": {
@@ -115058,7 +115047,7 @@
 											"top": 543,
 											"width": 471.39794921875,
 											"height": 14,
-											"text": "+JoinCall(Room room)",
+											"text": "+JoinCall(room: Room, client: Client)",
 											"horizontalAlignment": 0
 										},
 										{
@@ -115077,7 +115066,7 @@
 											"top": 559,
 											"width": 471.39794921875,
 											"height": 14,
-											"text": "+LeaveCall(call: Call, VoiceChatClient client)",
+											"text": "+LeaveCall(room: Room, client: Client)",
 											"horizontalAlignment": 0
 										}
 									],
@@ -116428,7 +116417,7 @@
 									"visible": false,
 									"font": "Arial;13;0",
 									"parentStyle": false,
-									"left": 3223,
+									"left": 3226,
 									"top": 571,
 									"height": 13,
 									"alpha": 1.5707963267948966,
@@ -116450,7 +116439,7 @@
 									"visible": null,
 									"font": "Arial;13;0",
 									"parentStyle": false,
-									"left": 3238,
+									"left": 3241,
 									"top": 571,
 									"height": 13,
 									"alpha": 1.5707963267948966,
@@ -116472,7 +116461,7 @@
 									"visible": false,
 									"font": "Arial;13;0",
 									"parentStyle": false,
-									"left": 3193,
+									"left": 3196,
 									"top": 572,
 									"height": 13,
 									"alpha": -1.5707963267948966,
@@ -116492,7 +116481,7 @@
 								"$ref": "AAAAAAGXtr269hDC0bs="
 							},
 							"lineStyle": 2,
-							"points": "2872:578;3208:578;3208:1272",
+							"points": "2872:578;3211:578;3211:1272",
 							"showVisibility": true,
 							"nameLabel": {
 								"$ref": "AAAAAAGchPex1QtkNdw="
@@ -118090,14 +118079,6 @@
 					]
 				},
 				{
-					"_type": "UMLInterface",
-					"_id": "AAAAAAGXtmo+BrnRuS0=",
-					"_parent": {
-						"$ref": "AAAAAAGXsYs6qaowZZU="
-					},
-					"name": "Interface1"
-				},
-				{
 					"_type": "UMLClass",
 					"_id": "AAAAAAGXtnQRMRmyHLo=",
 					"_parent": {
@@ -118749,7 +118730,7 @@
 									"_parent": {
 										"$ref": "AAAAAAGXtrSA2GkOjYM="
 									},
-									"name": "calls",
+									"name": "activeCall",
 									"type": "List<CallId>"
 								}
 							]
@@ -118998,7 +118979,21 @@
 									"_parent": {
 										"$ref": "AAAAAAGXtr4N9yLKOqQ="
 									},
-									"name": "Room room"
+									"name": "room",
+									"type": {
+										"$ref": "AAAAAAGXtpgu6vDfT1A="
+									}
+								},
+								{
+									"_type": "UMLParameter",
+									"_id": "AAAAAAGchaaYHTFTIQc=",
+									"_parent": {
+										"$ref": "AAAAAAGXtr4N9yLKOqQ="
+									},
+									"name": "client",
+									"type": {
+										"$ref": "AAAAAAGXsZh4T6uL2k0="
+									}
 								}
 							]
 						},
@@ -119016,9 +119011,9 @@
 									"_parent": {
 										"$ref": "AAAAAAGXtr9+bEJVlbY="
 									},
-									"name": "call",
+									"name": "room",
 									"type": {
-										"$ref": "AAAAAAGXtnQRMRmyHLo="
+										"$ref": "AAAAAAGXtpgu6vDfT1A="
 									}
 								},
 								{
@@ -119027,8 +119022,10 @@
 									"_parent": {
 										"$ref": "AAAAAAGXtr9+bEJVlbY="
 									},
-									"name": "VoiceChatClient client",
-									"type": ""
+									"name": "client",
+									"type": {
+										"$ref": "AAAAAAGXsZh4T6uL2k0="
+									}
 								}
 							]
 						}

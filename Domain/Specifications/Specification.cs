@@ -1,5 +1,7 @@
 using Domain.Utils;
 
+namespace Domain.Specifications;
+
 /// <summary>
 /// Абстрактный класс спецификации для валидации объектов и значений
 /// </summary>
@@ -11,7 +13,7 @@ public abstract class Specification<T>
     /// </summary>
     /// <param name="value">значение для валидации</param>
     /// <returns>результат валидации</returns>
-    public abstract Result validate(T value);
+    public abstract Result Validate(T value);
 }
 
 /// <summary>
@@ -50,10 +52,10 @@ public static class SpecificationFunctions
         /// </summary>
         /// <param name="value">значение для валидации</param>
         /// <returns>результат валидации</returns>
-        public override Result validate(T value)
+        public override Result Validate(T value)
         {
-            var firstResult = first.validate(value);
-            var secondResult = second.validate(value);
+            var firstResult = first.Validate(value);
+            var secondResult = second.Validate(value);
             if (firstResult.IsFailure)
                 return firstResult;
             if (secondResult.IsFailure)

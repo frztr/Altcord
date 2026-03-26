@@ -83,8 +83,8 @@ public abstract class Channel : IChat
     {
         return new List<Func<Result>>
         {
-            () => new NotNullValueSpecification("идентификатор канала").validate(id),
-            () => new NotNullValueSpecification("идентификатор сервера").validate(serverId),
+            () => new NotNullSpecification("идентификатор канала").Validate(id),
+            () => new NotNullSpecification("идентификатор сервера").Validate(serverId),
             () => ValidateName(name)
         }.GetResultOrFirstFailure();
     }
@@ -96,7 +96,7 @@ public abstract class Channel : IChat
     /// <returns>Результат валидации</returns>
     private static Result ValidateName(string name)
     {
-        return new NotNullValueSpecification("имя канала").validate(name);
+        return new NotNullOrWhiteSpaceSpecification("имя канала").Validate(name);
     }
 
     /// <summary>

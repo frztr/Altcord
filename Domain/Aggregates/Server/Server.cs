@@ -10,7 +10,7 @@ namespace Domain.Aggregates.Server;
 /// <summary>
 /// Идентификатор <see cref="Server">сервера</see>
 /// </summary>
-public class ServerId : AbstractIdentity<Guid>
+public class ServerId : GuidIdentity
 {
     /// <summary>
     /// Конструктор
@@ -76,9 +76,9 @@ public class Server
         Owner = owner;
         Name = name;
         if (textChannels != null)
-            this.textChannels = textChannels.AsReadOnly();
+            this.textChannels = new List<TextChannelId>(textChannels);
         if (voiceChannels != null)
-            this.voiceChannels = voiceChannels.AsReadOnly();
+            this.voiceChannels = new List<VoiceChannelId>(voiceChannels);
     }
 
     /// <summary>
@@ -100,8 +100,8 @@ public class Server
     {
         var validationResult = new List<Func<Result>>
         {
-            () => new NotNullValueSpecification("идентификатор сервера").validate(id),
-            () => new NotNullValueSpecification("идентификатор владельца").validate(owner),
+            () => new NotNullSpecification("идентификатор сервера").Validate(id),
+            () => new NotNullSpecification("идентификатор владельца").Validate(owner),
             () => ValidateName(name)
         }.GetResultOrFirstFailure();
         if (validationResult.IsFailure)
@@ -117,7 +117,7 @@ public class Server
     /// <returns>Результат валидации</returns>
     private static Result ValidateName(string name)
     {
-        return new NotNullValueSpecification("Название сервера").validate(name);
+        return new NotNullOrWhiteSpaceSpecification("Название сервера").Validate(name);
     }
 
     /// <summary>
@@ -183,6 +183,8 @@ public class Server
             Id,
             isPrivate
         );
+        if (result.IsFailure)
+            return result;
         voiceChannels.Add(result.Value.Id);
         return result;
     }

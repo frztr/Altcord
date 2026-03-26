@@ -11,7 +11,7 @@ namespace Domain.Aggregates.Message;
 /// <summary>
 /// Идентификатор сообщения
 /// </summary>
-public class MessageId : AbstractIdentity<Guid>
+public class MessageId : GuidIdentity
 {
     /// <summary>
     /// Конструктор
@@ -77,9 +77,9 @@ public abstract class Message
     {
         var result = new List<Func<Result>>
         {
-            () => new NotNullValueSpecification("идентификатор сообщения").validate(id),
-            () => new NotNullValueSpecification("идентификатор отправителя").validate(from),
-            () => new NotNullValueSpecification("идентификатор чата").validate(chatId)
+            () => new NotNullSpecification("идентификатор сообщения").Validate(id),
+            () => new NotNullSpecification("идентификатор отправителя").Validate(from),
+            () => new NotNullSpecification("идентификатор чата").Validate(chatId)
         }.GetResultOrFirstFailure();
         if (result.IsFailure)
             return result;

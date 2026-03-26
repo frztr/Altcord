@@ -49,7 +49,7 @@ public class TextMessage : Message
     /// <returns><see cref="Result">Результат валидации</see></returns>
     private static Result ValidateText(string text)
     {
-        var notNullResult = new NotNullValueSpecification("Текст сообщения").validate(text);
+        var notNullResult = new NotNullOrWhiteSpaceSpecification("Текст сообщения").Validate(text);
         if (notNullResult.IsFailure)
             return notNullResult;
         if (text.Length > 1000)

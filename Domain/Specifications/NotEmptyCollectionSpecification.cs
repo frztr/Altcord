@@ -14,7 +14,7 @@ public class NotEmptyCollectionSpecification(string propName) : Specification<IC
     /// </summary>
     /// <param name="value">коллекция для валидации</param>
     /// <returns>результат валидации</returns>
-    public override Result validate(ICollection? value)
+    public override Result Validate(ICollection? value)
     {
         if (value == null || value.Count == 0)
             return Result.Failure($"{propName.BeginWithUpperCase()} не может быть пустым.");

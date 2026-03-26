@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Domain.Aggregates.Call;
+using Domain.Aggregates.CallAggregate;
 using Domain.Aggregates.Room;
 using Domain.Aggregates.User;
 using Domain.Specifications;
@@ -18,7 +18,7 @@ public class Dialogue : Room.Room
     /// <param name="id">идентификатор пользователя</param>
     /// <param name="users">список пользователей</param>
     /// <param name="activeCall">активный звонок диалога</param>
-    protected Dialogue(RoomId id, List<UserId> users, CallId activeCall) : base(id, users, activeCall)
+    protected Dialogue(RoomId id, List<UserId> users, CallId? activeCall) : base(id, users, activeCall)
     {
     }
 
@@ -30,12 +30,12 @@ public class Dialogue : Room.Room
     /// <param name="secondUser">второй пользователь</param>
     /// <param name="activeCall">активный звонок в диалоге</param>
     /// <returns>результат создания диалога</returns>
-    public Result<Dialogue> Create(RoomId id, User.User firstUser, User.User secondUser, CallId activeCall)
+    public static Result<Dialogue> Create(RoomId id, User.User firstUser, User.User secondUser, CallId? activeCall)
     {
         Result validationResult = new List<Func<Result>>()
         {
-            () => new NotNullValueSpecification("первый пользователь").validate(firstUser),
-            () => new NotNullValueSpecification("второй пользователь").validate(secondUser),
+            () => new NotNullSpecification("первый пользователь").Validate(firstUser),
+            () => new NotNullSpecification("второй пользователь").Validate(secondUser),
             () => ValidateBaseProps(id, new List<UserId>() { firstUser.Id, secondUser.Id })
         }.GetResultOrFirstFailure();
         if (validationResult.IsFailure)

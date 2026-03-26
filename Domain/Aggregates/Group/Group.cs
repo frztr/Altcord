@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Domain.Aggregates.Call;
+using Domain.Aggregates.CallAggregate;
 using Domain.Aggregates.Room;
 using Domain.Aggregates.User;
 using Domain.Specifications;
@@ -18,7 +18,7 @@ public class Group : Room.Room
     /// <param name="id">идентификатор комнаты</param>
     /// <param name="users">список пользователей группы</param>
     /// <param name="activeCall">активный звонок группы</param>
-    protected Group(RoomId id, List<UserId> users, CallId activeCall) : base(id, users, activeCall)
+    protected Group(RoomId id, List<UserId> users, CallId? activeCall) : base(id, users, activeCall)
     {
     }
 
@@ -29,7 +29,7 @@ public class Group : Room.Room
     /// <param name="users">список пользователей</param>
     /// <param name="activeCall">активный звонок</param>
     /// <returns>результат создания группы</returns>
-    public static Result<Group> Create(RoomId id, List<UserId> users, CallId activeCall)
+    public static Result<Group> Create(RoomId id, List<UserId> users, CallId? activeCall)
     {
         Result baseValidationResult = ValidateBaseProps(id, users);
         if (baseValidationResult.IsFailure)
@@ -44,7 +44,7 @@ public class Group : Room.Room
     /// <returns>результат добавления</returns>
     public Result AddUser(User.User user)
     {
-        Result validationResult = new NotNullValueSpecification("пользователь").validate(user);
+        Result validationResult = new NotNullSpecification("пользователь").Validate(user);
         if (validationResult.IsFailure)
             return validationResult;
         Debug.Assert(user != null, nameof(user) + " != null");
@@ -61,7 +61,7 @@ public class Group : Room.Room
     /// <returns>результат удаления</returns>
     public Result RemoveUser(User.User user)
     {
-        Result validationResult = new NotNullValueSpecification("пользователь").validate(user);
+        Result validationResult = new NotNullSpecification("пользователь").Validate(user);
         if (validationResult.IsFailure)
             return validationResult;
         Debug.Assert(user != null, nameof(user) + " != null");

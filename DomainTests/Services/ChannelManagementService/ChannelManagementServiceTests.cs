@@ -4,16 +4,27 @@ using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
 using Domain.Aggregates.VoiceChannel;
 using Domain.Repositories;
-using Domain.Services.ChannelManagementService;
-using Domain.Services.ChatService;
-using Domain.Services.ServerAuthService;
+using Domain.Services.ChannelManagement;
 using Domain.Utils;
+using DomainTests;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Xunit.Microsoft.DependencyInjection.Abstracts;
+using Xunit.Microsoft.DependencyInjection.Attributes;
 
-public class ChannelManagementServiceTests
+public class ChannelManagementServiceTests : TestBedWithDI<TestFixture>
 {
-    public ChannelManagementServiceTests()
+    [Inject] public Mock<ITextChannelRepository> TextChannelRepository { get; set; } = null!;
+
+    [Inject] public Mock<IVoiceChannelRepository> VoiceChannelRepository { get; set; } = null!;
+
+    [Inject] public ChannelManagementService ChannelManagementService { get; set; } = null!;
+
+
+    [Inject] public Mock<IServerRepository> ServerRepository { get; set; } = null!;
+
+    public ChannelManagementServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(
+        testOutputHelper, fixture)
     {
         DomainEventPublisher.Init(
             new ServiceCollection()
@@ -41,30 +52,18 @@ public class ChannelManagementServiceTests
         ).Value;
 
 
-        var textChannelRepository = new Mock<ITextChannelRepository>();
-        textChannelRepository
+        TextChannelRepository
             .Setup(x => x.GetNextId())
             .Returns(() => new TextChannelId(Guid.NewGuid()));
 
-        var voiceChannelRepository = new Mock<IVoiceChannelRepository>();
-        voiceChannelRepository
+        VoiceChannelRepository
             .Setup(x => x.GetNextId())
             .Returns(() => new VoiceChannelId(Guid.NewGuid()));
 
-        Mock<IServerRepository> serverRepository = new Mock<IServerRepository>();
-        serverRepository.Setup(x => x.GetById(serverId))
+        ServerRepository.Setup(x => x.GetById(serverId))
             .Returns(() => server);
 
-        var service = new ChannelManagementService(
-            new ServerAuthService(),
-            new ChatService(),
-            serverRepository.Object,
-            textChannelRepository.Object,
-            voiceChannelRepository.Object
-        );
-
-
-        TextChannel textChannel = service.CreateTextChannel(
+        TextChannel textChannel = ChannelManagementService.CreateTextChannel(
             user,
             server,
             "textChannel1"
@@ -73,7 +72,7 @@ public class ChannelManagementServiceTests
         Assert.Equal(server.Id, textChannel.ServerId);
         Assert.Contains(textChannel.Id, server.TextChannels);
 
-        VoiceChannel voiceChannel = service.CreateVoiceChannel(
+        VoiceChannel voiceChannel = ChannelManagementService.CreateVoiceChannel(
             user,
             server,
             "voiceChannel1"
@@ -82,11 +81,11 @@ public class ChannelManagementServiceTests
         Assert.Equal(server.Id, voiceChannel.ServerId);
         Assert.Contains(voiceChannel.Id, server.VoiceChannels);
 
-        service.DeleteTextChannel(
+        ChannelManagementService.DeleteTextChannel(
             user,
             textChannel
         );
-        service.DeleteVoiceChannel(
+        ChannelManagementService.DeleteVoiceChannel(
             user,
             voiceChannel
         );
@@ -119,27 +118,15 @@ public class ChannelManagementServiceTests
             server.Id,
             allowedUsers: new List<UserId>() { }
         ).Value;
-        var serverRepository = new Mock<IServerRepository>();
-        serverRepository
+
+        ServerRepository
             .Setup(x => x.GetById(server.Id))
             .Returns(() => server);
-        Result addMemberToChannel = new ChannelManagementService(
-            new ServerAuthService(),
-            new ChatService(),
-            serverRepository.Object,
-            null,
-            null
-        ).AddMemberToChannel(owner, channel, user);
+        Result addMemberToChannel = ChannelManagementService.AddMemberToChannel(owner, channel, user);
 
         Assert.True(addMemberToChannel.IsFailure);
         Assert.Equal("Пользователь не находится на данном сервере.", addMemberToChannel.Error);
-        Result removeMemberFromChannel = new ChannelManagementService(
-            new ServerAuthService(),
-            new ChatService(),
-            serverRepository.Object,
-            null,
-            null
-        ).RemoveMemberFromChannel(owner, channel, user);
+        Result removeMemberFromChannel = ChannelManagementService.RemoveMemberFromChannel(owner, channel, user);
         Assert.True(removeMemberFromChannel.IsFailure);
         Assert.Equal("Пользователь не находится на данном сервере.", removeMemberFromChannel.Error);
     }
@@ -170,27 +157,14 @@ public class ChannelManagementServiceTests
             server.Id,
             allowedUsers: new List<UserId>() { }
         ).Value;
-        var serverRepository = new Mock<IServerRepository>();
-        serverRepository
+        ServerRepository
             .Setup(x => x.GetById(server.Id))
             .Returns(() => server);
-        Result addMemberToChannelResult = new ChannelManagementService(
-            new ServerAuthService(),
-            new ChatService(),
-            serverRepository.Object,
-            null,
-            null
-        ).AddMemberToChannel(commonUser, channel, user);
+        Result addMemberToChannelResult = ChannelManagementService.AddMemberToChannel(commonUser, channel, user);
 
         Assert.True(addMemberToChannelResult.IsFailure);
         Assert.Equal("Пользователь не может управлять каналами на данном сервере.", addMemberToChannelResult.Error);
-        Result removeMemberFromChannel = new ChannelManagementService(
-            new ServerAuthService(),
-            new ChatService(),
-            serverRepository.Object,
-            null,
-            null
-        ).RemoveMemberFromChannel(commonUser, channel, user);
+        Result removeMemberFromChannel = ChannelManagementService.RemoveMemberFromChannel(commonUser, channel, user);
         Assert.True(removeMemberFromChannel.IsFailure);
         Assert.Equal("Пользователь не может управлять каналами на данном сервере.", removeMemberFromChannel.Error);
     }
@@ -224,22 +198,13 @@ public class ChannelManagementServiceTests
             isPrivate: true,
             allowedUsers: new List<UserId>() { }
         ).Value;
-        var serverRepository = new Mock<IServerRepository>();
-        serverRepository
+        ServerRepository
             .Setup(x => x.GetById(server.Id))
             .Returns(() => server);
 
-        var service = new ChannelManagementService(
-            new ServerAuthService(),
-            new ChatService(),
-            serverRepository.Object,
-            null,
-            null
-        );
-
-        service.AddMemberToChannel(owner, channel, user);
+        ChannelManagementService.AddMemberToChannel(owner, channel, user);
         Assert.Contains(user.Id, channel.AllowedUsers);
-        service.RemoveMemberFromChannel(owner, channel, user);
+        ChannelManagementService.RemoveMemberFromChannel(owner, channel, user);
         Assert.DoesNotContain(user.Id, channel.AllowedUsers);
     }
 }

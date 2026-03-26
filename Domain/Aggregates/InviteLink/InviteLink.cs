@@ -8,7 +8,7 @@ namespace Domain.Aggregates.InviteLink;
 /// <summary>
 /// Идентификатор для <see cref="InviteLink"/>
 /// </summary>
-public class InviteLinkId : AbstractIdentity<Guid>
+public class InviteLinkId : GuidIdentity
 {
     /// <summary>
     /// Конструктор
@@ -70,8 +70,8 @@ public class InviteLink
     {
         var validationResult = new List<Func<Result>>
         {
-            () => new NotNullValueSpecification("идентификатор приглашения").validate(id),
-            () => new NotNullValueSpecification("идентификатор сервера").validate(serverId)
+            () => new NotNullSpecification("идентификатор приглашения").Validate(id),
+            () => new NotNullSpecification("идентификатор сервера").Validate(serverId)
         }.GetResultOrFirstFailure();
         if (validationResult.IsFailure)
             return Result<InviteLink>.Failure(validationResult.Error);

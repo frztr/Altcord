@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using Domain.Aggregates.Call;
+using Domain.Aggregates.CallAggregate;
 using Domain.Aggregates.Client;
 using Domain.Aggregates.Group;
 using Domain.Aggregates.Room;
@@ -100,5 +100,44 @@ public class CallTests
         );
         Assert.True(callCreateResult.IsFailure);
         Assert.Equal("Идентификатор комнаты не может быть пустым.", callCreateResult.Error);
+    }
+
+    [Fact]
+    public void CallEndFailureNotActive()
+    {
+        var callId = new CallId(Guid.NewGuid());
+        var roomId = new GroupId(Guid.NewGuid());
+        Call call = Call.Create(
+            callId,
+            CallStatus.ENDED,
+            roomId
+        ).Value;
+        Call call2 = Call.Create(
+            callId,
+            CallStatus.IDLE,
+            roomId
+        ).Value;
+        Result callEndResult = call.End();
+        Assert.True(callEndResult.IsFailure);
+        Assert.Equal("Нельзя завершить неактивный звонок.", callEndResult.Error);
+        
+        Result callEndResult2 = call2.End();
+        Assert.True(callEndResult2.IsFailure);
+        Assert.Equal("Нельзя завершить неактивный звонок.", callEndResult2.Error);
+    }
+
+    [Fact]
+    public void CallEndSuccess()
+    {
+        var callId = new CallId(Guid.NewGuid());
+        var roomId = new GroupId(Guid.NewGuid());
+        Call call = Call.Create(
+            callId,
+            CallStatus.ACTIVE,
+            roomId
+        ).Value;
+        
+        Result callEndResult = call.End();
+        Assert.True(callEndResult.IsSuccess);
     }
 }

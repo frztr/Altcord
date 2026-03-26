@@ -2,6 +2,7 @@ using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
 using Domain.Entities.Channel;
 using Domain.Repositories;
+using Domain.Services.ServerAuth;
 using Domain.Utils;
 
 namespace Domain.Services.ChannelAuth;
@@ -12,7 +13,7 @@ namespace Domain.Services.ChannelAuth;
 /// <param name="serverAuthService">сервис для авторизации на сервере</param>
 /// <param name="serverRepository">репозиторий для <see cref="Server"/></param>
 public class ChannelAuthService(
-    ServerAuthService.ServerAuthService serverAuthService,
+    ServerAuthService serverAuthService,
     IServerRepository serverRepository
 )
 {
@@ -34,6 +35,6 @@ public class ChannelAuthService(
             return Result<List<ChannelPermission>>.Failure(
                 $"Пользователь {user.Name} не имеет доступа к данному каналу.");
         return Result<List<ChannelPermission>>.Success(new List<ChannelPermission>
-            { ChannelPermission.SendingMessages });
+            { ChannelPermission.SENDING_MESSAGES });
     }
 }

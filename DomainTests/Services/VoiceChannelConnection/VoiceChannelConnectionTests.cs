@@ -1,157 +1,129 @@
+using System.Runtime.InteropServices;
 using Domain;
 using Domain.Aggregates.Client;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
 using Domain.Aggregates.VoiceChannel;
-using Domain.Entities.VoiceChat;
 using Domain.Repositories;
-using Domain.Services;
-using Domain.Services.VoiceChatConnectionService;
+using Domain.Services.VoiceChannelConnection;
+using Domain.Utils;
+using DomainTests;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Xunit.Microsoft.DependencyInjection.Abstracts;
+using Xunit.Microsoft.DependencyInjection.Attributes;
 
 namespace Test.Domain.Services.Voice;
 
-public class VoiceChannelConnectionTests
+public class VoiceChannelConnectionTests : TestBedWithDI<TestFixture>
 {
-    public VoiceChannelConnectionTests()
+    [Inject] public Mock<IVoiceChatRepository> VoiceChatRepository { get; set; } = null!;
+
+    [Inject] public Mock<IClientRepository> ClientRepository { get; set; } = null!;
+
+    [Inject] public VoiceChannelConnectionService VoiceChannelConnectionService { get; set; } = null!;
+
+    [Inject] public Mock<IUserRepository> UserRepository { get; set; } = null!;
+
+    [Inject] public Mock<IServerRepository> ServerRepository { get; set; } = null!;
+
+
+    public VoiceChannelConnectionTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(testOutputHelper,
+        fixture)
     {
         DomainEventPublisher.Init(new ServiceCollection().BuildServiceProvider());
     }
 
     [Fact]
-    public void VoiceChatConnectSuccess()
+    public void VoiceChannelConnectSuccess()
     {
-        IVoiceChat chat = VoiceChannel.Create(
-            new VoiceChannelId(Guid.NewGuid()),
+        UserId userId = new UserId(Guid.NewGuid());
+        VoiceChannelId voiceChannelId = new VoiceChannelId(Guid.NewGuid());
+
+        Server server = Server.Create(new ServerId(Guid.NewGuid()), userId, "serverName").Value;
+
+        User user = User.Create(
+            userId, "username", "", servers: [server.Id]
+        ).Value;
+
+        VoiceChannel chat = VoiceChannel.Create(
+            voiceChannelId,
             "voiceChannelName",
-            new ServerId(Guid.NewGuid())
+            server.Id
         ).Value;
-        Client client = Client.Create(
-            new ClientId(Guid.NewGuid()),
-            new UserId(Guid.NewGuid()),
-            null).Value;
-
-        var voiceChatRepository = new Mock<IVoiceChatRepository>();
-        voiceChatRepository.Setup(x => x.GetById(
-            chat.Id
-        )).Returns(
-            chat
-        );
-        var clientRepository = new Mock<IClientRepository>();
-        clientRepository.Setup(x => x.GetById(
-            client.Id
-        )).Returns(
-            client
-        );
-
-        new VoiceChatConnectionService(
-            clientRepository.Object,
-            voiceChatRepository.Object
-        ).Connect(chat, client);
-        Assert.Contains(client.Id, chat.Clients.Select(x => x.ClientId).ToList());
-        Assert.Equal(chat.Id, client.VoiceChatId);
-    }
-
-    [Fact]
-    public void VoiceChatDisconnectSuccess()
-    {
-        var oldChatId = new VoiceChannelId(Guid.NewGuid());
-        Client client = Client.Create(
-            new ClientId(Guid.NewGuid()),
-            new UserId(Guid.NewGuid()),
-            oldChatId).Value;
-
-        IVoiceChat oldChat = VoiceChannel.Create(
-            oldChatId,
-            "voiceChannel1",
-            new ServerId(Guid.NewGuid())
-        ).Value;
-        oldChat.Connect(client);
-        IVoiceChat chat = VoiceChannel.Create(
-            new VoiceChannelId(Guid.NewGuid()),
-            "voiceChannel1",
-            new ServerId(Guid.NewGuid())
-        ).Value;
-
-        var voiceChatRepository = new Mock<IVoiceChatRepository>();
-        voiceChatRepository.Setup(x => x.GetById(
-            chat.Id
-        )).Returns(
-            chat
-        );
-        voiceChatRepository.Setup(x => x.GetById(
-            oldChat.Id
-        )).Returns(
-            oldChat
-        );
-
-        var clientRepository = new Mock<IClientRepository>();
-        clientRepository.Setup(x => x.GetById(
-            client.Id
-        )).Returns(
-            client
-        );
-
-        new VoiceChatConnectionService(
-            clientRepository.Object,
-            voiceChatRepository.Object
-        ).Connect(chat, client);
-
-        Assert.DoesNotContain(client.Id, oldChat.Clients.Select(x => x.ClientId).ToList());
-        Assert.Contains(client.Id, chat.Clients.Select(x => x.ClientId).ToList());
-        Assert.Equal(chat.Id, client.VoiceChatId);
-    }
-
-    [Fact]
-    public void VoiceChatConnectToAnotherChatSuccess()
-    {
-        var oldClientId = new ClientId(Guid.NewGuid());
-        var userId = new UserId(Guid.NewGuid());
-        var chatId = new VoiceChannelId(Guid.NewGuid());
-        Client oldClient = Client.Create(
-            oldClientId,
-            userId,
-            chatId).Value;
         Client client = Client.Create(
             new ClientId(Guid.NewGuid()),
             userId,
             null).Value;
 
-        IVoiceChat chat = VoiceChannel.Create(
-            chatId,
-            "voiceChannelName",
-            new ServerId(Guid.NewGuid())
-        ).Value;
-        chat.Connect(oldClient);
+        UserRepository.Setup(x => x.GetById(userId))
+            .Returns(user);
 
-        var voiceChatRepository = new Mock<IVoiceChatRepository>();
-        voiceChatRepository.Setup(x => x.GetById(
+        VoiceChatRepository.Setup(x => x.GetById(
             chat.Id
         )).Returns(
             chat
         );
-
-        var clientRepository = new Mock<IClientRepository>();
-        clientRepository.Setup(x => x.GetById(
+        ClientRepository.Setup(x => x.GetById(
             client.Id
         )).Returns(
             client
         );
 
-        clientRepository.Setup(x => x.GetById(
-            oldClient.Id
-        )).Returns(
-            oldClient
-        );
+        ServerRepository.Setup(x => x.GetById(server.Id))
+            .Returns(server);
 
-        new VoiceChatConnectionService(
-            clientRepository.Object,
-            voiceChatRepository.Object
-        ).Connect(chat, client);
-        Assert.DoesNotContain(oldClient.Id, chat.Clients.Select(x => x.ClientId).ToList());
+        Result result = VoiceChannelConnectionService.Connect(new VoiceChannelConnectionContext(chat, client));
+        Assert.True(result.IsSuccess);
         Assert.Contains(client.Id, chat.Clients.Select(x => x.ClientId).ToList());
         Assert.Equal(chat.Id, client.VoiceChatId);
-        Assert.Null(oldClient.VoiceChatId);
+    }
+
+    [Fact]
+    public void VoiceChannelDisconnectSuccess()
+    {
+        UserId userId = new UserId(Guid.NewGuid());
+        VoiceChannelId voiceChannelId = new VoiceChannelId(Guid.NewGuid());
+
+        Server server = Server.Create(new ServerId(Guid.NewGuid()), userId, "serverName").Value;
+
+        User user = User.Create(
+            userId, "username", "", servers: [server.Id]
+        ).Value;
+
+        Client client = Client.Create(
+            new ClientId(Guid.NewGuid()),
+            user.Id,
+            null).Value;
+
+        VoiceChannel chat = VoiceChannel.Create(
+            voiceChannelId,
+            "voiceChannel1",
+            server.Id
+        ).Value;
+        chat.Connect(client);
+
+        UserRepository.Setup(x => x.GetById(userId))
+            .Returns(user);
+
+        VoiceChatRepository.Setup(x => x.GetById(
+            chat.Id
+        )).Returns(
+            chat
+        );
+
+        ClientRepository.Setup(x => x.GetById(
+            client.Id
+        )).Returns(
+            client
+        );
+
+        ServerRepository.Setup(x => x.GetById(server.Id))
+            .Returns(server);
+
+        VoiceChannelConnectionService.Disconnect(new VoiceChannelDisconnectionContext(chat, client));
+
+        Assert.DoesNotContain(client.Id, chat.Clients.Select(x => x.ClientId).ToList());
+        Assert.Null(client.VoiceChatId);
     }
 }

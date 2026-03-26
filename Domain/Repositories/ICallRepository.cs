@@ -1,4 +1,4 @@
-using Domain.Aggregates.Call;
+using Domain.Aggregates.CallAggregate;
 
 namespace Domain.Repositories;
 

@@ -4,18 +4,29 @@ using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
 using Domain.Aggregates.VoiceChannel;
 using Domain.Repositories;
-using Domain.Services;
 using Domain.Services.ChannelAuth;
-using Domain.Services.ServerAuthService;
-using Domain.Services.VoiceChannelConnectionService;
+using Domain.Services.ServerAuth;
+using Domain.Services.VoiceChannelConnection;
 using Domain.Services.VoiceChatConnectionService;
 using Domain.Utils;
+using DomainTests;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Xunit.Microsoft.DependencyInjection.Abstracts;
+using Xunit.Microsoft.DependencyInjection.Attributes;
 
-public class VoiceChannelConnectionServiceTests
+public class VoiceChannelConnectionServiceTests : TestBedWithDI<TestFixture>
 {
-    public VoiceChannelConnectionServiceTests()
+    [Inject] public Mock<IUserRepository> UserRepository { get; set; }
+
+    [Inject] public Mock<IClientRepository> ClientRepository { get; set; }
+
+    [Inject] public Mock<IServerRepository> ServerRepository { get; set; }
+
+    [Inject] public Mock<IVoiceChatRepository> VoiceChatRepository { get; set; }
+
+    public VoiceChannelConnectionServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(
+        testOutputHelper, fixture)
     {
         DomainEventPublisher.Init(
             new ServiceCollection()
@@ -52,49 +63,38 @@ public class VoiceChannelConnectionServiceTests
             user.Id
         ).Value;
 
-        var userRepo = new Mock<IUserRepository>();
-        var serverRepo = new Mock<IServerRepository>();
-        var clientRepo = new Mock<IClientRepository>();
-        var voiceChatRepo = new Mock<IVoiceChatRepository>();
 
-        userRepo
+        UserRepository
             .Setup(x => x.GetById(user.Id))
             .Returns(() => user);
 
-        serverRepo
+        ServerRepository
             .Setup(x => x.GetById(server.Id))
             .Returns(() => server);
 
-        clientRepo
+        ClientRepository
             .Setup(x => x.GetById(client.Id))
             .Returns(() => client);
 
-        voiceChatRepo
+        VoiceChatRepository
             .Setup(x => x.GetById(voiceChannel.Id))
             .Returns(() => voiceChannel);
 
         var voiceChannelConnectionService = new VoiceChannelConnectionService(
-            userRepo.Object,
+            UserRepository.Object,
             new ChannelAuthService(
                 new ServerAuthService(),
-                serverRepo.Object
+                ServerRepository.Object
             ),
-            new VoiceChatConnectionService(
-                clientRepo.Object,
-                voiceChatRepo.Object
-            )
+            new VoiceChatConnectionService()
         );
 
-        Result connectResult = voiceChannelConnectionService.Connect(
-            voiceChannel,
-            client
-        );
+        Result connectResult =
+            voiceChannelConnectionService.Connect(new VoiceChannelConnectionContext(voiceChannel, client));
         Assert.True(connectResult.IsSuccess);
 
-        Result disconnectResult = voiceChannelConnectionService.Disconnect(
-            voiceChannel,
-            client
-        );
+        Result disconnectResult =
+            voiceChannelConnectionService.Disconnect(new VoiceChannelDisconnectionContext(voiceChannel, client));
         Assert.True(disconnectResult.IsSuccess);
     }
 }

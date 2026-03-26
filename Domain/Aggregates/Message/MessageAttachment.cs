@@ -77,7 +77,7 @@ public class MessageAttachment
     {
         var validationResult = new List<Func<Result>>
         {
-            () => new NotNullValueSpecification("Путь к файлу").validate(src),
+            () => new NotNullOrWhiteSpaceSpecification("Путь к файлу").Validate(src),
             () => ValidateSize(size)
         }.GetResultOrFirstFailure();
         if (validationResult.IsFailure)

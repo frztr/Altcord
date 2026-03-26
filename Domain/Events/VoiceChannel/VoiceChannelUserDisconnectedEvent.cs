@@ -1,7 +1,7 @@
 using Domain.Aggregates.Client;
 using Domain.Aggregates.VoiceChannel;
 
-namespace Domain.Events;
+namespace Domain.Events.VoiceChannel;
 
 /// <summary>
 /// Событие отключения от голосового канала

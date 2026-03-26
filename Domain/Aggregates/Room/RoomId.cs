@@ -5,7 +5,7 @@ namespace Domain.Aggregates.Room;
 /// <summary>
 /// Идентификатор комнаты
 /// </summary>
-public abstract class RoomId : AbstractIdentity<Guid>
+public abstract class RoomId : GuidIdentity
 {
     /// <summary>
     /// Конструктор

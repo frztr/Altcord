@@ -11,7 +11,7 @@ namespace Domain.Aggregates.VoiceChannel;
 /// <summary>
 /// Идентификатор голосового канала
 /// </summary>
-public class VoiceChannelId : AbstractIdentity<Guid>, IVoiceChatId, IChannelId
+public class VoiceChannelId : GuidIdentity, IVoiceChatId, IChannelId
 {
     /// <summary>
     /// Конструктор
@@ -28,7 +28,7 @@ public class VoiceChannelId : AbstractIdentity<Guid>, IVoiceChatId, IChannelId
 public class VoiceChannel : Channel, IVoiceChat
 {
     private readonly VoiceChat voiceChat;
-    
+
     /// <summary>
     /// Идентификатор голосового канала
     /// </summary>

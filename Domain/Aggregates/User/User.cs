@@ -9,7 +9,7 @@ namespace Domain.Aggregates.User;
 /// <summary>
 /// Идентификатор <see cref="User"/>
 /// </summary>
-public class UserId : AbstractIdentity<Guid>
+public class UserId : GuidIdentity
 {
     /// <summary>
     /// Конструктор
@@ -100,7 +100,7 @@ public class User
 
     private static Result ValidateName(string name)
     {
-        return new NotNullValueSpecification("имя пользователя").validate(name);
+        return new NotNullOrWhiteSpaceSpecification("имя пользователя").Validate(name);
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public class User
     {
         var result = new List<Func<Result>>
         {
-            () => new NotNullValueSpecification("идентификатор пользователя").validate(id),
+            () => new NotNullSpecification("идентификатор пользователя").Validate(id),
             () => ValidateName(name)
         }.GetResultOrFirstFailure();
 

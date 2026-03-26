@@ -46,8 +46,8 @@ public class VoiceChatClient
     {
         Result validationResult = new List<Func<Result>>()
         {
-            () => new NotNullValueSpecification("идентификатор пользователя").validate(userId),
-            () => new NotNullValueSpecification("идентификатор клиента").validate(clientId)
+            () => new NotNullSpecification("идентификатор пользователя").Validate(userId),
+            () => new NotNullSpecification("идентификатор клиента").Validate(clientId)
         }.GetResultOrFirstFailure();
         if (validationResult.IsFailure)
             return Result<VoiceChatClient>.Failure(validationResult.Error);

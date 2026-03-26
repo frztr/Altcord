@@ -4,39 +4,35 @@ using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
 using Domain.Repositories;
 using Domain.Services;
-using Domain.Services.InviteLinkService;
-using Domain.Services.ServerAuthService;
+using Domain.Services.InviteLink;
+using Domain.Services.ServerAuth;
 using Domain.Utils;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Xunit.Microsoft.DependencyInjection.Abstracts;
+using Xunit.Microsoft.DependencyInjection.Attributes;
 
 namespace DomainTests.Services.ServerManagementService;
 
-public class ServerManagementServiceTests
+public class ServerManagementServiceTests : TestBedWithDI<TestFixture>
 {
-    private global::Domain.Services.ServerManagementService.ServerManagementService serverService;
+    [Inject] public Domain.Services.ServerManagement.ServerManagementService ServerManagementService { get; set; } = null!;
 
-    private Mock<IServerRepository> serverRepository;
+    [Inject] public Mock<IServerRepository> ServerRepository { get; set; } = null!;
 
-    private Mock<IServerMembershipService> serverMembershipService;
+    [Inject] public Mock<IServerMembershipService> ServerMembershipService { get; set; } = null!;
 
-    public ServerManagementServiceTests()
+    public ServerManagementServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(
+        testOutputHelper, fixture)
     {
         DomainEventPublisher.Init(
             new ServiceCollection()
                 .BuildServiceProvider()
         );
 
-        serverRepository = new Mock<IServerRepository>();
-        serverRepository
+        ServerRepository
             .Setup(x => x.GetNextId())
             .Returns(() => new ServerId(Guid.NewGuid()));
-        serverMembershipService = new Mock<IServerMembershipService>();
-
-        serverService = new global::Domain.Services.ServerManagementService.ServerManagementService(
-            serverRepository.Object,
-            serverMembershipService.Object
-        );
     }
 
     [Fact]
@@ -47,7 +43,7 @@ public class ServerManagementServiceTests
             "user1",
             "avatar.png").Value;
 
-        Server server = serverService.CreateServer(user, "serverName").Value;
+        Server server = ServerManagementService.CreateServer(user, "serverName").Value;
         Assert.Contains(server.Id, user.Servers);
         Assert.Equal("serverName", server.Name);
     }
@@ -56,7 +52,7 @@ public class ServerManagementServiceTests
     public void ServerCreateFailUserTooManyOwnServers()
     {
         var servList = new List<Server>();
-        serverRepository
+        ServerRepository
             .Setup(x => x.Add(It.IsAny<Server>()))
             .Callback<Server>(s => { servList.Add(s); });
 
@@ -77,11 +73,11 @@ public class ServerManagementServiceTests
             servers: serverIds
         ).Value;
 
-        serverRepository
+        ServerRepository
             .Setup(x => x.GetAllById(serverIds))
             .Returns(servers);
 
-        Result<Server> createServerResult = serverService.CreateServer(user, "serverName");
+        Result<Server> createServerResult = ServerManagementService.CreateServer(user, "serverName");
 
         Assert.True(createServerResult.IsFailure);
         Assert.Equal("Пользователь не может создать более 20 серверов.", createServerResult.Error);
@@ -91,7 +87,7 @@ public class ServerManagementServiceTests
     public void ServerCreateFailTooManyServersParticipation()
     {
         var servList = new List<Server>();
-        serverRepository.Setup(x => x.Add(It.IsAny<Server>())).Callback<Server>(s => { servList.Add(s); });
+        ServerRepository.Setup(x => x.Add(It.IsAny<Server>())).Callback<Server>(s => { servList.Add(s); });
 
         var userId = new UserId(Guid.NewGuid());
 
@@ -110,16 +106,16 @@ public class ServerManagementServiceTests
             servers: serverIds
         ).Value;
 
-        serverRepository
+        ServerRepository
             .Setup(x => x.GetAllById(serverIds))
             .Returns(servers);
 
         Guid guid = Guid.NewGuid();
-        serverRepository
+        ServerRepository
             .Setup(x => x.GetNextId())
             .Returns(() => new ServerId(guid));
 
-        Result createServerResult = serverService.CreateServer(user, "serverName");
+        Result createServerResult = ServerManagementService.CreateServer(user, "serverName");
 
         Assert.True(createServerResult.IsFailure);
         Assert.Equal("Пользователь не может быть участником более 200 серверов.", createServerResult.Error);
@@ -139,7 +135,7 @@ public class ServerManagementServiceTests
             "server"
         ).Value;
 
-        Result result = serverService.RequestDeletingServer(user, server);
+        Result result = ServerManagementService.RequestDeletingServer(user, server);
         Assert.True(result.IsFailure);
         Assert.Equal("Сервер может удалить только владелец сервера.", result.Error);
     }
@@ -159,15 +155,13 @@ public class ServerManagementServiceTests
             "server"
         ).Value;
 
-        Result requestDeletingServerResult = serverService.RequestDeletingServer(user, server);
+        Result requestDeletingServerResult = ServerManagementService.RequestDeletingServer(user, server);
         Assert.True(requestDeletingServerResult.IsSuccess);
     }
 
     [Fact]
     public void JoinServerFailInviteExpired()
     {
-        var serverMembershipService = new Mock<IServerMembershipService>();
-
         ServerId serverId = new ServerId(Guid.NewGuid());
         UserId userId = new UserId(Guid.NewGuid());
 
@@ -176,11 +170,11 @@ public class ServerManagementServiceTests
             userId,
             "server1"
         ).Value;
-        serverRepository
+        ServerRepository
             .Setup(x => x.GetById(server.Id))
             .Returns(() => server);
 
-        serverMembershipService
+        ServerMembershipService
             .Setup(x => x.GetMemberCount(server.Id))
             .Returns(() => 1000);
 
@@ -200,7 +194,7 @@ public class ServerManagementServiceTests
             DateTime.Now.AddDays(-1)
         ).Value;
 
-        Result joinByLinkResult = serverService.JoinByLink(
+        Result joinByLinkResult = ServerManagementService.JoinByLink(
             invite,
             user
         );
@@ -220,7 +214,7 @@ public class ServerManagementServiceTests
             "server1"
         ).Value;
 
-        serverRepository
+        ServerRepository
             .Setup(x => x.GetById(server.Id))
             .Returns(() => server);
 
@@ -232,7 +226,7 @@ public class ServerManagementServiceTests
 
         user.JoinServer(server);
 
-        serverMembershipService
+        ServerMembershipService
             .Setup(x => x.GetMemberCount(server.Id))
             .Returns(() => 200000);
 
@@ -245,7 +239,7 @@ public class ServerManagementServiceTests
             null
         ).Value;
 
-        Result joinResult = serverService.JoinByLink(
+        Result joinResult = ServerManagementService.JoinByLink(
             invite,
             User.Create(
                 new UserId(Guid.NewGuid()),
@@ -260,8 +254,6 @@ public class ServerManagementServiceTests
     [Fact]
     public void ServerCreateInviteFailNotServerMember()
     {
-        var serverMembershipService = new Mock<IServerMembershipService>();
-
         var serverId = new ServerId(Guid.NewGuid());
         var userId = new UserId(Guid.NewGuid());
 
@@ -270,11 +262,11 @@ public class ServerManagementServiceTests
             userId,
             "server1"
         ).Value;
-        serverRepository
+        ServerRepository
             .Setup(x => x.GetById(server.Id))
             .Returns(() => server);
 
-        serverMembershipService
+        ServerMembershipService
             .Setup(x => x.GetMemberCount(server.Id))
             .Returns(() => 200000);
 
@@ -299,8 +291,6 @@ public class ServerManagementServiceTests
     [Fact]
     public void JoinServerFailTooManyServerParticipation()
     {
-        var serverMembershipService = new Mock<IServerMembershipService>();
-
         var serverId = new ServerId(Guid.NewGuid());
         var userId = new UserId(Guid.NewGuid());
 
@@ -309,11 +299,11 @@ public class ServerManagementServiceTests
             userId,
             "server1"
         ).Value;
-        serverRepository
+        ServerRepository
             .Setup(x => x.GetById(server.Id))
             .Returns(() => server);
 
-        serverMembershipService
+        ServerMembershipService
             .Setup(x => x.GetMemberCount(server.Id))
             .Returns(() => 1000);
 
@@ -342,7 +332,7 @@ public class ServerManagementServiceTests
             null
         ).Value;
 
-        Result joinResult = serverService.JoinByLink(
+        Result joinResult = ServerManagementService.JoinByLink(
             invite,
             user
         );
@@ -363,7 +353,6 @@ public class ServerManagementServiceTests
             new UserId(Guid.NewGuid()),
             "username"
         ).Value;
-        var serverMembershipService = new Mock<IServerMembershipService>();
 
         Server server = Server.Create(
             serverId,
@@ -371,16 +360,16 @@ public class ServerManagementServiceTests
             "serverName"
         ).Value;
 
-        serverRepository
+        ServerRepository
             .Setup(x => x.GetById(serverId))
             .Returns(() => server);
 
-        serverMembershipService
+        ServerMembershipService
             .Setup(x => x.GetMemberCount(serverId))
             .Returns(() => 10);
 
 
-        serverService.JoinByLink(
+        ServerManagementService.JoinByLink(
             inviteLink,
             user
         );

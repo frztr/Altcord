@@ -1,11 +1,17 @@
 using Domain;
 using Domain.Aggregates.User;
-using Domain.Services.FriendshipService;
+using Domain.Services.Friendship;
+using DomainTests;
 using Microsoft.Extensions.DependencyInjection;
+using Xunit.Microsoft.DependencyInjection.Abstracts;
+using Xunit.Microsoft.DependencyInjection.Attributes;
 
-public class FriendshipServiceTests
+public class FriendshipServiceTests : TestBedWithDI<TestFixture>
 {
-    public FriendshipServiceTests()
+    [Inject] public FriendshipService FriendshipService { get; set; } = null!;
+
+    public FriendshipServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(testOutputHelper,
+        fixture)
     {
         DomainEventPublisher.Init(
             new ServiceCollection().BuildServiceProvider()
@@ -28,7 +34,7 @@ public class FriendshipServiceTests
             "avatar",
             outcomingRequests: new List<UserId>() { user1.Id }
         ).Value;
-        new FriendshipService().AcceptRequest(user2, user1);
+        FriendshipService.AcceptRequest(user2, user1);
         Assert.Contains(user2.Id, user1.Friends);
         Assert.Contains(user1.Id, user2.Friends);
         Assert.DoesNotContain(user2.Id, user1.IncomingRequests);
@@ -51,7 +57,7 @@ public class FriendshipServiceTests
             "avatar",
             incomingRequests: new List<UserId>() { user1.Id }
         ).Value;
-        new FriendshipService().DeclineRequest(user1, user2);
+        FriendshipService.DeclineRequest(user1, user2);
         Assert.DoesNotContain(user2.Id, user1.OutcomingRequests);
         Assert.DoesNotContain(user1.Id, user2.IncomingRequests);
     }
@@ -69,7 +75,7 @@ public class FriendshipServiceTests
             "user",
             "avatar"
         ).Value;
-        new FriendshipService().SendFriendRequest(user1, user2);
+        FriendshipService.SendFriendRequest(user1, user2);
         Assert.Contains(user2.Id, user1.OutcomingRequests);
         Assert.Contains(user1.Id, user2.IncomingRequests);
     }
@@ -90,7 +96,7 @@ public class FriendshipServiceTests
             "avatar",
             friends: new List<UserId>() { user1.Id }
         ).Value;
-        new FriendshipService().RemoveFriend(user1, user2);
+        FriendshipService.RemoveFriend(user1, user2);
         Assert.DoesNotContain(user2.Id, user1.Friends);
         Assert.DoesNotContain(user1.Id, user2.Friends);
     }

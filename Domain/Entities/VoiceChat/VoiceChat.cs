@@ -104,6 +104,7 @@ public class VoiceChat : IVoiceChat
     /// <returns>результат отключения</returns>
     public Result Disconnect(Client client)
     {
+        ArgumentNullException.ThrowIfNull(client);
         var voiceChatClient = clients.FirstOrDefault(x => x.ClientId.Equals(client.Id));
         if (voiceChatClient == null)
             return Result.Failure("Данный клиент не подключен к этому голосовому чату.");
@@ -122,8 +123,8 @@ public class VoiceChat : IVoiceChat
         List<Client>? clients = null
     )
     {
-        var result = new NotNullValueSpecification("идентификатор голосового чата")
-            .validate(id);
+        var result = new NotNullSpecification("идентификатор голосового чата")
+            .Validate(id);
         if (result.IsFailure)
             return Result<VoiceChat>.Failure(result.Error);
 
@@ -133,8 +134,10 @@ public class VoiceChat : IVoiceChat
         {
             List<Result<VoiceChatClient>> voiceChatClientsCreateResult =
                 clients.Select(c => VoiceChatClient.Create(c.UserId, c.Id)).ToList();
-            if (!voiceChatClientsCreateResult.Exists(r => r.IsFailure))
-                voiceChatClients = voiceChatClientsCreateResult.Select(r => r.Value).ToList();
+            Result<VoiceChatClient>? failureResult = voiceChatClientsCreateResult.FirstOrDefault(r => r.IsFailure);
+            if (failureResult != null)
+                return Result<VoiceChat>.Failure($"Не удалось создать голосовой чат: {failureResult.Error}");
+            voiceChatClients = voiceChatClientsCreateResult.Select(r => r.Value).ToList();
         }
 
         var voiceChat = new VoiceChat(id, voiceChatClients);

@@ -1,13 +1,18 @@
 using Domain;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
-using Domain.Services.ServerAuthService;
+using Domain.Services.ServerAuth;
 using Domain.Utils;
+using DomainTests;
 using Microsoft.Extensions.DependencyInjection;
+using Xunit.Microsoft.DependencyInjection.Abstracts;
+using Xunit.Microsoft.DependencyInjection.Attributes;
 
-public class ServerAuthServiceTests
+public class ServerAuthServiceTests : TestBedWithDI<TestFixture>
 {
-    public ServerAuthServiceTests()
+    [Inject] public ServerAuthService ServerAuthService { get; set; } = null!;
+    
+    public ServerAuthServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(testOutputHelper, fixture)
     {
         DomainEventPublisher.Init(
             new ServiceCollection()
@@ -28,7 +33,7 @@ public class ServerAuthServiceTests
             new UserId(Guid.NewGuid()),
             "serverName"
         ).Value;
-        Result<List<ServerPermission>> serverAuthResult = new ServerAuthService().Authorize(server, user);
+        Result<List<ServerPermission>> serverAuthResult = ServerAuthService.Authorize(server, user);
         Assert.True(serverAuthResult.IsFailure);
         Assert.Equal("Пользователь не находится на данном сервере.", serverAuthResult.Error);
     }
@@ -47,7 +52,7 @@ public class ServerAuthServiceTests
             "username",
             servers: new List<ServerId>() { server.Id }
         ).Value;
-        var result = new ServerAuthService().Authorize(server, user);
+        var result = ServerAuthService.Authorize(server, user);
         Assert.True(result.IsSuccess);
     }
 }

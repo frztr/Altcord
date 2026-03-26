@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using Domain.Aggregates.Call;
+using Domain.Aggregates.CallAggregate;
 using Domain.Aggregates.User;
 using Domain.Specifications;
 using Domain.Utils;
@@ -24,7 +24,7 @@ public abstract class Room
     /// <summary>
     /// Список пользователей комнаты
     /// </summary>
-    public IReadOnlyCollection<UserId> Users => this.Users;
+    public IReadOnlyCollection<UserId> Users => users;
 
     /// <summary>
     /// Идентификатор активного звонка комнаты
@@ -37,7 +37,7 @@ public abstract class Room
     /// <param name="id">идентификатор комнаты</param>
     /// <param name="users">список идентификаторов пользователей</param>
     /// <param name="activeCall">идентификатор активного звонка</param>
-    protected Room(RoomId id, List<UserId> users, CallId activeCall)
+    protected Room(RoomId id, List<UserId> users, CallId? activeCall)
     {
         Result validationResult = ValidateBaseProps(id, users);
         if (validationResult.IsFailure)
@@ -56,8 +56,8 @@ public abstract class Room
     {
         Result validationResult = new List<Func<Result>>()
         {
-            () => new NotNullValueSpecification("идентификатор комнаты").validate(id),
-            () => new NotEmptyCollectionSpecification("список пользователей").validate(users)
+            () => new NotNullSpecification("идентификатор комнаты").Validate(id),
+            () => new NotEmptyCollectionSpecification("список пользователей").Validate(users)
         }.GetResultOrFirstFailure();
         if (validationResult.IsFailure)
             return Result.Failure(validationResult.Error);
@@ -68,15 +68,23 @@ public abstract class Room
     /// Создать звонок в комнате.
     /// </summary>
     /// <returns>звонок</returns>
-    public Result<Call.Call> CreateCall()
+    public Result<Call> BeginNewCall()
     {
         if (ActiveCall != null)
-            return Result<Call.Call>.Failure("Нельзя создать голосовой звонок. Уже есть активный звонок.");
+            return Result<Call>.Failure("Нельзя создать голосовой звонок. Уже есть активный звонок.");
 
-        Result<Call.Call> callCreateResult =
-            Call.Call.Create(new CallId(Guid.NewGuid()), CallStatus.IDLE, this.Id, DateTime.Now, null);
+        Result<Call> callCreateResult =
+            Call.Create(new CallId(Guid.NewGuid()), CallStatus.IDLE, this.Id, DateTime.Now, null);
         if (callCreateResult.IsSuccess)
-            ActiveCall = callCreateResult.Value.Id;
-        return callCreateResult;
+        {
+            Call call = callCreateResult.Value;
+            Result callBeginResult = call.Begin();
+            if (callBeginResult.IsFailure)
+                return Result<Call>.Failure(callBeginResult.Error);
+            ActiveCall = call.Id;
+            return Result<Call>.Success(call);
+        }
+
+        return Result<Call>.Failure(callCreateResult.Error);
     }
 }

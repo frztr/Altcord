@@ -9,7 +9,7 @@ namespace Domain.Aggregates.Client;
 /// <summary>
 /// Идентификатор <see cref="Client"/>
 /// </summary>
-public class ClientId : AbstractIdentity<Guid>
+public class ClientId : GuidIdentity
 {
     /// <summary>
     /// Идентификатор <see cref="Client"/>
@@ -64,8 +64,8 @@ public class Client
     {
         var result = new List<Func<Result>>
         {
-            () => new NotNullValueSpecification("идентификатор клиента").validate(id),
-            () => new NotNullValueSpecification("идентификатор пользователя").validate(userId)
+            () => new NotNullSpecification("идентификатор клиента").Validate(id),
+            () => new NotNullSpecification("идентификатор пользователя").Validate(userId)
         }.GetResultOrFirstFailure();
         if (result.IsFailure)
             return Result<Client>.Failure(result.Error);

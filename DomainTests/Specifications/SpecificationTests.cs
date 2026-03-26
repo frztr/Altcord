@@ -8,7 +8,7 @@ public class SpecificationTests
     {
         string value = "";
 
-        Result result = new NotNullValueSpecification("value").validate(value);
+        Result result = new NotNullOrWhiteSpaceSpecification("value").Validate(value);
         Assert.True(result.IsFailure);
         Assert.Equal("Value не может быть пустым.", result.Error);
     }

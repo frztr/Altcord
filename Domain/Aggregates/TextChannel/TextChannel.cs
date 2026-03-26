@@ -9,7 +9,7 @@ namespace Domain.Aggregates.TextChannel;
 /// <summary>
 /// Идентификатор текстового канала
 /// </summary>
-public class TextChannelId : AbstractIdentity<Guid>, IChannelId
+public class TextChannelId : GuidIdentity, IChannelId
 {
     /// <summary>
     /// Конструктор

@@ -36,7 +36,7 @@ public abstract class AttachmentMessage : Message
     private static Result ValidateAttachmentMessageAttachments(List<MessageAttachment> list)
     {
         var propName = "список вложений";
-        var result = new NotEmptyCollectionSpecification(propName).validate(list);
+        var result = new NotEmptyCollectionSpecification(propName).Validate(list);
         if (result.IsFailure)
             return result;
         var types = list.Select(x => x.Type).Distinct();

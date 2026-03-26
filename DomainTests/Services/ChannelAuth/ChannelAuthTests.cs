@@ -3,12 +3,21 @@ using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
 using Domain.Repositories;
 using Domain.Services.ChannelAuth;
-using Domain.Services.ServerAuthService;
 using Domain.Utils;
+using DomainTests;
 using Moq;
+using Xunit.Microsoft.DependencyInjection.Abstracts;
+using Xunit.Microsoft.DependencyInjection.Attributes;
 
-public class ChannelAuthTests
+public class ChannelAuthTests : TestBedWithDI<TestFixture>
 {
+    [Inject] public ChannelAuthService ChannelAuthService { get; set; } = null!;
+
+    [Inject] public Mock<IServerRepository> ServerRepository { get; set; } = null!;
+    public ChannelAuthTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(testOutputHelper, fixture)
+    {
+    }
+
     [Fact]
     public void ChannelRequestAccessFailNotChannelMember()
     {
@@ -32,15 +41,12 @@ public class ChannelAuthTests
             new UserId(Guid.NewGuid()),
             "serverName"
         ).Value;
-        var serverRepository = new Mock<IServerRepository>();
-        serverRepository
+        
+        ServerRepository
             .Setup(x => x.GetById(serverId))
             .Returns(() => server);
 
-        Result<List<ChannelPermission>> channelAuthResult = new ChannelAuthService(
-            new ServerAuthService(),
-            serverRepository.Object
-        ).Authorize(channel, user);
+        Result<List<ChannelPermission>> channelAuthResult = ChannelAuthService.Authorize(channel, user);
 
         Assert.True(channelAuthResult.IsFailure);
         Assert.Equal("Пользователь username не имеет доступа к данному каналу.", channelAuthResult.Error);
@@ -70,17 +76,14 @@ public class ChannelAuthTests
             new UserId(Guid.NewGuid()),
             "serverName"
         ).Value;
-        var serverRepository = new Mock<IServerRepository>();
-        serverRepository
+        
+        ServerRepository
             .Setup(x => x.GetById(serverId))
             .Returns(() => server);
 
-        Result<List<ChannelPermission>> authResult = new ChannelAuthService(
-            new ServerAuthService(),
-            serverRepository.Object
-        ).Authorize(channel, user);
+        Result<List<ChannelPermission>> authResult = ChannelAuthService.Authorize(channel, user);
 
         Assert.True(authResult.IsSuccess);
-        Assert.Contains(ChannelPermission.SendingMessages, authResult.Value);
+        Assert.Contains(ChannelPermission.SENDING_MESSAGES, authResult.Value);
     }
 }
