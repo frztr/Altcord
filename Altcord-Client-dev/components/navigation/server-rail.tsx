@@ -22,7 +22,7 @@ export default function ServerRial({
   return (
     <aside className="flex h-full w-16 flex-col items-center gap-2 border-r border-border bg-muted px-2 py-3">
       <button type="button" onClick={onBack} className="mb-1 text-muted-foreground">
-        "лого"
+        &ldquo;лого&rdquo;
       </button>
 
       {servers.map((server) => {

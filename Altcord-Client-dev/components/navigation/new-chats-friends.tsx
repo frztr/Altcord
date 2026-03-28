@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react"
 import AddFriendDialog from "./add-friend-dialog"
-import DirectChatsList from "./direct-chats-list"
 import FriendsList, { type Friend } from "./friends-list"
 import NewChatDialog from "./new-chat-dialog"
 import {

@@ -3,11 +3,7 @@ import { useMemo, useState } from "react";
 import LeftWindow from "@/components/main/left-window";
 import RightWindow from "@/components/main/right-window";
 
-export default function AppShell({
-    children,
-}: Readonly<{
-    children?: React.ReactNode;
-}>) {
+export default function AppShell() {
     const [selectedServerId, setSelectedServerId] = useState<string | null>(null);
 
     const serverNames = useMemo(
