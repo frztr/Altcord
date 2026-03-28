@@ -53,10 +53,11 @@ jobs:
 
   deploy:
     needs: docker-publish
-    if: github.ref == 'refs/heads/main' && secrets.SSH_HOST != ''
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: SSH — pull and run
+        if: ${{ secrets.SSH_HOST != '' }}
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SSH_HOST }}
