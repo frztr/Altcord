@@ -6,10 +6,6 @@ using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
 using Domain.Aggregates.VoiceChannel;
 using Domain.Repositories;
-using Domain.Services.ChannelAuth;
-using Domain.Services.RoomCalling;
-using Domain.Services.VoiceChannelConnection;
-using Domain.Services.VoiceChatConnectionService;
 using Domain.Services.VoiceConnection;
 using Domain.Utils;
 using Microsoft.Extensions.DependencyInjection;
@@ -73,7 +69,7 @@ public class VoiceChatChangeTests : TestBedWithDI<TestFixture>
         Assert.True(connectionResult.IsSuccess);
         Assert.DoesNotContain(client.Id, voiceChannel.Clients.Select(x => x.ClientId).ToList());
         Assert.NotNull(ctx.TargetConnection.VoiceChat);
-        Assert.NotNull(group.ActiveCall);
+        Assert.NotNull(group.ActiveCallId);
         Assert.Contains(client.Id, (ctx.TargetConnection.VoiceChat).Clients.Select(x => x.ClientId).ToList());
     }
 }

@@ -16,11 +16,11 @@ namespace DomainTests.Services.ServerManagementService;
 
 public class ServerManagementServiceTests : TestBedWithDI<TestFixture>
 {
-    [Inject] public Domain.Services.ServerManagement.ServerManagementService ServerManagementService { get; set; } = null!;
+    [Inject] private Domain.Services.ServerManagement.ServerManagementService ServerManagementService { get; set; } = null!;
 
-    [Inject] public Mock<IServerRepository> ServerRepository { get; set; } = null!;
+    [Inject] private Mock<IServerRepository> ServerRepository { get; set; } = null!;
 
-    [Inject] public Mock<IServerMembershipService> ServerMembershipService { get; set; } = null!;
+    [Inject] private Mock<IServerMembershipService> ServerMembershipService { get; set; } = null!;
 
     public ServerManagementServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(
         testOutputHelper, fixture)
@@ -191,7 +191,7 @@ public class ServerManagementServiceTests : TestBedWithDI<TestFixture>
             new InviteLinkId(Guid.NewGuid()),
             server,
             user,
-            DateTime.Now.AddDays(-1)
+            DateTime.UtcNow.AddDays(-1)
         ).Value;
 
         Result joinByLinkResult = ServerManagementService.JoinByLink(
@@ -320,7 +320,7 @@ public class ServerManagementServiceTests : TestBedWithDI<TestFixture>
         var serverMember = User.Create(
             new UserId(Guid.NewGuid()),
             "username",
-            servers: new List<ServerId>() { server.Id }
+            servers: [server.Id]
         ).Value;
 
         InviteLink invite = new InviteLinkService(
@@ -347,7 +347,7 @@ public class ServerManagementServiceTests : TestBedWithDI<TestFixture>
         InviteLink inviteLink = InviteLink.Create(
             new InviteLinkId(Guid.NewGuid()),
             serverId,
-            DateTime.Now.AddDays(1)
+            DateTime.UtcNow.AddDays(1)
         ).Value;
         var user = User.Create(
             new UserId(Guid.NewGuid()),

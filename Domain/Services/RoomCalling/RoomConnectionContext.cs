@@ -1,7 +1,6 @@
 using Domain.Aggregates.CallAggregate;
 using Domain.Aggregates.Client;
 using Domain.Aggregates.Room;
-using Domain.Entities.VoiceChat;
 
 namespace Domain.Services.RoomCalling;
 
@@ -44,8 +43,8 @@ public class RoomConnectionContext
         ArgumentNullException.ThrowIfNull(room, nameof(room));
         ArgumentNullException.ThrowIfNull(client, nameof(client));
 
-        if (activeCall != null && !Equals(room.ActiveCall, activeCall.Id))
-            throw new InvalidOperationException("Room.ActiveCall.Id not equal to activeCall.Id");
+        if (activeCall != null && !Equals(room.ActiveCallId, activeCall.Id))
+            throw new InvalidOperationException("Room.ActiveCallId.Id not equal to activeCall.Id");
 
         Room = room;
         ActiveCall = activeCall;

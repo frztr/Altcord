@@ -1,13 +1,9 @@
-using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
 using Domain.Aggregates.CallAggregate;
 using Domain.Aggregates.Client;
 using Domain.Aggregates.Group;
-using Domain.Aggregates.Room;
 using Domain.Aggregates.User;
 using Domain.Entities.VoiceChat;
 using Domain.Utils;
-using Moq;
 
 public class CallTests
 {
@@ -18,7 +14,7 @@ public class CallTests
             new CallId(Guid.NewGuid()),
             CallStatus.ENDED,
             new GroupId(Guid.NewGuid()),
-            DateTime.Now
+            DateTime.UtcNow
         ).Value;
 
         Assert.Equal(CallStatus.ENDED, call.CallStatus);
@@ -45,7 +41,7 @@ public class CallTests
             new CallId(Guid.NewGuid()),
             CallStatus.ENDED,
             new GroupId(Guid.NewGuid()),
-            DateTime.Now
+            DateTime.UtcNow
         ).Value;
 
         Result callBeginResult = call.Begin();

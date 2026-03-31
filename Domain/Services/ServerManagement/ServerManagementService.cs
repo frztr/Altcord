@@ -72,7 +72,7 @@ public class ServerManagementService(
     {
         ArgumentNullException.ThrowIfNull(link);
         ArgumentNullException.ThrowIfNull(user);
-        if (link.Expired.HasValue && DateTime.Now > link.Expired)
+        if (link.Expired.HasValue && DateTime.UtcNow > link.Expired)
             return Result.Failure("Приглашение истекло.");
         if (serverMembershipService.GetMemberCount(link.ServerId) + 1 > 200000)
             return Result.Failure("Сервер не может иметь более 200000 участников.");

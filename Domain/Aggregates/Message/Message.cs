@@ -63,7 +63,7 @@ public abstract class Message
         Id = id;
         ChatId = chatId;
         From = from;
-        DateTimeSent = DateTime.Now;
+        DateTimeSent = DateTime.UtcNow;
     }
 
     /// <summary>

@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.Runtime.Serialization;
 using Domain.Aggregates.CallAggregate;
 using Domain.Aggregates.Client;
 using Domain.Aggregates.Room;
@@ -46,8 +44,8 @@ public class RoomDisconnectionContext
         ArgumentNullException.ThrowIfNull(activeCall);
         ArgumentNullException.ThrowIfNull(client);
 
-        if (!Equals(room.ActiveCall, activeCall.Id))
-            throw new InvalidDataException("Room.ActiveCall.Id must be equal to ActiveCall.Id.");
+        if (!Equals(room.ActiveCallId, activeCall.Id))
+            throw new InvalidDataException("Room.ActiveCallId.Id must be equal to ActiveCallId.Id.");
 
         if (((IVoiceChat)activeCall).Clients.Count == 2 && lastClient == null)
         {

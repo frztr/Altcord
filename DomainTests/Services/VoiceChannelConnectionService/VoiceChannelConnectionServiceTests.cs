@@ -9,21 +9,20 @@ using Domain.Services.ServerAuth;
 using Domain.Services.VoiceChannelConnection;
 using Domain.Services.VoiceChatConnectionService;
 using Domain.Utils;
-using DomainTests;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Xunit.Microsoft.DependencyInjection.Abstracts;
 using Xunit.Microsoft.DependencyInjection.Attributes;
 
+namespace DomainTests.Services.VoiceChannelConnectionService;
+
 public class VoiceChannelConnectionServiceTests : TestBedWithDI<TestFixture>
 {
-    [Inject] public Mock<IUserRepository> UserRepository { get; set; }
+    [Inject] private Mock<IUserRepository> UserRepository { get; set; } = null!;
 
-    [Inject] public Mock<IClientRepository> ClientRepository { get; set; }
+    [Inject] private Mock<IClientRepository> ClientRepository { get; set; } = null!;
 
-    [Inject] public Mock<IServerRepository> ServerRepository { get; set; }
-
-    [Inject] public Mock<IVoiceChatRepository> VoiceChatRepository { get; set; }
+    [Inject] private Mock<IServerRepository> ServerRepository { get; set; } = null!;
 
     public VoiceChannelConnectionServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(
         testOutputHelper, fixture)
@@ -49,13 +48,13 @@ public class VoiceChannelConnectionServiceTests : TestBedWithDI<TestFixture>
             serverId,
             new UserId(Guid.NewGuid()),
             "username",
-            voiceChannels: new List<VoiceChannelId>() { voiceChannel.Id }
+            voiceChannels: [voiceChannel.Id]
         ).Value;
 
         var user = User.Create(
             new UserId(Guid.NewGuid()),
             "username",
-            servers: new List<ServerId>() { server.Id }
+            servers: [server.Id]
         ).Value;
 
         Client client = Client.Create(
@@ -76,11 +75,7 @@ public class VoiceChannelConnectionServiceTests : TestBedWithDI<TestFixture>
             .Setup(x => x.GetById(client.Id))
             .Returns(() => client);
 
-        VoiceChatRepository
-            .Setup(x => x.GetById(voiceChannel.Id))
-            .Returns(() => voiceChannel);
-
-        var voiceChannelConnectionService = new VoiceChannelConnectionService(
+        var voiceChannelConnectionService = new Domain.Services.VoiceChannelConnection.VoiceChannelConnectionService(
             UserRepository.Object,
             new ChannelAuthService(
                 new ServerAuthService(),

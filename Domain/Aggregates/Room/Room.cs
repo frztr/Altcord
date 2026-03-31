@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Domain.Aggregates.CallAggregate;
+using Domain.Aggregates.Chat;
 using Domain.Aggregates.User;
 using Domain.Specifications;
 using Domain.Utils;
@@ -9,7 +10,7 @@ namespace Domain.Aggregates.Room;
 /// <summary>
 /// Комната, в которой её члены могут переписываться и звонить
 /// </summary>
-public abstract class Room
+public abstract class Room : IChat
 {
     /// <summary>
     /// Идентификатор комнаты
@@ -29,22 +30,24 @@ public abstract class Room
     /// <summary>
     /// Идентификатор активного звонка комнаты
     /// </summary>
-    public CallId? ActiveCall { get; set; }
+    public CallId? ActiveCallId { get; set; }
+
+    public IChatId ChatId => Id;
 
     /// <summary>
     /// Конструктор комнаты
     /// </summary>
     /// <param name="id">идентификатор комнаты</param>
     /// <param name="users">список идентификаторов пользователей</param>
-    /// <param name="activeCall">идентификатор активного звонка</param>
-    protected Room(RoomId id, List<UserId> users, CallId? activeCall)
+    /// <param name="activeCallId">идентификатор активного звонка</param>
+    protected Room(RoomId id, List<UserId> users, CallId? activeCallId)
     {
         Result validationResult = ValidateBaseProps(id, users);
         if (validationResult.IsFailure)
             throw new ValidationException(validationResult.Error);
         Id = id;
         this.users = users;
-        ActiveCall = activeCall;
+        ActiveCallId = activeCallId;
     }
 
     /// <summary>
@@ -70,18 +73,18 @@ public abstract class Room
     /// <returns>звонок</returns>
     public Result<Call> BeginNewCall()
     {
-        if (ActiveCall != null)
+        if (ActiveCallId != null)
             return Result<Call>.Failure("Нельзя создать голосовой звонок. Уже есть активный звонок.");
 
         Result<Call> callCreateResult =
-            Call.Create(new CallId(Guid.NewGuid()), CallStatus.IDLE, this.Id, DateTime.Now, null);
+            Call.Create(new CallId(Guid.NewGuid()), CallStatus.IDLE, this.Id, DateTime.UtcNow, null);
         if (callCreateResult.IsSuccess)
         {
             Call call = callCreateResult.Value;
             Result callBeginResult = call.Begin();
             if (callBeginResult.IsFailure)
                 return Result<Call>.Failure(callBeginResult.Error);
-            ActiveCall = call.Id;
+            ActiveCallId = call.Id;
             return Result<Call>.Success(call);
         }
 

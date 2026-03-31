@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Domain;
 using Domain.Aggregates.Client;
 using Domain.Aggregates.Server;
@@ -17,8 +16,6 @@ namespace Test.Domain.Services.Voice;
 
 public class VoiceChannelConnectionTests : TestBedWithDI<TestFixture>
 {
-    [Inject] public Mock<IVoiceChatRepository> VoiceChatRepository { get; set; } = null!;
-
     [Inject] public Mock<IClientRepository> ClientRepository { get; set; } = null!;
 
     [Inject] public VoiceChannelConnectionService VoiceChannelConnectionService { get; set; } = null!;
@@ -26,7 +23,6 @@ public class VoiceChannelConnectionTests : TestBedWithDI<TestFixture>
     [Inject] public Mock<IUserRepository> UserRepository { get; set; } = null!;
 
     [Inject] public Mock<IServerRepository> ServerRepository { get; set; } = null!;
-
 
     public VoiceChannelConnectionTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(testOutputHelper,
         fixture)
@@ -58,12 +54,7 @@ public class VoiceChannelConnectionTests : TestBedWithDI<TestFixture>
 
         UserRepository.Setup(x => x.GetById(userId))
             .Returns(user);
-
-        VoiceChatRepository.Setup(x => x.GetById(
-            chat.Id
-        )).Returns(
-            chat
-        );
+        
         ClientRepository.Setup(x => x.GetById(
             client.Id
         )).Returns(
@@ -105,12 +96,6 @@ public class VoiceChannelConnectionTests : TestBedWithDI<TestFixture>
 
         UserRepository.Setup(x => x.GetById(userId))
             .Returns(user);
-
-        VoiceChatRepository.Setup(x => x.GetById(
-            chat.Id
-        )).Returns(
-            chat
-        );
 
         ClientRepository.Setup(x => x.GetById(
             client.Id

@@ -17,8 +17,8 @@ public class Group : Room.Room
     /// </summary>
     /// <param name="id">идентификатор комнаты</param>
     /// <param name="users">список пользователей группы</param>
-    /// <param name="activeCall">активный звонок группы</param>
-    protected Group(RoomId id, List<UserId> users, CallId? activeCall) : base(id, users, activeCall)
+    /// <param name="activeCallId">активный звонок группы</param>
+    private Group(RoomId id, List<UserId> users, CallId? activeCallId) : base(id, users, activeCallId)
     {
     }
 
@@ -69,5 +69,16 @@ public class Group : Room.Room
             return Result.Failure("Пользователь не находится в данной группе.");
         users.Remove(user.Id);
         return Result.Success();
+    }
+
+    public static Result<Group> Rehydrate(
+        GroupId id,
+        List<UserId> users,
+        CallId? activeCall)
+    {
+        Result baseValidationResult = ValidateBaseProps(id, users);
+        if (baseValidationResult.IsFailure)
+            return Result<Group>.Failure(baseValidationResult.Error);
+        return Result<Group>.Success(new Group(id, users, activeCall));
     }
 }

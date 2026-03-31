@@ -95,7 +95,7 @@ public class MessageTests
             userId,
             "text"
         ).Value;
-        Assert.True(message.DateTimeSent <= DateTime.Now);
+        Assert.True(message.DateTimeSent <= DateTime.UtcNow);
         Assert.Equal(message.ChatId, chatId);
         Assert.Equal(message.From, userId);
     }

@@ -71,7 +71,7 @@ public class RoomCallingService(
             Result callEndingResult = roomDisconnectionContext.ActiveCall.End();
             if (callEndingResult.IsFailure)
                 return callEndingResult;
-            roomDisconnectionContext.Room.ActiveCall = null;
+            roomDisconnectionContext.Room.ActiveCallId = null;
         }
 
         IReadOnlyCollection<VoiceChatClient> leftedClients = ((IVoiceChat)roomDisconnectionContext.ActiveCall).Clients;

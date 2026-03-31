@@ -1,3 +1,4 @@
+using Domain.Aggregates.Chat;
 using Domain.Entities;
 
 namespace Domain.Aggregates.Room;
@@ -5,7 +6,7 @@ namespace Domain.Aggregates.Room;
 /// <summary>
 /// Идентификатор комнаты
 /// </summary>
-public abstract class RoomId : GuidIdentity
+public abstract class RoomId : GuidIdentity, IChatId
 {
     /// <summary>
     /// Конструктор

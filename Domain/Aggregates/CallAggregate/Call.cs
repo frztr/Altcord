@@ -40,7 +40,7 @@ public class Call : IVoiceChat
     /// <summary>
     /// <see cref="CallStatus"/>
     /// </summary>
-    public CallStatus CallStatus { get; set; }
+    public CallStatus CallStatus { get; private set; }
 
     /// <summary>
     /// Идентификатор комнаты
@@ -112,7 +112,7 @@ public class Call : IVoiceChat
             return disconnectionResult;
         if (voiceChat.Clients.Count == 0)
         {
-            DateTimeEnd = DateTime.Now;
+            DateTimeEnd = DateTime.UtcNow;
             CallStatus = CallStatus.ENDED;
         }
 
@@ -127,7 +127,7 @@ public class Call : IVoiceChat
     {
         if (CallStatus != CallStatus.IDLE)
             return Result.Failure("Нельзя начать звонок повторно.");
-        DateTimeBegan = DateTime.Now;
+        DateTimeBegan = DateTime.UtcNow;
         CallStatus = CallStatus.ACTIVE;
         return Result.Success();
     }
@@ -140,7 +140,7 @@ public class Call : IVoiceChat
     {
         if(CallStatus != CallStatus.ACTIVE)
             return Result.Failure("Нельзя завершить неактивный звонок.");
-        DateTimeEnd = DateTime.Now;
+        DateTimeEnd = DateTime.UtcNow;
         CallStatus = CallStatus.ENDED;
         return Result.Success();
     }
