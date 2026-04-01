@@ -1,10 +1,11 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import LeftWindow from "@/components/main/left-window";
 import RightWindow from "@/components/main/right-window";
+import { useNavStore } from "@/hooks/nav/nav-state";
 
 export default function AppShell() {
-    const [selectedServerId, setSelectedServerId] = useState<string | null>(null);
+    const selectedServerId = useNavStore((state) => state.selectedServerId);
 
     const serverNames = useMemo(
         () =>
@@ -18,7 +19,7 @@ export default function AppShell() {
 
     return (
         <div className="relative flex min-h-svh items-start p-4">
-            <LeftWindow selectedServerId={selectedServerId} onSelectServer={setSelectedServerId} />
+            <LeftWindow />
             <div
                 className={`ml-4 min-w-0 flex-1 transition-[opacity,transform] duration-300 ease-out ${selectedServerName
                         ? "opacity-100 translate-y-0"

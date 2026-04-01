@@ -32,7 +32,7 @@ export default function ChannelSidebar({ serverName, groups }: ChannelSidebarPro
         ))}
       </div>
 
-      <UserPresenceBar username="vovchka" status="online" />
+      <UserPresenceBar username="vovchka" />
     </aside>
   )
 }

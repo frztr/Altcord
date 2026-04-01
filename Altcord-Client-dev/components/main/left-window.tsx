@@ -1,21 +1,22 @@
 "use client"
 
-import { useState } from "react"
 import ChannelSidebar from "@/components/navigation/channel-sidebar"
 import ServerRail from "@/components/navigation/server-rail"
 import UserPresenceBar from "@/components/layout/user-presence-bar"
 import { useTheme } from "next-themes"
 import NewChatsFriends from "@/components/navigation/new-chats-friends"
 import MainMenu from "@/components/navigation/main-menu"
+import {useRouter} from "next/navigation"
+import { useNavStore } from "@/hooks/nav/nav-state"
+import { useAuthStore } from "@/hooks/auth/auth-state"
 
-type LeftWindowProps = {
-    selectedServerId: string | null
-    onSelectServer: (id: string | null) => void
-}
 
-export default function LeftWindow({ selectedServerId, onSelectServer }: LeftWindowProps) {
+export default function LeftWindow() {
+
+    const { selectedServerId, setSelectedServerId, menuValue, setMenuValue } = useNavStore()
+    const logout = useAuthStore((state) => state.logout)
     const { resolvedTheme, setTheme } = useTheme()
-    const [menuValue, setMenuValue] = useState("")
+    const router = useRouter()
     const servers = [{ id: "1", label: "S1" }]
 
     const serverConfig: Record<
@@ -37,7 +38,10 @@ export default function LeftWindow({ selectedServerId, onSelectServer }: LeftWin
         } else {
             console.log(`Selected action: ${value}`)
         }
-
+        if (value === "logout") {
+            logout()
+            router.replace("/auth/login")
+        }
         setTimeout(() => setMenuValue(""), 0)
     }
 
@@ -47,8 +51,8 @@ export default function LeftWindow({ selectedServerId, onSelectServer }: LeftWin
                 <ServerRail
                     servers={servers}
                     selectedServerId={selectedServerId}
-                    onSelectServer={(id) => onSelectServer(id)}
-                    onBack={() => onSelectServer(null)}
+                    onSelectServer={setSelectedServerId}
+                    onBack={() => setSelectedServerId(null)}
                 />
                 <div className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2">
                     <MainMenu
@@ -74,7 +78,7 @@ function AllChatsPanel() {
             <div className="flex-1 items-center justify-center text-sm text-muted-foreground grid place-items-center">
                 All chats
             </div>
-            <UserPresenceBar username="vovochka" status="online" />
+            <UserPresenceBar username="vovochka" />
         </div>
 
     )

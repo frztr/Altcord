@@ -1,5 +1,7 @@
+import type { ServerItem } from "@/app/custom/nav-type"
+
 type ServerListProps = {
-  items?: { id: string; name: string }[]
+  items?: ServerItem[]
 }
 
 export default function ServerList({ items = [] }: ServerListProps) {
