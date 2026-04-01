@@ -3,7 +3,7 @@ using Domain.Aggregates.Dialogue;
 using Domain.Aggregates.User;
 using Domain.Errors;
 using Domain.Repositories;
-using InfrastructureTests.Fixtures;
+using Testing.Fixtures;
 
 namespace InfrastructureTests.Tests.Repositories;
 
@@ -50,7 +50,7 @@ public sealed class CallRepositoryTests(PostgresFixture postgresFixture) : Repos
         CallId id2 = CallRepository.GetNextId();
         CallRepository.Add(Call.Create(id1, CallStatus.IDLE, d1).Value);
         CallRepository.Add(Call.Create(id2, CallStatus.IDLE, d2).Value);
-        List<Call> list = CallRepository.GetAllById(new[] { id1, id2 }).ToList();
+        List<Call> list = CallRepository.GetAllById([id1, id2]).ToList();
         Assert.Equal(2, list.Count);
         Assert.All(list, call => Assert.Equal(CallStatus.IDLE, call.CallStatus));
     }

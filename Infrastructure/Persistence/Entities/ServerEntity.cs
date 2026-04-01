@@ -11,4 +11,6 @@ public class ServerEntity
     
     public ICollection<TextChannelEntity> TextChannels { get; set; } = new List<TextChannelEntity>();
     public ICollection<VoiceChannelEntity> VoiceChannels { get; set; } = new List<VoiceChannelEntity>();
+    
+    public ICollection<UserEntity> Users { get; set; } = new List<UserEntity>();
 }

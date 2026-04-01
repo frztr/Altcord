@@ -1,3 +1,4 @@
+using ApplicationLayer.Users.GetInfo;
 using Domain.Aggregates.User;
 using Domain.Errors;
 using Domain.Repositories;
@@ -8,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Query;
 
 namespace Infrastructure.Persistence.Repositories;
 
-public sealed class UserRepository(AppDbContext db, UserMapper userMapper) : IUserRepository
+public sealed class UserRepository(AppDbContext db, UserMapper userMapper) : IUserRepository, IUserFriendReadService
 {
     public UserId GetNextId() => new(Guid.NewGuid());
 
@@ -17,10 +18,10 @@ public sealed class UserRepository(AppDbContext db, UserMapper userMapper) : IUs
 
     private IIncludableQueryable<UserEntity, ICollection<UserServerMembershipEntity>> GetBaseScope()
     {
-        return db.Users
-            .Include(x => x.Friends)
-            .Include(x => x.FriendRequests)
-            .Include(x => x.Servers);
+        return EntityFrameworkQueryableExtensions
+            .Include<UserEntity, ICollection<UserServerMembershipEntity>>(db.Users
+                .Include(x => x.Friends)
+                .Include(x => x.FriendRequests), x => x.Servers);
     }
 
     public User? FindById(UserId id)
@@ -75,5 +76,22 @@ public sealed class UserRepository(AppDbContext db, UserMapper userMapper) : IUs
         if (existing is null) throw new EntityNotFoundException(typeof(User), aggregate.Id);
         userMapper.ApplyToTracked(aggregate, existing);
         db.SaveChanges();
+    }
+
+    public async Task<IReadOnlyList<SimpleUserDto>> GetUserFriends(UserId userId)
+    {
+        ArgumentNullException.ThrowIfNull(userId);
+        bool userExists = await db.Users.AnyAsync(u => u.Id == userId);
+        if (!userExists)
+            throw new EntityNotFoundException(typeof(User), userId);
+        IReadOnlyList<SimpleUserDto> friends = await db.Set<UserFriendEntity>()
+            .Where(friendship => friendship.UserId == userId)
+            .Join(
+                db.Users,
+                friendship => friendship.FriendUserId,
+                friend => friend.Id,
+                (friendship, friend) => new SimpleUserDto(friend.Id.Value, friend.Name))
+            .ToListAsync();
+        return friends;
     }
 }

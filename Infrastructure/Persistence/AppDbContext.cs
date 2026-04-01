@@ -14,8 +14,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<GroupEntity> Groups => Set<GroupEntity>();
     public DbSet<CallEntity> Calls => Set<CallEntity>();
     public DbSet<MessageEntity> Messages => Set<MessageEntity>();
-    
     public DbSet<InviteLinkEntity> InviteLinks => Set<InviteLinkEntity>();
+    public DbSet<UserCredentialsEntity> UserCredentials => Set<UserCredentialsEntity>();
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,5 +29,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.ConfigureMessage();
         modelBuilder.ConfigureInviteLink();
         modelBuilder.ConfigureOwnedRefs();
+        modelBuilder.ConfigureAuth();
     }
 }

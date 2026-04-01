@@ -1,4 +1,7 @@
+using ApplicationLayer.Users;
+using ApplicationLayer.Users.GetInfo;
 using Domain.Aggregates.Server;
+using Domain.Aggregates.User;
 using Domain.Errors;
 using Domain.Repositories;
 using Infrastructure.Persistence.Entities;
@@ -8,7 +11,8 @@ using Microsoft.EntityFrameworkCore.Query;
 
 namespace Infrastructure.Persistence.Repositories;
 
-public sealed class ServerRepository(AppDbContext db, ServerMapper serverMapper) : IServerRepository
+public sealed class ServerRepository(AppDbContext db, ServerMapper serverMapper)
+    : IServerRepository, IUserServersReadService
 {
     public ServerId GetNextId() => new(Guid.NewGuid());
 
@@ -51,5 +55,18 @@ public sealed class ServerRepository(AppDbContext db, ServerMapper serverMapper)
                                 ?? throw new EntityNotFoundException(typeof(Server), aggregate.Id);
         serverMapper.ApplyToTracked(aggregate, existing);
         db.SaveChanges();
+    }
+
+    public async Task<IReadOnlyList<UserServerDto>> GetUserServers(UserId userId)
+    {
+        IReadOnlyList<UserServerDto> servers = await
+            db.Set<UserServerMembershipEntity>()
+                .Where(e => e.UserId == userId)
+                .Join(
+                    db.Servers,
+                    membership => membership.ServerId,
+                    server => server.Id,
+                    (membership, server) => new UserServerDto(server.Id.Value, server.Name)).ToListAsync();
+        return servers;
     }
 }

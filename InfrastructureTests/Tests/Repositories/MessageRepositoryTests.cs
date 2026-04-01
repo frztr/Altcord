@@ -4,10 +4,9 @@ using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
 using Domain.Errors;
 using Domain.Repositories;
-using InfrastructureTests.Fixtures;
+using Testing.Fixtures;
 
 namespace InfrastructureTests.Tests.Repositories;
-
 public sealed class MessageRepositoryTests(PostgresFixture postgresFixture) : RepositoryTestBase(postgresFixture)
 {
     private ITextChannelRepository TextChannelRepository => Get<ITextChannelRepository>();

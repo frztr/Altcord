@@ -2,7 +2,7 @@ using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 
-namespace InfrastructureTests.Fixtures;
+namespace Testing.Fixtures;
 
 public sealed class PostgresFixture : IAsyncLifetime
 {

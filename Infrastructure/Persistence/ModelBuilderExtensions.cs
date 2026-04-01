@@ -151,4 +151,25 @@ internal static class ModelBuilderExtensions
         invite.Property(x => x.Id).HasConversion(IdConverter(g => new InviteLinkId(g))).ValueGeneratedNever();
         invite.Property(x => x.ServerId).HasConversion(IdConverter(g => new ServerId(g)));
     }
+    
+    internal static void ConfigureAuth(this ModelBuilder mb)
+    {
+        var credentials = mb.Entity<UserCredentialsEntity>();
+        credentials.ToTable("user_credentials");
+        credentials.HasKey(x => x.UserId);
+        credentials.Property(x => x.UserId)
+            .HasConversion(IdConverter(g => new UserId(g)))
+            .ValueGeneratedNever();
+        credentials.Property(x => x.Login)
+            .HasMaxLength(128)
+            .IsRequired();
+        credentials.HasIndex(x => x.Login).IsUnique();
+        credentials.Property(x => x.PasswordHash)
+            .HasMaxLength(512)
+            .IsRequired();
+        credentials.HasOne(x => x.User)
+            .WithOne()
+            .HasForeignKey<UserCredentialsEntity>(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
 }

@@ -3,7 +3,7 @@ using Domain.Aggregates.User;
 using Domain.Aggregates.VoiceChannel;
 using Domain.Errors;
 using Domain.Repositories;
-using InfrastructureTests.Fixtures;
+using Testing.Fixtures;
 
 namespace InfrastructureTests.Tests.Repositories;
 

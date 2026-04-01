@@ -1,9 +1,9 @@
 using Domain.Aggregates.Server;
-using InfrastructureTests.Fixtures;
 using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
 using Domain.Errors;
 using Domain.Repositories;
+using Testing.Fixtures;
 
 namespace InfrastructureTests.Tests.Repositories;
 

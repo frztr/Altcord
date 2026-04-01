@@ -2,8 +2,7 @@ using Domain.Aggregates.Client;
 using Domain.Aggregates.User;
 using Domain.Errors;
 using Domain.Repositories;
-using Infrastructure.Persistence.Repositories;
-using InfrastructureTests.Fixtures;
+using Testing.Fixtures;
 
 namespace InfrastructureTests.Tests.Repositories;
 

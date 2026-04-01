@@ -259,6 +259,29 @@ namespace Infrastructure.Migrations
                     b.ToTable("text_channels", (string)null);
                 });
 
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.UserCredentialsEntity", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("Login")
+                        .IsUnique();
+
+                    b.ToTable("user_credentials", (string)null);
+                });
+
             modelBuilder.Entity("Infrastructure.Persistence.Entities.UserEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -274,7 +297,12 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<Guid?>("ServerEntityId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ServerEntityId");
 
                     b.ToTable("users", (string)null);
                 });
@@ -489,6 +517,24 @@ namespace Infrastructure.Migrations
                     b.Navigation("Server");
                 });
 
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.UserCredentialsEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Persistence.Entities.UserEntity", "User")
+                        .WithOne()
+                        .HasForeignKey("Infrastructure.Persistence.Entities.UserCredentialsEntity", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.UserEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Persistence.Entities.ServerEntity", null)
+                        .WithMany("Users")
+                        .HasForeignKey("ServerEntityId");
+                });
+
             modelBuilder.Entity("Infrastructure.Persistence.Entities.UserFriendEntity", b =>
                 {
                     b.HasOne("Infrastructure.Persistence.Entities.UserEntity", null)
@@ -553,6 +599,8 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Infrastructure.Persistence.Entities.ServerEntity", b =>
                 {
                     b.Navigation("TextChannels");
+
+                    b.Navigation("Users");
 
                     b.Navigation("VoiceChannels");
                 });

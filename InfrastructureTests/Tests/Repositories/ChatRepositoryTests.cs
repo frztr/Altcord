@@ -6,7 +6,7 @@ using Domain.Aggregates.User;
 using Domain.Aggregates.VoiceChannel;
 using Domain.Errors;
 using Domain.Repositories;
-using InfrastructureTests.Fixtures;
+using Testing.Fixtures;
 using Channel = Domain.Entities.Channel.Channel;
 
 namespace InfrastructureTests.Tests.Repositories;
