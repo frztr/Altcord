@@ -47,7 +47,7 @@ jobs:
           context: .
           file: WebApp/Dockerfile
           push: true
-          tags: ${{ env.REGISTRY }}/${{ secrets.DOCKER_IMAGE }}:${{ (github.ref_name == 'Server-dev' || github.ref_name == 'server-dev') && 'dev' || 'prod' }}
+          tags: ${{ env.REGISTRY }}/${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.DOCKER_IMAGE }}:${{ (github.ref_name == 'Server-dev' || github.ref_name == 'server-dev') && 'dev' || 'prod' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
   deploy-test:
@@ -59,7 +59,7 @@ jobs:
     steps:
       - uses: appleboy/ssh-action@v1.2.0
         env:
-          WEBAPP_IMAGE: ${{ env.REGISTRY }}/${{ secrets.DOCKER_IMAGE }}:dev
+          WEBAPP_IMAGE: ${{ env.REGISTRY }}/${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.DOCKER_IMAGE }}:dev
           ASPNETCORE_URLS: http://+:8080
           ASPNETCORE_ENVIRONMENT: Development
           WEBAPP_HOST_PORT: ${{ secrets.WEBAPP_HOST_PORT }}
@@ -89,7 +89,7 @@ jobs:
     steps:
       - uses: appleboy/ssh-action@v1.2.0
         env:
-          WEBAPP_IMAGE: ${{ env.REGISTRY }}/${{ secrets.DOCKER_IMAGE }}:prod
+          WEBAPP_IMAGE: ${{ env.REGISTRY }}/${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.DOCKER_IMAGE }}:prod
           ASPNETCORE_URLS: http://+:8080
           ASPNETCORE_ENVIRONMENT: Production
           WEBAPP_HOST_PORT: ${{ secrets.WEBAPP_HOST_PORT }}
