@@ -3,10 +3,9 @@ using ApplicationLayer.Users.GetInfo;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
 using Domain.Errors;
+using Domain.Repositories;
 using Domain.Utils;
 using Infrastructure.Persistence.Entities;
-using Infrastructure.Persistence.Mapping;
-using Infrastructure.Persistence.Repositories;
 using Testing.Fixtures;
 
 namespace ApplicationTests.Users.GetInfo;
@@ -14,6 +13,14 @@ namespace ApplicationTests.Users.GetInfo;
 public sealed class GetInfoQueryHandlerIntegrationTests(PostgresFixture postgresFixture)
     : ApplicationIntegrationTestBase(postgresFixture)
 {
+    private IUserRepository UserRepository => GetService<IUserRepository>();
+
+    private IUserServersReadService UserServersReadService => GetService<IUserServersReadService>();
+
+    private IUserChatReadService UserChatReadService => GetService<IUserChatReadService>();
+
+    private IUserFriendReadService UserFriendReadService => GetService<IUserFriendReadService>();
+
     [Fact]
     public async Task HandleReturnsUserInfoWithEmptyCollectionsWhenNoRelationsExist()
     {
@@ -35,6 +42,7 @@ public sealed class GetInfoQueryHandlerIntegrationTests(PostgresFixture postgres
         Assert.Empty(result.Value.Chats);
         Assert.Empty(result.Value.Servers);
     }
+
     [Fact]
     public async Task HandleReturnsFriendsChatsAndServersWhenRelationsExist()
     {
@@ -110,6 +118,7 @@ public sealed class GetInfoQueryHandlerIntegrationTests(PostgresFixture postgres
         Assert.Equal(userId.Value, groupChat.Users[0].Id);
         Assert.Equal("alice", groupChat.Users[0].Name);
     }
+
     [Fact]
     public async Task HandleThrowsEntityNotFoundExceptionWhenUserDoesNotExist()
     {
@@ -118,6 +127,7 @@ public sealed class GetInfoQueryHandlerIntegrationTests(PostgresFixture postgres
         await Assert.ThrowsAsync<EntityNotFoundException>(() =>
             handler.Handle(new GetInfoQuery(), CancellationToken.None));
     }
+
     [Fact]
     public async Task HandleThrowsUnauthorizedAccessExceptionWhenCurrentUserIsUnauthenticated()
     {
@@ -125,53 +135,34 @@ public sealed class GetInfoQueryHandlerIntegrationTests(PostgresFixture postgres
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             handler.Handle(new GetInfoQuery(), CancellationToken.None));
     }
+
     private GetInfoQueryHandler CreateAuthenticatedHandler(UserId userId)
     {
-        UserMapper userMapper = GetService<UserMapper>();
-        ServerMapper serverMapper = GetService<ServerMapper>();
-        UserRepository userRepository = new UserRepository(DbContext, userMapper);
-        ServerRepository serverRepository = new ServerRepository(DbContext, serverMapper);
-        ChatRepository chatRepository = new ChatRepository(
-            GetService<Domain.Repositories.ITextChannelRepository>(),
-            GetService<Domain.Repositories.IVoiceChannelRepository>(),
-            GetService<Domain.Repositories.IRoomRepository>(),
-            DbContext);
         ICurrentUser currentUser = new TestCurrentUser(isAuthenticated: true, userId: userId);
         return new GetInfoQueryHandler(
             currentUser,
-            userRepository,
-            serverRepository,
-            userRepository,
-            chatRepository);
+            UserRepository,
+            UserServersReadService,
+            UserFriendReadService,
+            UserChatReadService);
     }
+
     private GetInfoQueryHandler CreateUnauthenticatedHandler()
     {
-        UserMapper userMapper = GetService<UserMapper>();
-        ServerMapper serverMapper = GetService<ServerMapper>();
-        UserRepository userRepository = new UserRepository(DbContext, userMapper);
-        ServerRepository serverRepository = new ServerRepository(DbContext, serverMapper);
-        ChatRepository chatRepository = new ChatRepository(
-            GetService<Domain.Repositories.ITextChannelRepository>(),
-            GetService<Domain.Repositories.IVoiceChannelRepository>(),
-            GetService<Domain.Repositories.IRoomRepository>(),
-            DbContext);
         ICurrentUser currentUser = new TestCurrentUser(isAuthenticated: false, userId: null);
         return new GetInfoQueryHandler(
             currentUser,
-            userRepository,
-            serverRepository,
-            userRepository,
-            chatRepository);
+            UserRepository,
+            UserServersReadService,
+            UserFriendReadService,
+            UserChatReadService);
     }
-    private sealed class TestCurrentUser : ICurrentUser
+
+    private sealed class TestCurrentUser(bool isAuthenticated, UserId? userId) : ICurrentUser
     {
-        public TestCurrentUser(bool isAuthenticated, UserId? userId)
-        {
-            IsAuthenticated = isAuthenticated;
-            UserId = userId;
-        }
-        public bool IsAuthenticated { get; }
-        public UserId? UserId { get; }
+        public bool IsAuthenticated { get; } = isAuthenticated;
+        public UserId? UserId { get; } = userId;
+
         public UserId GetRequiredUserId()
         {
             return UserId ?? throw new UnauthorizedAccessException("Authenticated user id is required.");

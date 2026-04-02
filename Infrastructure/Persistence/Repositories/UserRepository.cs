@@ -1,4 +1,6 @@
+using ApplicationLayer.Common;
 using ApplicationLayer.Users.GetInfo;
+using ApplicationLayer.Users.Search;
 using Domain.Aggregates.User;
 using Domain.Errors;
 using Domain.Repositories;
@@ -9,7 +11,8 @@ using Microsoft.EntityFrameworkCore.Query;
 
 namespace Infrastructure.Persistence.Repositories;
 
-public sealed class UserRepository(AppDbContext db, UserMapper userMapper) : IUserRepository, IUserFriendReadService
+public sealed class UserRepository(AppDbContext db, UserMapper userMapper)
+    : IUserRepository, IUserFriendReadService, IUserSearchReadService
 {
     public UserId GetNextId() => new(Guid.NewGuid());
 
@@ -19,9 +22,9 @@ public sealed class UserRepository(AppDbContext db, UserMapper userMapper) : IUs
     private IIncludableQueryable<UserEntity, ICollection<UserServerMembershipEntity>> GetBaseScope()
     {
         return EntityFrameworkQueryableExtensions
-            .Include<UserEntity, ICollection<UserServerMembershipEntity>>(db.Users
-                .Include(x => x.Friends)
-                .Include(x => x.FriendRequests), x => x.Servers);
+            .Include<UserEntity, ICollection<UserServerMembershipEntity>>(EntityFrameworkQueryableExtensions
+                .Include<UserEntity, ICollection<UserFriendRequestEntity>>(db.Users
+                    .Include(x => x.Friends), x => x.FriendRequests), x => x.Servers);
     }
 
     public User? FindById(UserId id)
@@ -78,20 +81,41 @@ public sealed class UserRepository(AppDbContext db, UserMapper userMapper) : IUs
         db.SaveChanges();
     }
 
-    public async Task<IReadOnlyList<SimpleUserDto>> GetUserFriends(UserId userId)
+    public async Task<IReadOnlyList<SimpleUserDto>> GetUserFriends(UserId userId, int skip = 0, int take = 100)
     {
         ArgumentNullException.ThrowIfNull(userId);
-        bool userExists = await db.Users.AnyAsync(u => u.Id == userId);
+        bool userExists = await EntityFrameworkQueryableExtensions.AnyAsync(db.Users, u => u.Id == userId);
         if (!userExists)
             throw new EntityNotFoundException(typeof(User), userId);
-        IReadOnlyList<SimpleUserDto> friends = await db.Set<UserFriendEntity>()
+        IQueryable<SimpleUserDto> friendsQuery = db.Set<UserFriendEntity>()
             .Where(friendship => friendship.UserId == userId)
             .Join(
                 db.Users,
                 friendship => friendship.FriendUserId,
                 friend => friend.Id,
                 (friendship, friend) => new SimpleUserDto(friend.Id.Value, friend.Name))
-            .ToListAsync();
+            .Skip(skip);
+
+        friendsQuery = friendsQuery.Take(take > 100 ? 100 : take);
+
+        IReadOnlyList<SimpleUserDto> friends = await friendsQuery.ToListAsync();
         return friends;
+    }
+
+    public async Task<ResultSet<SimpleUserDto>> FindByUsername(string username, int skip, int take)
+    {
+        ArgumentNullException.ThrowIfNull(username);
+        IQueryable<UserEntity> baseQuery = db.Users
+            .AsNoTracking()
+            .Where(user => user.Name.StartsWith(username));
+        int totalCount = await baseQuery.CountAsync();
+        List<SimpleUserDto> userList = await baseQuery
+            .OrderBy(user => user.Name)
+            .ThenBy(user => user.Id)
+            .Skip(skip)
+            .Take(take)
+            .Select(user => new SimpleUserDto(user.Id.Value, user.Name))
+            .ToListAsync();
+        return new ResultSet<SimpleUserDto>(userList, totalCount);
     }
 }

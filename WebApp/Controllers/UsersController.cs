@@ -1,4 +1,5 @@
 using ApplicationLayer.Users.GetInfo;
+using ApplicationLayer.Users.Search;
 using Domain.Errors;
 using Domain.Utils;
 using MediatR;
@@ -31,5 +32,18 @@ public sealed class UsersController(IMediator mediator) : ControllerBase
         {
             return NotFound();
         }
+    }
+
+    [HttpGet("search")]
+    public async Task<IActionResult> SearchUsers(
+        [FromQuery] string username,
+        [FromQuery] int skip = 0,
+        [FromQuery] int take = 100,
+        CancellationToken ct = default)
+    {
+        var result = await mediator.Send(new SearchUsersQuery(username, skip, take), ct);
+        if (result.IsSuccess)
+            return Ok(result.Value);
+        return BadRequest(new { error = result.Error });
     }
 }
