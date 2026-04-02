@@ -1,6 +1,5 @@
 using ApplicationLayer.Users.GetInfo;
 using ApplicationLayer.Users.Search;
-using Domain.Errors;
 using Domain.Utils;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -16,22 +15,11 @@ public sealed class UsersController(IMediator mediator) : ControllerBase
     [HttpGet("getInfo")]
     public async Task<IActionResult> GetInfo(CancellationToken ct)
     {
-        try
-        {
-            Result<UserInfoDto> result =
-                await mediator.Send(new GetInfoQuery(), ct);
-            if (result.IsSuccess)
-                return Ok(result.Value);
-            return BadRequest(result.Error);
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Unauthorized();
-        }
-        catch (EntityNotFoundException)
-        {
-            return NotFound();
-        }
+        Result<UserInfoDto> result =
+            await mediator.Send(new GetInfoQuery(), ct);
+        if (result.IsSuccess)
+            return Ok(result.Value);
+        return BadRequest(result.Error);
     }
 
     [HttpGet("search")]

@@ -81,25 +81,37 @@ public sealed class UserRepository(AppDbContext db, UserMapper userMapper)
         db.SaveChanges();
     }
 
-    public async Task<IReadOnlyList<SimpleUserDto>> GetUserFriends(UserId userId, int skip = 0, int take = 100)
+    public async Task<ResultSet<SimpleUserDto>> GetUserFriends(UserId userId, int skip = 0, int? take = null)
     {
         ArgumentNullException.ThrowIfNull(userId);
         bool userExists = await EntityFrameworkQueryableExtensions.AnyAsync(db.Users, u => u.Id == userId);
         if (!userExists)
             throw new EntityNotFoundException(typeof(User), userId);
-        IQueryable<SimpleUserDto> friendsQuery = db.Set<UserFriendEntity>()
-            .Where(friendship => friendship.UserId == userId)
+        IQueryable<UserFriendEntity> friendsQuery = db.Set<UserFriendEntity>()
+            .Where(friendship => friendship.UserId == userId);
+
+        int total = await friendsQuery.CountAsync();
+
+        var paged = friendsQuery
             .Join(
                 db.Users,
                 friendship => friendship.FriendUserId,
                 friend => friend.Id,
-                (friendship, friend) => new SimpleUserDto(friend.Id.Value, friend.Name))
+                (friendship, friend) => new { Id = friend.Id, Name = friend.Name })
+            .OrderBy(x => x.Name)
+            .ThenBy(x => x.Id)
             .Skip(skip);
 
-        friendsQuery = friendsQuery.Take(take > 100 ? 100 : take);
+        if (take.HasValue)
+        {
+            if (take.Value <= 0)
+                throw new ArgumentOutOfRangeException("Take must be greater than 0.");
+            paged = paged.Take(take.Value);
+        }
 
-        IReadOnlyList<SimpleUserDto> friends = await friendsQuery.ToListAsync();
-        return friends;
+        return new ResultSet<SimpleUserDto>(
+            await paged.Select(x => new SimpleUserDto(x.Id.Value, x.Name)).ToListAsync(),
+            total);
     }
 
     public async Task<ResultSet<SimpleUserDto>> FindByUsername(string username, int skip, int take)

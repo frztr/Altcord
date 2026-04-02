@@ -1,4 +1,5 @@
 using ApplicationLayer.Auth;
+using ApplicationLayer.Common;
 using Domain.Aggregates.User;
 using Domain.Errors;
 using Domain.Repositories;
@@ -23,10 +24,10 @@ public class GetInfoQueryHandler(
         User? user = userRepository.FindById(userId);
         if (user is null) throw new EntityNotFoundException(typeof(User), userId);
         IReadOnlyList<UserServerDto> servers = await userServersReadService.GetUserServers(userId);
-        IReadOnlyList<SimpleUserDto> friends = await userFriendReadService.GetUserFriends(userId);
+        ResultSet<SimpleUserDto> friends = await userFriendReadService.GetUserFriends(userId);
         IReadOnlyList<SimpleChatDto> chats = await userChatReadService.GetChatsByUser(userId);
 
         return Result<UserInfoDto>.Success(
-            new UserInfoDto(user.Id.Value, user.Name, friends.ToList(), chats.ToList(), servers.ToList()));
+            new UserInfoDto(user.Id.Value, user.Name, friends.Items, chats.ToList(), servers.ToList()));
     }
 }
