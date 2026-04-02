@@ -14,7 +14,7 @@ namespace Domain.Services.VoiceChannelConnection;
 public class VoiceChannelConnectionService(
     IUserRepository userRepository,
     ChannelAuthService channelAuthService,
-    VoiceChatConnectionService.VoiceChatConnectionService voiceChatConnectionService
+    VoiceChatConnection.VoiceChatConnectionService voiceChatConnectionService
 )
 {
     /// <summary>

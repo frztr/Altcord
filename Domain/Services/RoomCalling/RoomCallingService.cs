@@ -12,7 +12,7 @@ namespace Domain.Services.RoomCalling;
 /// Сервис для управления подключениями клиентов к голосовому звонку комнаты
 /// </summary>
 public class RoomCallingService(
-    VoiceChatConnectionService.VoiceChatConnectionService voiceChatConnectionService)
+    VoiceChatConnection.VoiceChatConnectionService voiceChatConnectionService)
 {
     /// <summary>
     /// Подключение клиента к активному звонку комнаты

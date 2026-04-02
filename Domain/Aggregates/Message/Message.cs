@@ -95,9 +95,6 @@ public abstract class Message
         if (IsDeleted)
             return Result.Failure("Сообщение уже удалено.");
         IsDeleted = true;
-        DomainEventPublisher.Publish(
-            new MessageDeletedEvent(Id)
-        );
         return Result.Success();
     }
 }

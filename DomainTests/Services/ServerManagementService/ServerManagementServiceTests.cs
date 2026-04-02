@@ -1,13 +1,10 @@
-using Domain;
 using Domain.Aggregates.InviteLink;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
 using Domain.Repositories;
 using Domain.Services;
 using Domain.Services.InviteLink;
-using Domain.Services.ServerAuth;
 using Domain.Utils;
-using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Xunit.Microsoft.DependencyInjection.Abstracts;
 using Xunit.Microsoft.DependencyInjection.Attributes;
@@ -25,10 +22,6 @@ public class ServerManagementServiceTests : TestBedWithDI<TestFixture>
     public ServerManagementServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(
         testOutputHelper, fixture)
     {
-        DomainEventPublisher.Init(
-            new ServiceCollection()
-                .BuildServiceProvider()
-        );
 
         ServerRepository
             .Setup(x => x.GetNextId())
@@ -186,7 +179,7 @@ public class ServerManagementServiceTests : TestBedWithDI<TestFixture>
         ).Value;
 
         InviteLink invite = new InviteLinkService(
-            new ServerAuthService()
+            new Domain.Services.ServerAuth.ServerAuthService()
         ).CreateInviteLink(
             new InviteLinkId(Guid.NewGuid()),
             server,
@@ -231,7 +224,7 @@ public class ServerManagementServiceTests : TestBedWithDI<TestFixture>
             .Returns(() => 200000);
 
         InviteLink invite = new InviteLinkService(
-            new ServerAuthService()
+            new Domain.Services.ServerAuth.ServerAuthService()
         ).CreateInviteLink(
             new InviteLinkId(Guid.NewGuid()),
             server,
@@ -277,7 +270,7 @@ public class ServerManagementServiceTests : TestBedWithDI<TestFixture>
         ).Value;
 
         Result<InviteLink> createInviteLinkResult = new InviteLinkService(
-            new ServerAuthService()
+            new Domain.Services.ServerAuth.ServerAuthService()
         ).CreateInviteLink(
             new InviteLinkId(Guid.NewGuid()),
             server,
@@ -324,7 +317,7 @@ public class ServerManagementServiceTests : TestBedWithDI<TestFixture>
         ).Value;
 
         InviteLink invite = new InviteLinkService(
-            new ServerAuthService()
+            new Domain.Services.ServerAuth.ServerAuthService()
         ).CreateInviteLink(
             new InviteLinkId(Guid.NewGuid()),
             server,

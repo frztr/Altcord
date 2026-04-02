@@ -1,3 +1,5 @@
+using ApplicationLayer.DomainEvents;
+using Domain;
 using Infrastructure.Persistence;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +22,10 @@ public abstract class ApplicationIntegrationTestBase(PostgresFixture postgresFix
         services.AddAuthServicesForTests();
         services.AddApplicationMediatRForTests();
         services.AddCurrentUserForTests(isAuthenticated: true, userId: Guid.NewGuid());
+        services.AddScoped<DomainEventCollector>();
+        services.AddScoped<IDomainEventSink>(sp => sp.GetRequiredService<DomainEventCollector>());
+        services.AddScoped<DomainEventSubscriberDispatcher>();
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(DomainEventDispatchBehavior<,>));
     }
 
     protected override ValueTask OnInitializedAsync()

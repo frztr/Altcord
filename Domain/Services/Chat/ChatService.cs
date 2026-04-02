@@ -12,7 +12,7 @@ namespace Domain.Services.Chat;
 /// <summary>
 /// Сервис для управления чатами
 /// </summary>
-public class ChatService
+public class ChatService(IMessageRepository messageRepository)
 {
     /// <summary>
     /// Добавление сообщений в чат
@@ -30,7 +30,7 @@ public class ChatService
         if (!string.IsNullOrEmpty(text))
         {
             var result = TextMessage.Create(
-                DomainRegistry.Provider.GetRequiredService<IMessageRepository>().GetNextId(),
+                messageRepository.GetNextId(),
                 chat.ChatId,
                 from,
                 text
@@ -50,7 +50,7 @@ public class ChatService
                 first_images.ForEach(x => images.Remove(x));
 
                 var createImageMessageResult = ImageMessage.Create(
-                    DomainRegistry.Provider.GetRequiredService<IMessageRepository>().GetNextId(),
+                    messageRepository.GetNextId(),
                     chat.ChatId,
                     from,
                     first_images
@@ -73,7 +73,7 @@ public class ChatService
                 first_files.ForEach(x => files.Remove(x));
 
                 var createFileMessageResult = FileMessage.Create(
-                    DomainRegistry.Provider.GetRequiredService<IMessageRepository>().GetNextId(),
+                    messageRepository.GetNextId(),
                     chat.ChatId,
                     from,
                     first_files

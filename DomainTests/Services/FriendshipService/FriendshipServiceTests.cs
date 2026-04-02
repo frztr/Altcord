@@ -1,22 +1,14 @@
-using Domain;
 using Domain.Aggregates.User;
-using Domain.Services.Friendship;
-using DomainTests;
-using Microsoft.Extensions.DependencyInjection;
 using Xunit.Microsoft.DependencyInjection.Abstracts;
 using Xunit.Microsoft.DependencyInjection.Attributes;
 
-public class FriendshipServiceTests : TestBedWithDI<TestFixture>
-{
-    [Inject] public FriendshipService FriendshipService { get; set; } = null!;
+namespace DomainTests.Services.FriendshipService;
 
-    public FriendshipServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(testOutputHelper,
+public class FriendshipServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture)
+    : TestBedWithDI<TestFixture>(testOutputHelper,
         fixture)
-    {
-        DomainEventPublisher.Init(
-            new ServiceCollection().BuildServiceProvider()
-        );
-    }
+{
+    [Inject] private Domain.Services.Friendship.FriendshipService FriendshipService { get; set; } = null!;
 
     [Fact]
     public void FriendshipServiceAcceptRequestSuccess()
@@ -26,13 +18,13 @@ public class FriendshipServiceTests : TestBedWithDI<TestFixture>
             new UserId(Guid.NewGuid()),
             "user",
             "avatar",
-            incomingRequests: new List<UserId>() { user2Id }
+            incomingRequests: [user2Id]
         ).Value;
         User user2 = User.Create(
             user2Id,
             "user",
             "avatar",
-            outcomingRequests: new List<UserId>() { user1.Id }
+            outcomingRequests: [user1.Id]
         ).Value;
         FriendshipService.AcceptRequest(user2, user1);
         Assert.Contains(user2.Id, user1.Friends);
@@ -49,13 +41,13 @@ public class FriendshipServiceTests : TestBedWithDI<TestFixture>
             new UserId(Guid.NewGuid()),
             "user",
             "avatar",
-            outcomingRequests: new List<UserId>() { user2Id }
+            outcomingRequests: [user2Id]
         ).Value;
         User user2 = User.Create(
             user2Id,
             "user",
             "avatar",
-            incomingRequests: new List<UserId>() { user1.Id }
+            incomingRequests: [user1.Id]
         ).Value;
         FriendshipService.DeclineRequest(user1, user2);
         Assert.DoesNotContain(user2.Id, user1.OutcomingRequests);
@@ -88,13 +80,13 @@ public class FriendshipServiceTests : TestBedWithDI<TestFixture>
             new UserId(Guid.NewGuid()),
             "user",
             "avatar",
-            friends: new List<UserId>() { user2Id }
+            friends: [user2Id]
         ).Value;
         User user2 = User.Create(
             user2Id,
             "user",
             "avatar",
-            friends: new List<UserId>() { user1.Id }
+            friends: [user1.Id]
         ).Value;
         FriendshipService.RemoveFriend(user1, user2);
         Assert.DoesNotContain(user2.Id, user1.Friends);

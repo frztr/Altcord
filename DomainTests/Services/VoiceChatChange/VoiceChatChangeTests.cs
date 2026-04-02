@@ -1,4 +1,3 @@
-using Domain;
 using Domain.Aggregates.Client;
 using Domain.Aggregates.Group;
 using Domain.Aggregates.Server;
@@ -16,18 +15,13 @@ using Xunit.Microsoft.DependencyInjection.Attributes;
 
 namespace DomainTests.Services.VoiceChatChange;
 
-public class VoiceChatChangeTests : TestBedWithDI<TestFixture>
+public class VoiceChatChangeTests(ITestOutputHelper testOutputHelper, TestFixture fixture)
+    : TestBedWithDI<TestFixture>(testOutputHelper, fixture)
 {
-    [Inject] public VoiceConnectionService VoiceConnectionService { get; set; } = null!;
+    [Inject] private VoiceConnectionService VoiceConnectionService { get; set; } = null!;
 
-    [Inject] public Mock<IUserRepository> UserRepository { get; set; } = null!;
-    [Inject] public Mock<IServerRepository> ServerRepository { get; set; } = null!;
-
-    public VoiceChatChangeTests(ITestOutputHelper testOutputHelper, TestFixture fixture)
-        : base(testOutputHelper, fixture)
-    {
-        DomainEventPublisher.Init(new ServiceCollection().BuildServiceProvider());
-    }
+    [Inject] private Mock<IUserRepository> UserRepository { get; set; } = null!;
+    [Inject] private Mock<IServerRepository> ServerRepository { get; set; } = null!;
 
     [Fact]
     public void JoinGroupAndLeaveFromChannel()
@@ -36,7 +30,7 @@ public class VoiceChatChangeTests : TestBedWithDI<TestFixture>
         ClientId clientId = new ClientId(Guid.NewGuid());
         VoiceChannelId voiceChannelId = new VoiceChannelId(Guid.NewGuid());
 
-        User user = User.Create(new UserId(Guid.NewGuid()), "username", servers: new List<ServerId>() { serverId })
+        User user = User.Create(new UserId(Guid.NewGuid()), "username", servers: [serverId])
             .Value;
 
         UserRepository.Setup(r => r.GetById(user.Id))
@@ -49,14 +43,14 @@ public class VoiceChatChangeTests : TestBedWithDI<TestFixture>
                 activeClients: [client]).Value;
 
         Server server = Server.Create(serverId, user.Id, "serverName", new List<TextChannelId>(),
-            new List<VoiceChannelId>() { voiceChannel.Id }).Value;
+            [voiceChannel.Id]).Value;
 
         ServerRepository.Setup(r => r.GetById(server.Id))
             .Returns(server);
 
         Group group = Group.Create(
             new GroupId(Guid.NewGuid()),
-            new List<UserId>() { user.Id }, null).Value;
+            [user.Id], null).Value;
 
         VoiceConnection targetConnection = new VoiceConnection(null, group);
         VoiceConnection previousConnection = new VoiceConnection(voiceChannel, null);

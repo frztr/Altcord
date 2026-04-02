@@ -16,11 +16,6 @@ namespace Test.Domain.Services.Voice;
 
 public class VoiceChatTests
 {
-    public VoiceChatTests()
-    {
-        DomainEventPublisher.Init(new ServiceCollection().BuildServiceProvider());
-    }
-
     [Fact]
     public void VoiceChatCreateFail()
     {

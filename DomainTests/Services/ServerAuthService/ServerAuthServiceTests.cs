@@ -1,24 +1,15 @@
-using Domain;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
-using Domain.Services.ServerAuth;
 using Domain.Utils;
-using DomainTests;
-using Microsoft.Extensions.DependencyInjection;
 using Xunit.Microsoft.DependencyInjection.Abstracts;
 using Xunit.Microsoft.DependencyInjection.Attributes;
 
-public class ServerAuthServiceTests : TestBedWithDI<TestFixture>
+namespace DomainTests.Services.ServerAuthService;
+
+public class ServerAuthServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture)
+    : TestBedWithDI<TestFixture>(testOutputHelper, fixture)
 {
-    [Inject] public ServerAuthService ServerAuthService { get; set; } = null!;
-    
-    public ServerAuthServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(testOutputHelper, fixture)
-    {
-        DomainEventPublisher.Init(
-            new ServiceCollection()
-                .BuildServiceProvider()
-        );
-    }
+    [Inject] private Domain.Services.ServerAuth.ServerAuthService ServerAuthService { get; set; } = null!;
 
     [Fact]
     public void ServerRequestAccessFailNotServerMember()
@@ -50,7 +41,7 @@ public class ServerAuthServiceTests : TestBedWithDI<TestFixture>
         User user = User.Create(
             new UserId(Guid.NewGuid()),
             "username",
-            servers: new List<ServerId>() { server.Id }
+            servers: [server.Id]
         ).Value;
         var result = ServerAuthService.Authorize(server, user);
         Assert.True(result.IsSuccess);

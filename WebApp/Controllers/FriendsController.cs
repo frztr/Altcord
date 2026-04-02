@@ -1,4 +1,6 @@
 using ApplicationLayer.Friends.Get;
+using ApplicationLayer.Friends.SendRequest;
+using Domain.Utils;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,6 +23,17 @@ public sealed class FriendsController(IMediator mediator) : ControllerBase
             await mediator.Send(new GetFriendsQuery(skip, take), ct);
         if (result.IsSuccess)
             return Ok(result.Value);
+        return BadRequest(new { error = result.Error });
+    }
+
+    public sealed record SendFriendRequestRequest(Guid ToUserId);
+
+    [HttpPost("sendRequest")]
+    public async Task<IActionResult> SendFriendRequest([FromBody] SendFriendRequestRequest body, CancellationToken ct)
+    {
+        Result result = await mediator.Send(new SendFriendRequestCommand(body.ToUserId), ct);
+        if (result.IsSuccess)
+            return Ok();
         return BadRequest(new { error = result.Error });
     }
 }

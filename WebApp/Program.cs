@@ -3,9 +3,12 @@ using ApplicationLayer;
 using ApplicationLayer.Auth;
 using ApplicationLayer.Auth.Abstractions;
 using ApplicationLayer.Common;
+using ApplicationLayer.DomainEvents;
 using ApplicationLayer.Users.GetInfo;
 using ApplicationLayer.Users.Search;
+using Domain;
 using Domain.Repositories;
+using Domain.Services.Friendship;
 using Infrastructure.Auth;
 using Infrastructure.Persistence;
 using Infrastructure.Persistence.Mapping;
@@ -73,6 +76,11 @@ builder.Services.AddScoped<IUserChatReadService, ChatRepository>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<IUserSearchReadService, UserRepository>();
+builder.Services.AddScoped<FriendshipService>();
+builder.Services.AddScoped<DomainEventCollector>();
+builder.Services.AddScoped<IDomainEventSink>(sp => sp.GetRequiredService<DomainEventCollector>());
+builder.Services.AddScoped<DomainEventSubscriberDispatcher>();
+builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(DomainEventDispatchBehavior<,>));
 builder.Services
     .AddOptions<JwtOptions>()
     .Configure<IConfiguration>((o, cfg) =>

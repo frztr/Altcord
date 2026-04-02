@@ -13,23 +13,17 @@ using Xunit.Microsoft.DependencyInjection.Attributes;
 
 namespace DomainTests.Services.RoomCalling;
 
-public class RoomCallingServiceTests : TestBedWithDI<TestFixture>
+public class RoomCallingServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture)
+    : TestBedWithDI<TestFixture>(testOutputHelper, fixture)
 {
-    [Inject] public RoomCallingService RoomCallingService { get; set; } = null!;
-    
-    public RoomCallingServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(testOutputHelper, fixture)
-    {
-        DomainEventPublisher.Init(
-            new ServiceCollection().BuildServiceProvider()
-        );
-    }
+    [Inject] private RoomCallingService RoomCallingService { get; set; } = null!;
 
     [Fact]
     public void RoomJoinCallFailureUserNotMemberOfRoom()
     {
         User user = User.Create(new UserId(Guid.NewGuid()), "username").Value;
         Client client = Client.Create(new ClientId(Guid.NewGuid()), user.Id, null).Value;
-        Group group = Group.Create(new GroupId(Guid.NewGuid()), new List<UserId>() { new UserId(Guid.NewGuid()) }, null)
+        Group group = Group.Create(new GroupId(Guid.NewGuid()), [new UserId(Guid.NewGuid())], null)
             .Value;
 
         Result callJoinResult = RoomCallingService.JoinCall(new RoomConnectionContext(group, null, client));

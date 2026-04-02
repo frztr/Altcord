@@ -26,7 +26,8 @@ public class ChannelManagementService(
     ChatService chatService,
     IServerRepository serverRepository,
     ITextChannelRepository textChannelRepository,
-    IVoiceChannelRepository voiceChannelRepository
+    IVoiceChannelRepository voiceChannelRepository,
+    IDomainEventSink domainEventSink
 )
 {
     /// <summary>
@@ -129,7 +130,7 @@ public class ChannelManagementService(
         if (authResult.IsFailure)
             return Result.Failure(authResult.Error);
 
-        DomainEventPublisher.Publish(new TextChannelDeletedEvent(
+        domainEventSink.Enqueue(new TextChannelDeletedEvent(
             channel.Id
         ));
         return Result.Success();
@@ -154,7 +155,7 @@ public class ChannelManagementService(
         if (result.IsFailure)
             return Result.Failure(result.Error);
 
-        DomainEventPublisher.Publish(new VoiceChannelDeletedEvent(
+        domainEventSink.Enqueue(new VoiceChannelDeletedEvent(
             channel.Id
         ));
 

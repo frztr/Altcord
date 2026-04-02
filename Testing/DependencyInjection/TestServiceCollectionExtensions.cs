@@ -5,6 +5,7 @@ using ApplicationLayer.Common;
 using ApplicationLayer.Users.GetInfo;
 using ApplicationLayer.Users.Search;
 using Domain.Repositories;
+using Domain.Services.Friendship;
 using Infrastructure.Auth;
 using Infrastructure.Persistence;
 using Infrastructure.Persistence.Mapping;
@@ -52,6 +53,7 @@ public static class TestServiceCollectionExtensions
         services.AddScoped<IUserServersReadService, ServerRepository>();
         services.AddScoped<IUserChatReadService, ChatRepository>();
         services.AddScoped<IUserSearchReadService, UserRepository>();
+        services.AddScoped<FriendshipService>();
         return services;
     }
 

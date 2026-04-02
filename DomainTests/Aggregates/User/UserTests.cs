@@ -6,14 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 public class UserTests
 {
-    public UserTests()
-    {
-        DomainEventPublisher.Init(
-            new ServiceCollection()
-                .BuildServiceProvider()
-        );
-    }
-
     [Fact]
     public void UserCreateFailEmptyId()
     {

@@ -1,36 +1,26 @@
-using Domain;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
 using Domain.Aggregates.VoiceChannel;
 using Domain.Repositories;
-using Domain.Services.ChannelManagement;
 using Domain.Utils;
-using DomainTests;
-using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Xunit.Microsoft.DependencyInjection.Abstracts;
 using Xunit.Microsoft.DependencyInjection.Attributes;
 
-public class ChannelManagementServiceTests : TestBedWithDI<TestFixture>
+namespace DomainTests.Services.ChannelManagementService;
+
+public class ChannelManagementServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture)
+    : TestBedWithDI<TestFixture>(testOutputHelper, fixture)
 {
-    [Inject] public Mock<ITextChannelRepository> TextChannelRepository { get; set; } = null!;
+    [Inject] private Mock<ITextChannelRepository> TextChannelRepository { get; set; } = null!;
 
-    [Inject] public Mock<IVoiceChannelRepository> VoiceChannelRepository { get; set; } = null!;
+    [Inject] private Mock<IVoiceChannelRepository> VoiceChannelRepository { get; set; } = null!;
 
-    [Inject] public ChannelManagementService ChannelManagementService { get; set; } = null!;
+    [Inject] private Domain.Services.ChannelManagement.ChannelManagementService ChannelManagementService { get; set; } = null!;
 
 
-    [Inject] public Mock<IServerRepository> ServerRepository { get; set; } = null!;
-
-    public ChannelManagementServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(
-        testOutputHelper, fixture)
-    {
-        DomainEventPublisher.Init(
-            new ServiceCollection()
-                .BuildServiceProvider()
-        );
-    }
+    [Inject] private Mock<IServerRepository> ServerRepository { get; set; } = null!;
 
     [Fact]
     public void CreateTextChannelSuccess()
@@ -39,10 +29,7 @@ public class ChannelManagementServiceTests : TestBedWithDI<TestFixture>
         User user = User.Create(
             new UserId(Guid.NewGuid()),
             "username",
-            servers: new List<ServerId>()
-            {
-                serverId
-            }
+            servers: [serverId]
         ).Value;
 
         Server server = Server.Create(
@@ -104,7 +91,7 @@ public class ChannelManagementServiceTests : TestBedWithDI<TestFixture>
         User owner = User.Create(
             new UserId(Guid.NewGuid()),
             "owner",
-            servers: new List<ServerId>() { serverId }
+            servers: [serverId]
         ).Value;
         Server server = Server.Create(
             new ServerId(Guid.NewGuid()),
@@ -148,14 +135,14 @@ public class ChannelManagementServiceTests : TestBedWithDI<TestFixture>
         User commonUser = User.Create(
             new UserId(Guid.NewGuid()),
             "commonUser",
-            servers: new List<ServerId>() { server.Id }
+            servers: [server.Id]
         ).Value;
 
         TextChannel channel = TextChannel.Create(
             new TextChannelId(Guid.NewGuid()),
             "TextChannel",
             server.Id,
-            allowedUsers: new List<UserId>() { }
+            allowedUsers: []
         ).Value;
         ServerRepository
             .Setup(x => x.GetById(server.Id))
@@ -176,7 +163,7 @@ public class ChannelManagementServiceTests : TestBedWithDI<TestFixture>
         User owner = User.Create(
             new UserId(Guid.NewGuid()),
             "owner",
-            servers: new List<ServerId>() { serverId }
+            servers: [serverId]
         ).Value;
 
         Server server = Server.Create(
@@ -188,7 +175,7 @@ public class ChannelManagementServiceTests : TestBedWithDI<TestFixture>
         User user = User.Create(
             new UserId(Guid.NewGuid()),
             "username",
-            servers: new List<ServerId>() { server.Id }
+            servers: [server.Id]
         ).Value;
 
         TextChannel channel = TextChannel.Create(

@@ -177,7 +177,6 @@ public class User
         if (Equals(server.Owner, Id))
             return Result.Failure("Владелец сервера не может покинуть сервер.");
         servers.Remove(server.Id);
-        DomainEventPublisher.Publish(new UserLeftServerEvent(Id, server.Id));
         return Result.Success();
     }
 

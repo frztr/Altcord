@@ -10,13 +10,6 @@ namespace Test;
 
 public class MessageTests
 {
-    public MessageTests()
-    {
-        DomainEventPublisher.Init(
-            new ServiceCollection().BuildServiceProvider()
-        );
-    }
-
     [Fact]
     public void TextMessageCreateFailEmptyId()
     {

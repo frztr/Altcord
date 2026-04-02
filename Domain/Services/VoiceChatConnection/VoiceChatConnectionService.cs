@@ -1,17 +1,13 @@
-using Domain.Aggregates.Client;
-using Domain.Entities.VoiceChat;
-using Domain.Events;
 using Domain.Events.VoiceChannel;
-using Domain.Repositories;
-using Domain.Services.VoiceChatConnection;
+using Domain.Services.VoiceChatConnectionService;
 using Domain.Utils;
 
-namespace Domain.Services.VoiceChatConnectionService;
+namespace Domain.Services.VoiceChatConnection;
 
 /// <summary>
 /// Сервис для подключения к голосовому чату
 /// </summary>
-public class VoiceChatConnectionService
+public class VoiceChatConnectionService(IDomainEventSink domainEventSink)
 {
     /// <summary>
     /// Подключить клиент пользователя к голосовому чату
@@ -34,7 +30,7 @@ public class VoiceChatConnectionService
             return connectionResult;
         connectionContext.Client.VoiceChatId = connectionContext.VoiceChat.Id;
 
-        DomainEventPublisher.Publish(
+        domainEventSink.Enqueue(
             new VoiceChatConnectionStateEvent(
                 connectionContext.VoiceChat.Id,
                 connectionContext.Client.Id,
@@ -57,7 +53,7 @@ public class VoiceChatConnectionService
             return disconnectResult;
         disconnectionContext.Client.VoiceChatId = null;
 
-        DomainEventPublisher.Publish(
+        domainEventSink.Enqueue(
             new VoiceChatConnectionStateEvent(
                 disconnectionContext.VoiceChat.Id,
                 disconnectionContext.Client.Id,

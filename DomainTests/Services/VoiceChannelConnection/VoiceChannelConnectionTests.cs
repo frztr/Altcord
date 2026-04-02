@@ -1,4 +1,3 @@
-using Domain;
 using Domain.Aggregates.Client;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
@@ -6,29 +5,24 @@ using Domain.Aggregates.VoiceChannel;
 using Domain.Repositories;
 using Domain.Services.VoiceChannelConnection;
 using Domain.Utils;
-using DomainTests;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Xunit.Microsoft.DependencyInjection.Abstracts;
 using Xunit.Microsoft.DependencyInjection.Attributes;
 
-namespace Test.Domain.Services.Voice;
+namespace DomainTests.Services.VoiceChannelConnection;
 
-public class VoiceChannelConnectionTests : TestBedWithDI<TestFixture>
-{
-    [Inject] public Mock<IClientRepository> ClientRepository { get; set; } = null!;
-
-    [Inject] public VoiceChannelConnectionService VoiceChannelConnectionService { get; set; } = null!;
-
-    [Inject] public Mock<IUserRepository> UserRepository { get; set; } = null!;
-
-    [Inject] public Mock<IServerRepository> ServerRepository { get; set; } = null!;
-
-    public VoiceChannelConnectionTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(testOutputHelper,
+public class VoiceChannelConnectionTests(ITestOutputHelper testOutputHelper, TestFixture fixture)
+    : TestBedWithDI<TestFixture>(testOutputHelper,
         fixture)
-    {
-        DomainEventPublisher.Init(new ServiceCollection().BuildServiceProvider());
-    }
+{
+    [Inject] private Mock<IClientRepository> ClientRepository { get; set; } = null!;
+
+    [Inject] private Domain.Services.VoiceChannelConnection.VoiceChannelConnectionService VoiceChannelConnectionService { get; set; } = null!;
+
+    [Inject] private Mock<IUserRepository> UserRepository { get; set; } = null!;
+
+    [Inject] private Mock<IServerRepository> ServerRepository { get; set; } = null!;
 
     [Fact]
     public void VoiceChannelConnectSuccess()

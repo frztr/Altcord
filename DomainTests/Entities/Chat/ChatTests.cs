@@ -9,25 +9,21 @@ using Domain.Services.Chat;
 using Domain.Utils;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Xunit.Microsoft.DependencyInjection.Attributes;
 
-namespace Test.Domain.Services.Chatting;
+namespace DomainTests.Entities.Chat;
 
 [Trait("Category", "ChatTests")]
 public class ChatTests
 {
     private ChatService chatService;
-
+    
     public ChatTests()
     {
         var messageRepository = new Mock<IMessageRepository>();
-        chatService = new ChatService();
+        chatService = new ChatService(messageRepository.Object);
 
         messageRepository.Setup(x => x.GetNextId()).Returns(new MessageId(Guid.NewGuid()));
-        var provider = new ServiceCollection()
-            .AddSingleton<IMessageRepository>(messageRepository.Object)
-            .BuildServiceProvider();
-        DomainEventPublisher.Init(provider);
-        DomainRegistry.Provider = provider;
     }
 
     private IChat GetChat()
@@ -109,9 +105,6 @@ public class ChatTests
         var messageRepo = new Mock<IMessageRepository>();
         messageRepo.Setup(x => x.GetNextId()).Returns(() => new MessageId(Guid.NewGuid())
         );
-        DomainRegistry.Provider = new ServiceCollection()
-            .AddSingleton<IMessageRepository>(messageRepo.Object)
-            .BuildServiceProvider();
 
         Result<List<IResult<Message>>> chatMessagesResult = chatService.AddMessagesToChat(
             userId,

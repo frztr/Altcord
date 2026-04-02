@@ -7,7 +7,7 @@ namespace Domain.Services.Friendship;
 /// <summary>
 /// Сервис управления заявками в друзья
 /// </summary>
-public class FriendshipService
+public class FriendshipService(IDomainEventSink domainEventSink)
 {
     /// <summary>
     /// Принять запрос в друзья
@@ -28,7 +28,7 @@ public class FriendshipService
         }.GetResultOrFirstFailure();
         if (addFriendResult.IsFailure)
             return addFriendResult;
-        DomainEventPublisher.Publish(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.ACCEPTED));
+        domainEventSink.Enqueue(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.ACCEPTED));
         return Result.Success();
     }
 
@@ -49,7 +49,7 @@ public class FriendshipService
         }.GetResultOrFirstFailure();
         if (sendFriendRequest.IsFailure)
             return sendFriendRequest;
-        DomainEventPublisher.Publish(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.SENT));
+        domainEventSink.Enqueue(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.SENT));
         return Result.Success();
     }
 

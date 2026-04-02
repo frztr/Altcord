@@ -7,6 +7,7 @@ using Domain.Repositories;
 using Domain.Services.ChannelAuth;
 using Domain.Services.ServerAuth;
 using Domain.Services.VoiceChannelConnection;
+using Domain.Services.VoiceChatConnection;
 using Domain.Services.VoiceChatConnectionService;
 using Domain.Utils;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,7 +17,8 @@ using Xunit.Microsoft.DependencyInjection.Attributes;
 
 namespace DomainTests.Services.VoiceChannelConnectionService;
 
-public class VoiceChannelConnectionServiceTests : TestBedWithDI<TestFixture>
+public class VoiceChannelConnectionServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture)
+    : TestBedWithDI<TestFixture>(testOutputHelper, fixture)
 {
     [Inject] private Mock<IUserRepository> UserRepository { get; set; } = null!;
 
@@ -24,14 +26,7 @@ public class VoiceChannelConnectionServiceTests : TestBedWithDI<TestFixture>
 
     [Inject] private Mock<IServerRepository> ServerRepository { get; set; } = null!;
 
-    public VoiceChannelConnectionServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(
-        testOutputHelper, fixture)
-    {
-        DomainEventPublisher.Init(
-            new ServiceCollection()
-                .BuildServiceProvider()
-        );
-    }
+    [Inject] private IDomainEventSink DomainEventSink { get; set; } = null!;
 
     [Fact]
     public void VoiceChannelConnectDisconnectSuccess()
@@ -78,10 +73,10 @@ public class VoiceChannelConnectionServiceTests : TestBedWithDI<TestFixture>
         var voiceChannelConnectionService = new Domain.Services.VoiceChannelConnection.VoiceChannelConnectionService(
             UserRepository.Object,
             new ChannelAuthService(
-                new ServerAuthService(),
+                new Domain.Services.ServerAuth.ServerAuthService(),
                 ServerRepository.Object
             ),
-            new VoiceChatConnectionService()
+            new VoiceChatConnectionService(DomainEventSink)
         );
 
         Result connectResult =

@@ -14,7 +14,8 @@ namespace Domain.Services.ServerManagement;
 /// <param name="serverMembershipService">сервис для управления членством пользователя на сервере</param>
 public class ServerManagementService(
     IServerRepository serverRepository,
-    IServerMembershipService serverMembershipService
+    IServerMembershipService serverMembershipService,
+    IDomainEventSink domainEventSink
 )
 {
     /// <summary>
@@ -55,7 +56,7 @@ public class ServerManagementService(
         ArgumentNullException.ThrowIfNull(user);
         if (!Equals(server.Owner, user.Id))
             return Result.Failure("Сервер может удалить только владелец сервера.");
-        DomainEventPublisher.Publish(new ServerDeletedEvent(server.Id));
+        domainEventSink.Enqueue(new ServerDeletedEvent(server.Id));
         return Result.Success();
     }
 
@@ -80,7 +81,7 @@ public class ServerManagementService(
         var joinServerResult = user.JoinServer(server);
         if (joinServerResult.IsFailure)
             return joinServerResult;
-        DomainEventPublisher.Publish(
+        domainEventSink.Enqueue(
             new UserJoinedServerEvent(
                 user.Id,
                 server.Id
