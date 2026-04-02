@@ -4,6 +4,7 @@ using ApplicationLayer.Auth;
 using ApplicationLayer.Auth.Abstractions;
 using ApplicationLayer.Common;
 using ApplicationLayer.Users.GetInfo;
+using ApplicationLayer.Users.Search;
 using Domain.Repositories;
 using Infrastructure.Auth;
 using Infrastructure.Persistence;
@@ -70,6 +71,7 @@ builder.Services.AddScoped<IUserServersReadService, ServerRepository>();
 builder.Services.AddScoped<IUserChatReadService, ChatRepository>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
+builder.Services.AddScoped<IUserSearchReadService, UserRepository>();
 builder.Services
     .AddOptions<JwtOptions>()
     .Configure<IConfiguration>((o, cfg) =>

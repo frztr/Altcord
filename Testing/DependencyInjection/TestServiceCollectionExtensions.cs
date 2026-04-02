@@ -2,6 +2,9 @@ using ApplicationLayer;
 using ApplicationLayer.Auth;
 using ApplicationLayer.Auth.Abstractions;
 using ApplicationLayer.Common;
+using ApplicationLayer.Users.GetInfo;
+using ApplicationLayer.Users.Search;
+using Domain.Repositories;
 using Infrastructure.Auth;
 using Infrastructure.Persistence;
 using Infrastructure.Persistence.Mapping;
@@ -22,6 +25,7 @@ public static class TestServiceCollectionExtensions
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
         return services;
     }
+
     public static IServiceCollection AddInfrastructureMappingsForTests(this IServiceCollection services)
     {
         services.AddScoped<UserMapper>();
@@ -34,26 +38,30 @@ public static class TestServiceCollectionExtensions
         services.AddScoped<CallMapper>();
         return services;
     }
+
     public static IServiceCollection AddInfrastructureRepositoriesForTests(this IServiceCollection services)
     {
-        services.AddScoped<Domain.Repositories.IUserRepository, UserRepository>();
-        services.AddScoped<Domain.Repositories.IServerRepository, ServerRepository>();
-        services.AddScoped<Domain.Repositories.IChatRepository, ChatRepository>();
-        services.AddScoped<Domain.Repositories.IRoomRepository, RoomRepository>();
-        services.AddScoped<Domain.Repositories.ITextChannelRepository, TextChannelRepository>();
-        services.AddScoped<Domain.Repositories.IVoiceChannelRepository, VoiceChannelRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IServerRepository, ServerRepository>();
+        services.AddScoped<IChatRepository, ChatRepository>();
+        services.AddScoped<IRoomRepository, RoomRepository>();
+        services.AddScoped<ITextChannelRepository, TextChannelRepository>();
+        services.AddScoped<IVoiceChannelRepository, VoiceChannelRepository>();
         services.AddScoped<IUserCredentialsRepository, UserCredentialsRepository>();
-        services.AddScoped<ApplicationLayer.Users.GetInfo.IUserFriendReadService, UserRepository>();
-        services.AddScoped<ApplicationLayer.Users.GetInfo.IUserServersReadService, ServerRepository>();
-        services.AddScoped<ApplicationLayer.Users.GetInfo.IUserChatReadService, ChatRepository>();
+        services.AddScoped<IUserFriendReadService, UserRepository>();
+        services.AddScoped<IUserServersReadService, ServerRepository>();
+        services.AddScoped<IUserChatReadService, ChatRepository>();
+        services.AddScoped<IUserSearchReadService, UserRepository>();
         return services;
     }
+
     public static IServiceCollection AddAuthServicesForTests(this IServiceCollection services)
     {
         services.AddScoped<IPasswordHasher, PasswordHasher>();
         services.AddScoped<ITokenService, JwtTokenService>();
         return services;
     }
+
     public static IServiceCollection AddApplicationMediatRForTests(this IServiceCollection services)
     {
         services.AddMediatR(cfg =>
@@ -61,6 +69,7 @@ public static class TestServiceCollectionExtensions
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(AuthenticatedCommandBehavior<,>));
         return services;
     }
+
     public static IServiceCollection AddCurrentUserForTests(
         this IServiceCollection services,
         bool isAuthenticated,
@@ -70,9 +79,11 @@ public static class TestServiceCollectionExtensions
             new TestCurrentUser(isAuthenticated, userId));
         return services;
     }
+
     private sealed class TestCurrentUser : ICurrentUser
     {
         private readonly Domain.Aggregates.User.UserId? currentUserId;
+
         public TestCurrentUser(bool isAuthenticated, Guid? userId)
         {
             IsAuthenticated = isAuthenticated;
@@ -81,8 +92,10 @@ public static class TestServiceCollectionExtensions
                 currentUserId = new Domain.Aggregates.User.UserId(userId.Value);
             }
         }
+
         public bool IsAuthenticated { get; }
         public Domain.Aggregates.User.UserId? UserId => currentUserId;
+
         public Domain.Aggregates.User.UserId GetRequiredUserId()
         {
             return UserId ?? throw new UnauthorizedAccessException("Authenticated user id is required.");
