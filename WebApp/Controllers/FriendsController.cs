@@ -1,4 +1,5 @@
-using ApplicationLayer.Friends.AcceptFriendRequestCommand;
+using ApplicationLayer.Friends.AcceptFriendRequest;
+using ApplicationLayer.Friends.DeclineFriendRequest;
 using ApplicationLayer.Friends.Get;
 using ApplicationLayer.Friends.RemoveFriend;
 using ApplicationLayer.Friends.SendRequest;
@@ -38,9 +39,9 @@ public sealed class FriendsController(IMediator mediator) : ControllerBase
             return Ok();
         return BadRequest(new { error = result.Error });
     }
-    
+
     public sealed record RemoveFriendRequest(Guid OtherUserId);
-    
+
     [HttpPost("delete")]
     public async Task<IActionResult> RemoveFriend([FromBody] RemoveFriendRequest body, CancellationToken ct)
     {
@@ -49,13 +50,26 @@ public sealed class FriendsController(IMediator mediator) : ControllerBase
             return Ok();
         return BadRequest(new { error = result.Error });
     }
-    
+
     public sealed record AcceptFriendRequestRequest(Guid FromUserId);
-    
+
     [HttpPost("acceptInvite")]
-    public async Task<IActionResult> AcceptFriendRequest([FromBody] AcceptFriendRequestRequest body, CancellationToken ct)
+    public async Task<IActionResult> AcceptFriendRequest([FromBody] AcceptFriendRequestRequest body,
+        CancellationToken ct)
     {
         Result result = await mediator.Send(new AcceptFriendRequestCommand(body.FromUserId), ct);
+        if (result.IsSuccess)
+            return Ok();
+        return BadRequest(new { error = result.Error });
+    }
+
+    public sealed record DeclineFriendRequestRequest(Guid FromUserId);
+
+    [HttpPost("declineInvite")]
+    public async Task<IActionResult> DeclineFriendRequest([FromBody] DeclineFriendRequestRequest body,
+        CancellationToken ct)
+    {
+        Result result = await mediator.Send(new DeclineFriendRequestCommand(body.FromUserId), ct);
         if (result.IsSuccess)
             return Ok();
         return BadRequest(new { error = result.Error });

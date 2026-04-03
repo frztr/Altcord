@@ -1,5 +1,5 @@
 using ApplicationLayer.Auth;
-using ApplicationLayer.Friends.AcceptFriendRequestCommand;
+using ApplicationLayer.Friends.DeclineFriendRequest;
 using Domain.Aggregates.User;
 using Domain.Errors;
 using Domain.Repositories;
@@ -7,13 +7,13 @@ using Domain.Utils;
 using Infrastructure.Persistence.Entities;
 using Testing.Fixtures;
 
-namespace ApplicationTests.Friends.AcceptRequest;
+namespace ApplicationTests.Friends.DeclineFriendRequest;
 
-public sealed class AcceptFriendRequestCommandIntegrationTests(PostgresFixture postgresFixture)
+public sealed class DeclineFriendRequestCommandIntegrationTests(PostgresFixture postgresFixture)
     : ApplicationIntegrationTestBase(postgresFixture)
 {
     [Fact]
-    public async Task MediatorAcceptPersistsFriendsAndClearsRequests()
+    public async Task MediatorDeclineClearsOutgoingAndIncomingRequest()
     {
         UserId fromId = new(Guid.NewGuid());
         UserId toId = GetService<ICurrentUser>().GetRequiredUserId();
@@ -51,7 +51,7 @@ public sealed class AcceptFriendRequestCommandIntegrationTests(PostgresFixture p
         await Db.SaveChangesAsync();
         Db.ChangeTracker.Clear();
         Result result = await Mediator.Send(
-            new AcceptFriendRequestCommand(fromId.Value),
+            new DeclineFriendRequestCommand(fromId.Value),
             TestContext.Current.CancellationToken);
         Assert.True(result.IsSuccess);
         IUserRepository repo = GetService<IUserRepository>();
@@ -59,14 +59,14 @@ public sealed class AcceptFriendRequestCommandIntegrationTests(PostgresFixture p
         User? to = repo.FindById(toId);
         Assert.NotNull(from);
         Assert.NotNull(to);
-        Assert.Contains(toId, from!.Friends);
-        Assert.Contains(fromId, to!.Friends);
-        Assert.DoesNotContain(toId, from.OutcomingRequests);
-        Assert.DoesNotContain(fromId, to.IncomingRequests);
+        Assert.DoesNotContain(toId, from!.OutcomingRequests);
+        Assert.DoesNotContain(fromId, to!.IncomingRequests);
+        Assert.DoesNotContain(toId, from.Friends);
+        Assert.DoesNotContain(fromId, to.Friends);
     }
     
     [Fact]
-    public async Task MediatorAcceptReturnsFailureWhenNoPendingRequest()
+    public async Task MediatorDeclineReturnsFailureWhenNoPendingRequest()
     {
         UserId fromId = new(Guid.NewGuid());
         UserId toId = GetService<ICurrentUser>().GetRequiredUserId();
@@ -76,13 +76,13 @@ public sealed class AcceptFriendRequestCommandIntegrationTests(PostgresFixture p
         await Db.SaveChangesAsync();
         Db.ChangeTracker.Clear();
         Result result = await Mediator.Send(
-            new AcceptFriendRequestCommand(fromId.Value),
+            new DeclineFriendRequestCommand(fromId.Value),
             TestContext.Current.CancellationToken);
         Assert.True(result.IsFailure);
     }
     
     [Fact]
-    public async Task MediatorAcceptThrowsWhenSenderMissing()
+    public async Task MediatorDeclineThrowsWhenSenderMissing()
     {
         UserId fromId = new(Guid.NewGuid());
         UserId toId = GetService<ICurrentUser>().GetRequiredUserId();
@@ -90,6 +90,6 @@ public sealed class AcceptFriendRequestCommandIntegrationTests(PostgresFixture p
         await Db.SaveChangesAsync();
         Db.ChangeTracker.Clear();
         await Assert.ThrowsAsync<EntityNotFoundException>(() =>
-            Mediator.Send(new AcceptFriendRequestCommand(fromId.Value), TestContext.Current.CancellationToken));
+            Mediator.Send(new DeclineFriendRequestCommand(fromId.Value), TestContext.Current.CancellationToken));
     }
 }

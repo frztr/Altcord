@@ -6,15 +6,15 @@ using Domain.Services.Friendship;
 using Domain.Utils;
 using MediatR;
 
-namespace ApplicationLayer.Friends.AcceptFriendRequestCommand;
+namespace ApplicationLayer.Friends.AcceptFriendRequest;
 
 public class AcceptFriendRequestCommandHandler(
     ICurrentUser currentUser,
     IUserRepository userRepository,
     FriendshipService friendshipService
-) : IRequestHandler<AcceptFriendRequestCommand, Result>
+) : IRequestHandler<AcceptFriendRequest.AcceptFriendRequestCommand, Result>
 {
-    public Task<Result> Handle(AcceptFriendRequestCommand request, CancellationToken cancellationToken)
+    public Task<Result> Handle(AcceptFriendRequest.AcceptFriendRequestCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         UserId fromId = new UserId(request.FromUserId);
