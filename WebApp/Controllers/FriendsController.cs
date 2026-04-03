@@ -1,4 +1,5 @@
 using ApplicationLayer.Friends.Get;
+using ApplicationLayer.Friends.RemoveFriend;
 using ApplicationLayer.Friends.SendRequest;
 using Domain.Utils;
 using MediatR;
@@ -32,6 +33,17 @@ public sealed class FriendsController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> SendFriendRequest([FromBody] SendFriendRequestRequest body, CancellationToken ct)
     {
         Result result = await mediator.Send(new SendFriendRequestCommand(body.ToUserId), ct);
+        if (result.IsSuccess)
+            return Ok();
+        return BadRequest(new { error = result.Error });
+    }
+    
+    public sealed record RemoveFriendRequest(Guid OtherUserId);
+    
+    [HttpPost("delete")]
+    public async Task<IActionResult> RemoveFriend([FromBody] RemoveFriendRequest body, CancellationToken ct)
+    {
+        Result result = await mediator.Send(new RemoveFriendCommand(body.OtherUserId), ct);
         if (result.IsSuccess)
             return Ok();
         return BadRequest(new { error = result.Error });
