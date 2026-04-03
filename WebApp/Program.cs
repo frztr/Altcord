@@ -9,6 +9,7 @@ using ApplicationLayer.Users.Search;
 using Domain;
 using Domain.Repositories;
 using Domain.Services.Friendship;
+using Domain.Services.ServerManagement;
 using Infrastructure.Auth;
 using Infrastructure.Persistence;
 using Infrastructure.Persistence.Mapping;
@@ -81,6 +82,8 @@ builder.Services.AddScoped<DomainEventCollector>();
 builder.Services.AddScoped<IDomainEventSink>(sp => sp.GetRequiredService<DomainEventCollector>());
 builder.Services.AddScoped<DomainEventSubscriberDispatcher>();
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(DomainEventDispatchBehavior<,>));
+builder.Services.AddScoped<Domain.Services.IServerMembershipService, ServerRepository>();
+builder.Services.AddScoped<ServerManagementService>();
 builder.Services
     .AddOptions<JwtOptions>()
     .Configure<IConfiguration>((o, cfg) =>

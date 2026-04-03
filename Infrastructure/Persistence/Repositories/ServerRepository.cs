@@ -1,9 +1,9 @@
-using ApplicationLayer.Users;
 using ApplicationLayer.Users.GetInfo;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
 using Domain.Errors;
 using Domain.Repositories;
+using Domain.Services;
 using Infrastructure.Persistence.Entities;
 using Infrastructure.Persistence.Mapping;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Query;
 namespace Infrastructure.Persistence.Repositories;
 
 public sealed class ServerRepository(AppDbContext db, ServerMapper serverMapper)
-    : IServerRepository, IUserServersReadService
+    : IServerRepository, IUserServersReadService, IServerMembershipService
 {
     public ServerId GetNextId() => new(Guid.NewGuid());
 
@@ -69,4 +69,7 @@ public sealed class ServerRepository(AppDbContext db, ServerMapper serverMapper)
                     (membership, server) => new UserServerDto(server.Id.Value, server.Name)).ToListAsync();
         return servers;
     }
+
+    public long GetMemberCount(ServerId serverId) =>
+        db.Set<UserServerMembershipEntity>().LongCount(e => e.ServerId == serverId);
 }
