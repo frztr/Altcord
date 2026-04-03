@@ -2,6 +2,7 @@ using ApplicationLayer.Friends.AcceptFriendRequest;
 using ApplicationLayer.Friends.CancelFriendRequest;
 using ApplicationLayer.Friends.DeclineFriendRequest;
 using ApplicationLayer.Friends.Get;
+using ApplicationLayer.Friends.GetRequests;
 using ApplicationLayer.Friends.RemoveFriend;
 using ApplicationLayer.Friends.SendRequest;
 using Domain.Utils;
@@ -85,6 +86,15 @@ public sealed class FriendsController(IMediator mediator) : ControllerBase
         Result result = await mediator.Send(new CancelFriendRequestCommand(body.ToUserId), ct);
         if (result.IsSuccess)
             return Ok();
+        return BadRequest(new { error = result.Error });
+    }
+
+    [HttpGet("requests")]
+    public async Task<IActionResult> GetFriendRequests(CancellationToken ct)
+    {
+        Result<FriendRequestsDto> result = await mediator.Send(new GetFriendRequestsQuery(), ct);
+        if (result.IsSuccess)
+            return Ok(result.Value);
         return BadRequest(new { error = result.Error });
     }
 }
