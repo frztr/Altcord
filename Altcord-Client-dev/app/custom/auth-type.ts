@@ -23,6 +23,8 @@ export type AuthUser = {
 export type AuthPayload = {
     user?: AuthUser
     token?: string
+    refreshToken?: string
+    expiresAtUtc?: string
 }
 
 export type AuthResult =

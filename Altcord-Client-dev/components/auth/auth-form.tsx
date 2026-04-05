@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-import type { AuthField, AuthValues, AuthSubmitResult } from "@/app/custom/auth-type"
+import type { AuthField } from "@/app/custom/auth-type"
 
 type AuthFormProps = {
   fields: AuthField[]
@@ -100,16 +100,35 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
-      <Button type="submit" className="w-full" disabled={isLoading}>
-        {isLoading ? loadingText : submitText}
-      </Button>
+      <div className="flex flex-col gap-3 pt-1">
+        <Button
+          type="submit"
+          size="lg"
+          className="h-11 w-full text-base font-semibold shadow-sm"
+          disabled={isLoading}
+        >
+          {isLoading ? loadingText : submitText}
+        </Button>
 
-      <p className="text-sm text-muted-foreground">
-        {switchText}{" "}
-        <Link href={switchHref} className="font-medium text-primary hover:underline">
-          {switchLinkText}
-        </Link>
-      </p>
+        <div className="relative py-1">
+          <div className="absolute inset-0 flex items-center" aria-hidden>
+            <span className="w-full border-t border-border" />
+          </div>
+          <div className="relative flex justify-center text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <span className="bg-card px-3">{switchText}</span>
+          </div>
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="h-11 w-full text-base font-medium"
+          asChild
+        >
+          <Link href={switchHref}>{switchLinkText}</Link>
+        </Button>
+      </div>
     </form>
   )
 }
