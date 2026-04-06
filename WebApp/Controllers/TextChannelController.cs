@@ -1,4 +1,5 @@
 using ApplicationLayer.TextChannels.Create;
+using ApplicationLayer.TextChannels.Delete;
 using Domain.Utils;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -20,6 +21,19 @@ public sealed class TextChannelController(IMediator mediator) : ControllerBase
             ct);
         if (result.IsSuccess)
             return Ok(result.Value);
+        return BadRequest(new { error = result.Error });
+    }
+    
+    public sealed record DeleteTextChannelRequest(Guid Id);
+    
+    [HttpPost("delete")]
+    public async Task<IActionResult> DeleteTextChannel([FromBody] DeleteTextChannelRequest body, CancellationToken ct)
+    {
+        Result result = await mediator.Send(
+            new DeleteTextChannelCommand(body.Id),
+            ct);
+        if (result.IsSuccess)
+            return Ok();
         return BadRequest(new { error = result.Error });
     }
 }
