@@ -1,4 +1,5 @@
 using ApplicationLayer.VoiceChannels.Create;
+using ApplicationLayer.VoiceChannels.Delete;
 using Domain.Utils;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -21,6 +22,19 @@ public class VoiceChannelController(IMediator mediator) : ControllerBase
             ct);
         if (result.IsSuccess)
             return Ok(result.Value);
+        return BadRequest(new { error = result.Error });
+    }
+
+    public sealed record DeleteVoiceChannelRequest(Guid Id);
+
+    [HttpPost("delete")]
+    public async Task<IActionResult> DeleteVoiceChannel([FromBody] DeleteVoiceChannelRequest body, CancellationToken ct)
+    {
+        Result result = await mediator.Send(
+            new DeleteVoiceChannelCommand(body.Id),
+            ct);
+        if (result.IsSuccess)
+            return Ok();
         return BadRequest(new { error = result.Error });
     }
 }
