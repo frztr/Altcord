@@ -14,6 +14,8 @@ public abstract class PostgresIntegrationTestBase(PostgresFixture postgresFixtur
     private IDbContextTransaction? transaction;
     protected AppDbContext DbContext { get; private set; } = null!;
 
+    protected virtual bool UseDatabaseTransaction => true;
+
     public async ValueTask InitializeAsync()
     {
         ServiceCollection services = new ServiceCollection();
@@ -30,7 +32,8 @@ public abstract class PostgresIntegrationTestBase(PostgresFixture postgresFixtur
         rootProvider = services.BuildServiceProvider();
         scope = rootProvider.CreateAsyncScope();
         DbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        transaction = await DbContext.Database.BeginTransactionAsync();
+        if (UseDatabaseTransaction)
+            transaction = await DbContext.Database.BeginTransactionAsync();
         await OnInitializedAsync();
     }
 

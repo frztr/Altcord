@@ -1,5 +1,6 @@
 using Domain.Aggregates.CallAggregate;
 using Domain.Aggregates.Room;
+using Domain.Aggregates.Server;
 using Domain.Aggregates.VoiceChannel;
 using Domain.Entities.VoiceChat;
 
@@ -26,14 +27,21 @@ public class VoiceConnection
     public VoiceConnectionType Type { get; }
 
     /// <summary>
+    /// Сервер. Свойство должно быть заполнено, когда подключение представляет собой подключение к каналу.
+    /// </summary>
+    public Server? Server { get; }
+
+    /// <summary>
     /// Конструктор
     /// </summary>
     /// <param name="voiceChat"><see cref="VoiceChat"/></param>
     /// <param name="room"><see cref="Room"/></param>
+    /// <param name="server"><see cref="Server"/></param>
     /// <exception cref="InvalidOperationException">Ошибки создания контекста</exception>
     public VoiceConnection(
         IVoiceChat? voiceChat,
-        Room? room)
+        Room? room,
+        Server? server)
     {
         Type = VoiceConnectionType.CALL;
 
@@ -47,16 +55,27 @@ public class VoiceConnection
                     throw new InvalidOperationException("Call.Room must be equal to Room.");
                 Type = VoiceConnectionType.CALL;
             }
-
-            if (voiceChat is VoiceChannel)
+            else
             {
                 if (room is not null)
                     throw new InvalidOperationException("If VoiceChat is not Call, Room must be null.");
+            }
+
+            if (voiceChat is VoiceChannel)
+            {
+                if (server is null)
+                    throw new InvalidOperationException("If VoiceChat is VoiceChannel, Server cannot be null.");
                 Type = VoiceConnectionType.CHANNEL;
+            }
+            else
+            {
+                if (server is not null)
+                    throw new InvalidOperationException("If VoiceChat is not VoiceChannel, Server must be null.");
             }
         }
 
         VoiceChat = voiceChat;
         Room = room;
+        Server = server;
     }
 }

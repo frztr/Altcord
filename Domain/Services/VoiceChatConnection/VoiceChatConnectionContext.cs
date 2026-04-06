@@ -1,8 +1,7 @@
-using System.Diagnostics;
 using Domain.Aggregates.Client;
 using Domain.Entities.VoiceChat;
 
-namespace Domain.Services.VoiceChatConnectionService;
+namespace Domain.Services.VoiceChatConnection;
 
 /// <summary>
 /// Контекст подключения к голосовому чату

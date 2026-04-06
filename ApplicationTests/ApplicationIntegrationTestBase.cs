@@ -1,5 +1,8 @@
 using ApplicationLayer.DomainEvents;
+using ApplicationLayer.Server.Delete;
 using Domain;
+using Domain.Events.Server;
+using Infrastructure.Background;
 using Infrastructure.Persistence;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +29,11 @@ public abstract class ApplicationIntegrationTestBase(PostgresFixture postgresFix
         services.AddScoped<IDomainEventSink>(sp => sp.GetRequiredService<DomainEventCollector>());
         services.AddScoped<DomainEventSubscriberDispatcher>();
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(DomainEventDispatchBehavior<,>));
+        services.AddSingleton<ServerMembershipCleanupRunner>();
+        services.AddSingleton<IServerMembershipCleanupRunner>(sp =>
+            sp.GetRequiredService<ServerMembershipCleanupRunner>());
+        services.AddScoped<ISubscriber<ServerDeletedEvent>, ServerDeletedMembershipCleanupSubscriber>();
+
     }
 
     protected override ValueTask OnInitializedAsync()

@@ -1,4 +1,5 @@
 using Domain.Aggregates.Client;
+using Domain.Entities.VoiceChat;
 using Domain.Errors;
 using Domain.Repositories;
 using Infrastructure.Persistence.Entities;
@@ -43,5 +44,18 @@ public sealed class ClientRepository(AppDbContext db, ClientMapper clientMapper)
                               ?? throw new EntityNotFoundException(typeof(Client), aggregate.Id);
         clientMapper.ApplyToTracked(aggregate, entity);
         db.SaveChanges();
+    }
+
+    public IReadOnlyList<Client> FindConnectedToVoiceChats(IReadOnlyCollection<IVoiceChatId> voiceChatIds)
+    {
+        if (voiceChatIds.Count == 0)
+            return [];
+        HashSet<Guid> chatGuids = voiceChatIds.Select(v => v.Value).ToHashSet();
+        return db.Clients
+            .Where(c => c.CurrentVoiceChatId.HasValue
+                        && chatGuids.Contains(c.CurrentVoiceChatId.Value))
+            .AsEnumerable()
+            .Select(clientMapper.ToDomain)
+            .ToList();
     }
 }

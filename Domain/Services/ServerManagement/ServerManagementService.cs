@@ -1,8 +1,10 @@
+using Domain.Aggregates.Client;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
 using Domain.Events.Server;
 using Domain.Events.User;
 using Domain.Repositories;
+using Domain.Services.ChannelManagement;
 using Domain.Utils;
 
 namespace Domain.Services.ServerManagement;
@@ -15,6 +17,7 @@ namespace Domain.Services.ServerManagement;
 public class ServerManagementService(
     IServerRepository serverRepository,
     IServerMembershipService serverMembershipService,
+    ChannelManagementService channelManagementService,
     IDomainEventSink domainEventSink
 )
 {
@@ -47,17 +50,45 @@ public class ServerManagementService(
     /// <summary>
     /// Удалить сервер пользователем
     /// </summary>
-    /// <param name="user"></param>
-    /// <param name="server"></param>
+    /// <param name="user">пользователь выполняющий операцию</param>
+    /// <param name="ctx">контекст удаления сервера</param>
     /// <returns>результат удаления сервера</returns>
-    public Result RequestDeletingServer(User user, Server server)
+    public Result<DeleteServerResult> DeleteServer(User user, DeleteServerContext ctx)
     {
-        ArgumentNullException.ThrowIfNull(server);
+        ArgumentNullException.ThrowIfNull(ctx);
         ArgumentNullException.ThrowIfNull(user);
-        if (!Equals(server.Owner, user.Id))
-            return Result.Failure("Сервер может удалить только владелец сервера.");
-        domainEventSink.Enqueue(new ServerDeletedEvent(server.Id));
-        return Result.Success();
+        if (!Equals(ctx.Server.Owner, user.Id))
+            return Result<DeleteServerResult>.Failure("Сервер может удалить только владелец сервера.");
+
+        List<Client> disconnectedClients = new List<Client>();
+
+        foreach (var channel in ctx.VoiceChannels)
+        {
+            HashSet<ClientId> clientIdsInChannel = channel.Clients.Select(x => x.ClientId).ToHashSet();
+            List<Client> clientsForChannel = ctx.ActiveClients
+                .Where(client => clientIdsInChannel.Contains(client.Id))
+                .ToList();
+            Result<DeleteVoiceChannelResult> deleteVoiceChannelResult = channelManagementService.DeleteVoiceChannel(
+                new DeleteVoiceChannelContext(ctx.Server, channel, user, clientsForChannel)
+            );
+            if (deleteVoiceChannelResult.IsFailure)
+                return Result<DeleteServerResult>.Failure(deleteVoiceChannelResult.Error);
+            disconnectedClients.AddRange(
+                deleteVoiceChannelResult.Value.DisconnectedClients);
+        }
+
+        foreach (var channel in ctx.TextChannels)
+        {
+            Result deleteTextChannelResult = channelManagementService.DeleteTextChannel(
+                new DeleteTextChannelContext(ctx.Server, channel, user)
+            );
+            if (deleteTextChannelResult.IsFailure)
+                return Result<DeleteServerResult>.Failure(deleteTextChannelResult.Error);
+        }
+
+        domainEventSink.Enqueue(new ServerDeletedEvent(ctx.Server.Id));
+        return Result<DeleteServerResult>.Success(new DeleteServerResult(ctx.Server, ctx.VoiceChannels.ToList(),
+            ctx.TextChannels.ToList(), disconnectedClients));
     }
 
     /// <summary>

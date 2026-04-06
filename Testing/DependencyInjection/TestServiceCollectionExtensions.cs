@@ -5,8 +5,14 @@ using ApplicationLayer.Common;
 using ApplicationLayer.Users.GetInfo;
 using ApplicationLayer.Users.Search;
 using Domain.Repositories;
+using Domain.Services.ChannelAuth;
+using Domain.Services.ChannelManagement;
+using Domain.Services.Chat;
 using Domain.Services.Friendship;
+using Domain.Services.ServerAuth;
 using Domain.Services.ServerManagement;
+using Domain.Services.VoiceChannelConnection;
+using Domain.Services.VoiceChatConnection;
 using Infrastructure.Auth;
 using Infrastructure.Persistence;
 using Infrastructure.Persistence.Mapping;
@@ -54,9 +60,18 @@ public static class TestServiceCollectionExtensions
         services.AddScoped<IUserServersReadService, ServerRepository>();
         services.AddScoped<IUserChatReadService, ChatRepository>();
         services.AddScoped<IUserSearchReadService, UserRepository>();
+        services.AddScoped<IMessageRepository, MessageRepository>();
         services.AddScoped<FriendshipService>();
         services.AddScoped<Domain.Services.IServerMembershipService, ServerRepository>();
         services.AddScoped<ServerManagementService>();
+        services.AddScoped<ChannelManagementService>();
+        services.AddScoped<ServerAuthService>();
+        services.AddScoped<ChatService>();
+        services.AddScoped<VoiceChannelConnectionService>();
+        services.AddScoped<ChannelAuthService>();
+        services.AddScoped<VoiceChatConnectionService>();
+        services.AddScoped<IClientRepository, ClientRepository>();
+        services.AddScoped<IServerMembershipUserIdBatchReader, ServerRepository>();
         return services;
     }
 

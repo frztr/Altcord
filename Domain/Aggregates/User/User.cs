@@ -1,6 +1,5 @@
 using Domain.Aggregates.Server;
 using Domain.Entities;
-using Domain.Events.User;
 using Domain.Specifications;
 using Domain.Utils;
 
@@ -291,4 +290,10 @@ public class User
         outcomingRequests.Remove(to.Id);
         return Result.Success();
     }
+
+    /// <summary>
+    /// Убрать сервер из списка пользователя при удалении сервера (в т.ч. для владельца).
+    /// </summary>
+    public void RemoveServerMembershipForDeletedServer(ServerId serverId) =>
+        servers.Remove(serverId);
 }

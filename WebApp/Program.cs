@@ -4,13 +4,22 @@ using ApplicationLayer.Auth;
 using ApplicationLayer.Auth.Abstractions;
 using ApplicationLayer.Common;
 using ApplicationLayer.DomainEvents;
+using ApplicationLayer.Server.Delete;
 using ApplicationLayer.Users.GetInfo;
 using ApplicationLayer.Users.Search;
 using Domain;
+using Domain.Events.Server;
 using Domain.Repositories;
+using Domain.Services.ChannelAuth;
+using Domain.Services.ChannelManagement;
+using Domain.Services.Chat;
 using Domain.Services.Friendship;
+using Domain.Services.ServerAuth;
 using Domain.Services.ServerManagement;
+using Domain.Services.VoiceChannelConnection;
+using Domain.Services.VoiceChatConnection;
 using Infrastructure.Auth;
+using Infrastructure.Background;
 using Infrastructure.Persistence;
 using Infrastructure.Persistence.Mapping;
 using Infrastructure.Persistence.Repositories;
@@ -84,6 +93,34 @@ builder.Services.AddScoped<DomainEventSubscriberDispatcher>();
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(DomainEventDispatchBehavior<,>));
 builder.Services.AddScoped<Domain.Services.IServerMembershipService, ServerRepository>();
 builder.Services.AddScoped<ServerManagementService>();
+builder.Services.AddScoped<ChannelManagementService>();
+builder.Services.AddScoped<ServerAuthService>();
+builder.Services.AddScoped<ChannelAuthService>();
+builder.Services.AddScoped<VoiceChannelConnectionService>();
+builder.Services.AddScoped<VoiceChatConnectionService>();
+builder.Services.AddScoped<ChatService>();
+builder.Services.AddScoped<IServerMembershipUserIdBatchReader, ServerRepository>();
+builder.Services.AddSingleton<IServerMembershipCleanupRunner, ServerMembershipCleanupRunner>();
+builder.Services.AddScoped<ISubscriber<ServerDeletedEvent>, ServerDeletedMembershipCleanupSubscriber>();
+builder.Services.AddScoped<IMessageRepository, MessageRepository>();
+builder.Services.AddScoped<IClientRepository, ClientRepository>();
+
+const string corsPolicy = "cors";
+string rawOrigins = builder.Configuration["CORS_ALLOW_ORIGINS"] ?? string.Empty;
+string[] allowedOrigins = rawOrigins
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+builder.Services.AddCors(options => options.AddPolicy(
+    corsPolicy, policy =>
+    {
+        if (allowedOrigins.Length == 0)
+            throw new InvalidOperationException("CORS_ALLOW_ORIGINS is required.");
+
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    }));
+
 builder.Services
     .AddOptions<JwtOptions>()
     .Configure<IConfiguration>((o, cfg) =>
@@ -152,6 +189,7 @@ if (app.Environment.IsDevelopment())
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseHttpsRedirection();
+app.UseCors(corsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

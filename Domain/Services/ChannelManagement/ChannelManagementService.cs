@@ -1,3 +1,4 @@
+using Domain.Aggregates.Client;
 using Domain.Aggregates.Message;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.TextChannel;
@@ -7,8 +8,10 @@ using Domain.Entities.Channel;
 using Domain.Events.TextChannel;
 using Domain.Events.VoiceChannel;
 using Domain.Repositories;
+using Domain.Services.ChannelAuth;
 using Domain.Services.Chat;
 using Domain.Services.ServerAuth;
+using Domain.Services.VoiceChannelConnection;
 using Domain.Utils;
 
 namespace Domain.Services.ChannelManagement;
@@ -27,6 +30,8 @@ public class ChannelManagementService(
     IServerRepository serverRepository,
     ITextChannelRepository textChannelRepository,
     IVoiceChannelRepository voiceChannelRepository,
+    VoiceChannelConnectionService voiceChannelConnectionService,
+    ChannelAuthService channelAuthService,
     IDomainEventSink domainEventSink
 )
 {
@@ -57,7 +62,7 @@ public class ChannelManagementService(
         User member
     )
     {
-        return serverAuthService.Authorize(server, member);
+        return serverAuthService.Authorize(new ServerAuthContext(member, server));
     }
 
     /// <summary>
@@ -115,16 +120,18 @@ public class ChannelManagementService(
     /// <summary>
     /// Удалить текстовый канал
     /// </summary>
-    /// <param name="user">пользователь, удаляющий канал</param>
-    /// <param name="channel">канал</param>
+    /// <param name="context">контекст удаления канала</param>
     /// <returns>результат удаления канала</returns>
-    public Result DeleteTextChannel(User user, TextChannel channel)
+    public Result DeleteTextChannel(DeleteTextChannelContext context)
     {
-        ArgumentNullException.ThrowIfNull(channel);
-        Server server = serverRepository.GetById(channel.ServerId);
+        ArgumentNullException.ThrowIfNull(context);
+
+        Server server = context.Server;
+        TextChannel channel = context.Channel;
+
         var authResult = new List<Func<Result>>
         {
-            () => ModeratorAuth(server, user),
+            () => ModeratorAuth(server, context.ActingUser),
             () => server.DeleteTextChannel(channel)
         }.GetResultOrFirstFailure();
         if (authResult.IsFailure)
@@ -139,27 +146,42 @@ public class ChannelManagementService(
     /// <summary>
     /// Удалить голосовой канал
     /// </summary>
-    /// <param name="user">пользователь удаляющий канал</param>
-    /// <param name="channel">канал</param>
+    /// <param name="ctx">контекст удаления канала</param>
     /// <returns>результат операции</returns>
-    public Result DeleteVoiceChannel(User user, VoiceChannel channel)
+    public Result<DeleteVoiceChannelResult> DeleteVoiceChannel(DeleteVoiceChannelContext ctx)
     {
-        ArgumentNullException.ThrowIfNull(channel);
-        Server server = serverRepository.GetById(channel.ServerId);
-        var result = new List<Func<Result>>
-        {
-            () => ModeratorAuth(server, user),
-            () => server.DeleteVoiceChannel(channel)
-        }.GetResultOrFirstFailure();
+        ArgumentNullException.ThrowIfNull(ctx);
+        Server server = ctx.Server;
+        VoiceChannel channel = ctx.Channel;
+        Result moderatorAuthResult = ModeratorAuth(server, ctx.ActingUser);
+        if (moderatorAuthResult.IsFailure)
+            return Result<DeleteVoiceChannelResult>.Failure(moderatorAuthResult.Error);
 
-        if (result.IsFailure)
-            return Result.Failure(result.Error);
+        List<Client> disconnectedClients = new List<Client>();
+
+        foreach (var client in ctx.ActiveClients)
+        {
+            Result disconnectionResult =
+                voiceChannelConnectionService.Disconnect(
+                    new VoiceChannelDisconnectionContext(ctx.Server, ctx.Channel, client));
+            if (disconnectionResult.IsFailure)
+                return Result<DeleteVoiceChannelResult>.Failure(disconnectionResult.Error);
+
+            disconnectedClients.Add(client);
+        }
+
+        Result deleteVoiceChannelResult = server.DeleteVoiceChannel(channel);
+
+        if (deleteVoiceChannelResult.IsFailure)
+            return Result<DeleteVoiceChannelResult>.Failure(deleteVoiceChannelResult.Error);
+
 
         domainEventSink.Enqueue(new VoiceChannelDeletedEvent(
             channel.Id
         ));
 
-        return Result.Success();
+        return Result<DeleteVoiceChannelResult>.Success(
+            new DeleteVoiceChannelResult(disconnectedClients));
     }
 
     /// <summary>
@@ -220,18 +242,19 @@ public class ChannelManagementService(
     /// Отправить сообщение.
     /// Если сообщение слишком большое или список вложений содержит много элементов, сообщение отправляется не одно, а несколько.
     /// </summary>
-    /// <param name="from">отправитель сообщения</param>
-    /// <param name="channel">канал</param>
+    /// <param name="authContext">контекст авторизации в канале</param>
     /// <param name="text">текст сообщения</param>
     /// <param name="attachments">список вложений</param>
     /// <returns>результат отправки сообщений</returns>
-    public Result<List<IResult<Message>>> SendMessage(User from, Channel channel, string text = "",
+    public Result<List<IResult<Message>>> SendMessage(ChannelAuthContext authContext, string text = "",
         List<MessageAttachment>? attachments = null)
     {
-        ArgumentNullException.ThrowIfNull(from);
-        ArgumentNullException.ThrowIfNull(channel);
-        var server = serverRepository.GetById(channel.ServerId);
-        UserServerAuth(server, from);
+        ArgumentNullException.ThrowIfNull(authContext);
+        User from = authContext.User;
+        Channel channel = authContext.Channel;
+        Result authResult = channelAuthService.Authorize(authContext);
+        if (authResult.IsFailure)
+            return Result<List<IResult<Message>>>.Failure(authResult.Error);
         return chatService.AddMessagesToChat(from.Id, channel, text, attachments);
     }
 }

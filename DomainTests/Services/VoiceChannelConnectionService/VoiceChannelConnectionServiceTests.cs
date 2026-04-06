@@ -5,12 +5,9 @@ using Domain.Aggregates.User;
 using Domain.Aggregates.VoiceChannel;
 using Domain.Repositories;
 using Domain.Services.ChannelAuth;
-using Domain.Services.ServerAuth;
 using Domain.Services.VoiceChannelConnection;
 using Domain.Services.VoiceChatConnection;
-using Domain.Services.VoiceChatConnectionService;
 using Domain.Utils;
-using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Xunit.Microsoft.DependencyInjection.Abstracts;
 using Xunit.Microsoft.DependencyInjection.Attributes;
@@ -73,18 +70,18 @@ public class VoiceChannelConnectionServiceTests(ITestOutputHelper testOutputHelp
         var voiceChannelConnectionService = new Domain.Services.VoiceChannelConnection.VoiceChannelConnectionService(
             UserRepository.Object,
             new ChannelAuthService(
-                new Domain.Services.ServerAuth.ServerAuthService(),
-                ServerRepository.Object
+                new Domain.Services.ServerAuth.ServerAuthService()
             ),
             new VoiceChatConnectionService(DomainEventSink)
         );
 
         Result connectResult =
-            voiceChannelConnectionService.Connect(new VoiceChannelConnectionContext(voiceChannel, client));
+            voiceChannelConnectionService.Connect(new VoiceChannelConnectionContext(server, voiceChannel, client));
         Assert.True(connectResult.IsSuccess);
 
         Result disconnectResult =
-            voiceChannelConnectionService.Disconnect(new VoiceChannelDisconnectionContext(voiceChannel, client));
+            voiceChannelConnectionService.Disconnect(
+                new VoiceChannelDisconnectionContext(server, voiceChannel, client));
         Assert.True(disconnectResult.IsSuccess);
     }
 }

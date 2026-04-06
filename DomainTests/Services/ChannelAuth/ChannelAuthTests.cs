@@ -4,19 +4,18 @@ using Domain.Aggregates.User;
 using Domain.Repositories;
 using Domain.Services.ChannelAuth;
 using Domain.Utils;
-using DomainTests;
 using Moq;
 using Xunit.Microsoft.DependencyInjection.Abstracts;
 using Xunit.Microsoft.DependencyInjection.Attributes;
 
-public class ChannelAuthTests : TestBedWithDI<TestFixture>
-{
-    [Inject] public ChannelAuthService ChannelAuthService { get; set; } = null!;
+namespace DomainTests.Services.ChannelAuth;
 
-    [Inject] public Mock<IServerRepository> ServerRepository { get; set; } = null!;
-    public ChannelAuthTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(testOutputHelper, fixture)
-    {
-    }
+public class ChannelAuthTests(ITestOutputHelper testOutputHelper, TestFixture fixture)
+    : TestBedWithDI<TestFixture>(testOutputHelper, fixture)
+{
+    [Inject] private ChannelAuthService ChannelAuthService { get; set; } = null!;
+
+    [Inject] private Mock<IServerRepository> ServerRepository { get; set; } = null!;
 
     [Fact]
     public void ChannelRequestAccessFailNotChannelMember()
@@ -25,7 +24,7 @@ public class ChannelAuthTests : TestBedWithDI<TestFixture>
         User user = User.Create(
             new UserId(Guid.NewGuid()),
             "username",
-            servers: new List<ServerId>() { serverId }
+            servers: [serverId]
         ).Value;
         TextChannel channel = TextChannel.Create(
             new TextChannelId(Guid.NewGuid()),
@@ -41,12 +40,13 @@ public class ChannelAuthTests : TestBedWithDI<TestFixture>
             new UserId(Guid.NewGuid()),
             "serverName"
         ).Value;
-        
+
         ServerRepository
             .Setup(x => x.GetById(serverId))
             .Returns(() => server);
 
-        Result<List<ChannelPermission>> channelAuthResult = ChannelAuthService.Authorize(channel, user);
+        Result<List<ChannelPermission>> channelAuthResult =
+            ChannelAuthService.Authorize(new ChannelAuthContext(user, server, channel));
 
         Assert.True(channelAuthResult.IsFailure);
         Assert.Equal("Пользователь username не имеет доступа к данному каналу.", channelAuthResult.Error);
@@ -59,14 +59,14 @@ public class ChannelAuthTests : TestBedWithDI<TestFixture>
         User user = User.Create(
             new UserId(Guid.NewGuid()),
             "username",
-            servers: new List<ServerId>() { serverId }
+            servers: [serverId]
         ).Value;
         TextChannel channel = TextChannel.Create(
             new TextChannelId(Guid.NewGuid()),
             "TextChannel",
             serverId,
             true,
-            allowedUsers: new List<UserId>() { user.Id }
+            allowedUsers: [user.Id]
         ).Value;
         Assert.True(channel.IsPrivate);
         Assert.Contains(user.Id, channel.AllowedUsers);
@@ -76,12 +76,13 @@ public class ChannelAuthTests : TestBedWithDI<TestFixture>
             new UserId(Guid.NewGuid()),
             "serverName"
         ).Value;
-        
+
         ServerRepository
             .Setup(x => x.GetById(serverId))
             .Returns(() => server);
 
-        Result<List<ChannelPermission>> authResult = ChannelAuthService.Authorize(channel, user);
+        Result<List<ChannelPermission>> authResult =
+            ChannelAuthService.Authorize(new ChannelAuthContext(user, server, channel));
 
         Assert.True(authResult.IsSuccess);
         Assert.Contains(ChannelPermission.SENDING_MESSAGES, authResult.Value);

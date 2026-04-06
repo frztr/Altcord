@@ -1,9 +1,14 @@
+using Domain;
 using Domain.Aggregates.InviteLink;
 using Domain.Aggregates.Server;
+using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
+using Domain.Aggregates.VoiceChannel;
+using Domain.Events.Server;
 using Domain.Repositories;
 using Domain.Services;
 using Domain.Services.InviteLink;
+using Domain.Services.ServerManagement;
 using Domain.Utils;
 using Moq;
 using Xunit.Microsoft.DependencyInjection.Abstracts;
@@ -13,16 +18,25 @@ namespace DomainTests.Services.ServerManagementService;
 
 public class ServerManagementServiceTests : TestBedWithDI<TestFixture>
 {
-    [Inject] private Domain.Services.ServerManagement.ServerManagementService ServerManagementService { get; set; } = null!;
+    [Inject]
+    private Domain.Services.ServerManagement.ServerManagementService ServerManagementService { get; set; } = null!;
 
     [Inject] private Mock<IServerRepository> ServerRepository { get; set; } = null!;
 
     [Inject] private Mock<IServerMembershipService> ServerMembershipService { get; set; } = null!;
 
+    [Inject] private Mock<IDomainEventSink> DomainEventSink { get; set; } = null!;
+
+    [Inject] private Mock<ITextChannelRepository> TextChannelRepository { get; set; } = null!;
+
+    [Inject] private Mock<IVoiceChannelRepository> VoiceChannelRepository { get; set; } = null!;
+
+    [Inject]
+    private Domain.Services.ChannelManagement.ChannelManagementService ChannelManagementService { get; set; } = null!;
+
     public ServerManagementServiceTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(
         testOutputHelper, fixture)
     {
-
         ServerRepository
             .Setup(x => x.GetNextId())
             .Returns(() => new ServerId(Guid.NewGuid()));
@@ -128,7 +142,8 @@ public class ServerManagementServiceTests : TestBedWithDI<TestFixture>
             "server"
         ).Value;
 
-        Result result = ServerManagementService.RequestDeletingServer(user, server);
+        Result<DeleteServerResult> result =
+            ServerManagementService.DeleteServer(user, new DeleteServerContext(server, [], [], []));
         Assert.True(result.IsFailure);
         Assert.Equal("Сервер может удалить только владелец сервера.", result.Error);
     }
@@ -148,8 +163,44 @@ public class ServerManagementServiceTests : TestBedWithDI<TestFixture>
             "server"
         ).Value;
 
-        Result requestDeletingServerResult = ServerManagementService.RequestDeletingServer(user, server);
-        Assert.True(requestDeletingServerResult.IsSuccess);
+        Result<DeleteServerResult> result =
+            ServerManagementService.DeleteServer(user, new DeleteServerContext(server, [], [], []));
+        Assert.True(result.IsSuccess);
+        Assert.Same(server, result.Value.DeletedServer);
+        Assert.Empty(result.Value.DeletedVoiceChannels);
+        Assert.Empty(result.Value.DeletedTextChannels);
+        Assert.Empty(result.Value.DisconnectedClients);
+        DomainEventSink.Verify(
+            s => s.Enqueue(It.Is<ServerDeletedEvent>(e => e.ServerId.Equals(server.Id))),
+            Times.Once);
+    }
+
+    [Fact]
+    public void ServerDeletingSuccessWithTextAndVoiceChannelsNoVoiceClients()
+    {
+        ServerId serverId = new ServerId(Guid.NewGuid());
+        User user = User.Create(
+            new UserId(Guid.NewGuid()),
+            "owner",
+            servers: [serverId]
+        ).Value;
+        Server server = Server.Create(serverId, user.Id, "server").Value;
+        TextChannelRepository.Setup(x => x.GetNextId())
+            .Returns(() => new TextChannelId(Guid.NewGuid()));
+        VoiceChannelRepository.Setup(x => x.GetNextId())
+            .Returns(() => new VoiceChannelId(Guid.NewGuid()));
+        ServerRepository.Setup(x => x.GetById(serverId)).Returns(() => server);
+        TextChannel text = ChannelManagementService.CreateTextChannel(user, server, "text").Value;
+        VoiceChannel voice = ChannelManagementService.CreateVoiceChannel(user, server, "voice").Value;
+        var ctx = new DeleteServerContext(server, [voice], [text], []);
+        Result<DeleteServerResult> result = ServerManagementService.DeleteServer(user, ctx);
+        Assert.True(result.IsSuccess);
+        Assert.Empty(server.TextChannels);
+        Assert.Empty(server.VoiceChannels);
+        Assert.Equal(2, result.Value.DeletedVoiceChannels.Count + result.Value.DeletedTextChannels.Count);
+        Assert.Contains(voice.Id, result.Value.DeletedVoiceChannels.Select(v => v.Id));
+        Assert.Contains(text.Id, result.Value.DeletedTextChannels.Select(t => t.Id));
+        Assert.Empty(result.Value.DisconnectedClients);
     }
 
     [Fact]

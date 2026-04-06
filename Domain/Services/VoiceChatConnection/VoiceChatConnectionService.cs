@@ -1,5 +1,4 @@
 using Domain.Events.VoiceChannel;
-using Domain.Services.VoiceChatConnectionService;
 using Domain.Utils;
 
 namespace Domain.Services.VoiceChatConnection;

@@ -1,8 +1,11 @@
+using Domain.Aggregates.Client;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
 using Domain.Aggregates.VoiceChannel;
 using Domain.Repositories;
+using Domain.Services.ChannelManagement;
+using Domain.Services.VoiceChannelConnection;
 using Domain.Utils;
 using Moq;
 using Xunit.Microsoft.DependencyInjection.Abstracts;
@@ -17,8 +20,18 @@ public class ChannelManagementServiceTests(ITestOutputHelper testOutputHelper, T
 
     [Inject] private Mock<IVoiceChannelRepository> VoiceChannelRepository { get; set; } = null!;
 
-    [Inject] private Domain.Services.ChannelManagement.ChannelManagementService ChannelManagementService { get; set; } = null!;
+    [Inject]
+    private Domain.Services.ChannelManagement.ChannelManagementService ChannelManagementService { get; set; } = null!;
 
+    [Inject] private Mock<IUserRepository> UserRepository { get; set; } = null!;
+    [Inject] private Mock<IClientRepository> ClientRepository { get; set; } = null!;
+
+    [Inject]
+    private Domain.Services.VoiceChannelConnection.VoiceChannelConnectionService VoiceChannelConnectionService
+    {
+        get;
+        set;
+    } = null!;
 
     [Inject] private Mock<IServerRepository> ServerRepository { get; set; } = null!;
 
@@ -69,12 +82,15 @@ public class ChannelManagementServiceTests(ITestOutputHelper testOutputHelper, T
         Assert.Contains(voiceChannel.Id, server.VoiceChannels);
 
         ChannelManagementService.DeleteTextChannel(
-            user,
-            textChannel
+            new DeleteTextChannelContext(
+                server,
+                textChannel,
+                user)
         );
         ChannelManagementService.DeleteVoiceChannel(
-            user,
-            voiceChannel
+            new DeleteVoiceChannelContext(
+                server, voiceChannel, user, new List<Client>()
+            )
         );
         Assert.DoesNotContain(textChannel.Id, server.TextChannels);
         Assert.DoesNotContain(voiceChannel.Id, server.VoiceChannels);
@@ -193,5 +209,55 @@ public class ChannelManagementServiceTests(ITestOutputHelper testOutputHelper, T
         Assert.Contains(user.Id, channel.AllowedUsers);
         ChannelManagementService.RemoveMemberFromChannel(owner, channel, user);
         Assert.DoesNotContain(user.Id, channel.AllowedUsers);
+    }
+
+    [Fact]
+    public void DeleteVoiceChannelWithConnectedClientSuccess()
+    {
+        ServerId serverId = new ServerId(Guid.NewGuid());
+        User owner = User.Create(
+            new UserId(Guid.NewGuid()),
+            "owner",
+            servers: [serverId]
+        ).Value;
+        Server server = Server.Create(
+            serverId,
+            owner.Id,
+            "serverName"
+        ).Value;
+        VoiceChannelRepository
+            .Setup(x => x.GetNextId())
+            .Returns(() => new VoiceChannelId(Guid.NewGuid()));
+        ServerRepository
+            .Setup(x => x.GetById(serverId))
+            .Returns(() => server);
+        VoiceChannel voiceChannel = ChannelManagementService.CreateVoiceChannel(
+            owner,
+            server,
+            "voiceWithClient"
+        ).Value;
+        Client client = Client.Create(
+            new ClientId(Guid.NewGuid()),
+            owner.Id
+        ).Value;
+        UserRepository
+            .Setup(x => x.GetById(owner.Id))
+            .Returns(() => owner);
+        ClientRepository
+            .Setup(x => x.GetById(client.Id))
+            .Returns(() => client);
+        Result connectResult = VoiceChannelConnectionService.Connect(
+            new VoiceChannelConnectionContext(server, voiceChannel, client));
+        Assert.True(connectResult.IsSuccess);
+        Assert.NotNull(client.VoiceChatId);
+        Assert.Equal(voiceChannel.Id.Value, client.VoiceChatId.Value);
+        Assert.Contains(client.Id, voiceChannel.Clients.Select(c => c.ClientId));
+        Result<DeleteVoiceChannelResult> deleteResult = ChannelManagementService.DeleteVoiceChannel(
+            new DeleteVoiceChannelContext(server, voiceChannel, owner, [client]));
+        Assert.True(deleteResult.IsSuccess);
+        Assert.Single(deleteResult.Value.DisconnectedClients);
+        Assert.Same(client, deleteResult.Value.DisconnectedClients[0]);
+        Assert.Null(client.VoiceChatId);
+        Assert.DoesNotContain(voiceChannel.Id, server.VoiceChannels);
     }
 }

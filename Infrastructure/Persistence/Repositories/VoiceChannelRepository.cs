@@ -53,8 +53,9 @@ public sealed class VoiceChannelRepository(AppDbContext db, ChannelMapper channe
 
     public void Delete(VoiceChannel aggregate)
     {
-        var entity = db.VoiceChannels.FirstOrDefault(x => x.Id == aggregate.Id.Value);
+        var entity = GetBaseScope().FirstOrDefault(x => x.Id == aggregate.Id.Value);
         if (entity is null) return;
+        channelMapper.ApplyToTracked(aggregate, entity);
         db.VoiceChannels.Remove(entity);
         db.SaveChanges();
     }

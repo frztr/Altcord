@@ -2,7 +2,6 @@ using System.Diagnostics;
 using Domain.Aggregates.CallAggregate;
 using Domain.Entities.VoiceChat;
 using Domain.Services.VoiceChatConnection;
-using Domain.Services.VoiceChatConnectionService;
 using Domain.Specifications;
 using Domain.Utils;
 
@@ -12,7 +11,7 @@ namespace Domain.Services.RoomCalling;
 /// Сервис для управления подключениями клиентов к голосовому звонку комнаты
 /// </summary>
 public class RoomCallingService(
-    VoiceChatConnection.VoiceChatConnectionService voiceChatConnectionService)
+    VoiceChatConnectionService voiceChatConnectionService)
 {
     /// <summary>
     /// Подключение клиента к активному звонку комнаты
@@ -66,11 +65,8 @@ public class RoomCallingService(
             new VoiceChatDisconnectionContext(roomDisconnectionContext.ActiveCall, roomDisconnectionContext.Client));
         if (disconnectionResult.IsFailure)
             return disconnectionResult;
-        if (((IVoiceChat)roomDisconnectionContext.ActiveCall).Clients.Count == 0)
+        if (roomDisconnectionContext.ActiveCall.CallStatus == CallStatus.ENDED)
         {
-            Result callEndingResult = roomDisconnectionContext.ActiveCall.End();
-            if (callEndingResult.IsFailure)
-                return callEndingResult;
             roomDisconnectionContext.Room.ActiveCallId = null;
         }
 

@@ -26,7 +26,12 @@ public class VoiceChannelConnectionService(
     {
         ArgumentNullException.ThrowIfNull(connectionContext);
         var user = userRepository.GetById(connectionContext.Client.UserId);
-        var channelPermissionAuth = channelAuthService.Authorize(connectionContext.VoiceChannel, user);
+        var channelPermissionAuth =
+            channelAuthService.Authorize(new ChannelAuthContext(
+                user,
+                connectionContext.Server,
+                connectionContext.VoiceChannel)
+            );
         if (channelPermissionAuth.IsFailure)
             return Result.Failure(channelPermissionAuth.Error);
         return voiceChatConnectionService.Connect(connectionContext);
@@ -41,7 +46,10 @@ public class VoiceChannelConnectionService(
     {
         ArgumentNullException.ThrowIfNull(disconnectionContext);
         var user = userRepository.GetById(disconnectionContext.Client.UserId);
-        var channelPermissionAuth = channelAuthService.Authorize(disconnectionContext.VoiceChannel, user);
+        var channelPermissionAuth = channelAuthService.Authorize(new ChannelAuthContext(
+            user,
+            disconnectionContext.Server,
+            disconnectionContext.VoiceChannel));
         if (channelPermissionAuth.IsFailure)
             return Result.Failure(channelPermissionAuth.Error);
         return voiceChatConnectionService.Disconnect(disconnectionContext);

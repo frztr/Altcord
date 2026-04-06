@@ -29,11 +29,12 @@ public class InviteLinkService(
         DateTime? expired
     )
     {
-        var result = serverAuthService.Authorize(server, user);
+        var result = serverAuthService.Authorize(new ServerAuthContext(user, server));
         if (result.IsFailure)
             return Result<Aggregates.InviteLink.InviteLink>.Failure(result.Error);
         if (!result.Value.Contains(ServerPermission.INVITING))
-            return Result<Aggregates.InviteLink.InviteLink>.Failure("Пользователь не может создать приглашение на данном сервере.");
+            return Result<Aggregates.InviteLink.InviteLink>.Failure(
+                "Пользователь не может создать приглашение на данном сервере.");
         return Aggregates.InviteLink.InviteLink.Create(
             id,
             server.Id,

@@ -1,0 +1,88 @@
+using System.Collections.ObjectModel;
+using Domain.Aggregates.Client;
+using Domain.Aggregates.Server;
+using Domain.Aggregates.User;
+using Domain.Aggregates.VoiceChannel;
+using Domain.Entities.VoiceChat;
+
+namespace Domain.Services.ChannelManagement;
+
+public sealed class DeleteVoiceChannelContext
+{
+    public Server Server { get; }
+    public VoiceChannel Channel { get; }
+    public User ActingUser { get; }
+    public ReadOnlyCollection<Client> ActiveClients { get; }
+
+    public DeleteVoiceChannelContext(
+        Server server,
+        VoiceChannel channel,
+        User actingUser,
+        IEnumerable<Client> activeClients)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+        ArgumentNullException.ThrowIfNull(channel);
+        ArgumentNullException.ThrowIfNull(actingUser);
+        ArgumentNullException.ThrowIfNull(activeClients);
+        if (!channel.ServerId.Equals(server.Id))
+            throw new ArgumentException($"Канал с id {channel.ChannelId.Value} принадлежит другому серверу.");
+        if (!server.VoiceChannels.Contains(channel.Id))
+            throw new ArgumentException(
+                $"Голосовой канал {channel.ChannelId.Value} не входит в список каналов сервера.");
+        List<Client> clientsList = activeClients.ToList();
+        ValidateNoDuplicateClientIds(clientsList);
+        ValidateVoiceClientsMatchChannel(channel, clientsList);
+        Server = server;
+        Channel = channel;
+        ActingUser = actingUser;
+        ActiveClients = new ReadOnlyCollection<Client>(clientsList);
+    }
+
+    private static void ValidateNoDuplicateClientIds(List<Client> clients)
+    {
+        HashSet<ClientId> seen = [];
+        foreach (Client c in clients)
+        {
+            if (!seen.Add(c.Id))
+                throw new ArgumentException("Список клиентов содержит дубликат ClientId.", nameof(clients));
+        }
+    }
+
+    private static void ValidateVoiceClientsMatchChannel(VoiceChannel channel, List<Client> activeClients)
+    {
+        ReadOnlyCollection<VoiceChatClient> room = channel.Clients;
+        if (room.Count != activeClients.Count)
+        {
+            throw new ArgumentException(
+                $"Число активных клиентов ({activeClients.Count}) не совпадает с числом в голосовом канале ({room.Count}).");
+        }
+
+        Dictionary<ClientId, Client> byId = activeClients.ToDictionary(c => c.Id);
+        room.ToList().ForEach(vcc =>
+        {
+            if (!byId.TryGetValue(vcc.ClientId, out Client? client))
+            {
+                throw new ArgumentException(
+                    $"В голосовом канале указан клиент {vcc.ClientId.Value}, которого нет в списке активных клиентов.");
+            }
+
+            if (!client.UserId.Equals(vcc.UserId))
+            {
+                throw new ArgumentException(
+                    $"Клиент {vcc.ClientId.Value}: UserId не совпадает с записью в голосовом канале.");
+            }
+
+            if (client.VoiceChatId is null)
+            {
+                throw new ArgumentException(
+                    $"Клиент {vcc.ClientId.Value}: VoiceChatId должен быть задан.");
+            }
+
+            if (!client.VoiceChatId.Value.Equals(channel.Id.Value))
+            {
+                throw new ArgumentException(
+                    $"Клиент {vcc.ClientId.Value}: VoiceChatId не совпадает с удаляемым каналом.");
+            }
+        });
+    }
+}

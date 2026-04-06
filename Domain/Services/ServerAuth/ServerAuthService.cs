@@ -12,13 +12,13 @@ public sealed class ServerAuthService
     /// <summary>
     /// Авторизация пользователя на сервере
     /// </summary>
-    /// <param name="server">сервер</param>
-    /// <param name="user">пользователь</param>
+    /// <param name="ctx">контекст авторизации на сервере</param>
     /// <returns>список полномочий пользователя на сервере</returns>
-    public Result<List<ServerPermission>> Authorize(Server server, User user)
+    public Result<List<ServerPermission>> Authorize(ServerAuthContext ctx)
     {
-        ArgumentNullException.ThrowIfNull(server);
-        ArgumentNullException.ThrowIfNull(user);
+        ArgumentNullException.ThrowIfNull(ctx);
+        User user = ctx.User;
+        Server server = ctx.Server;
         if (!user.Servers.Contains(server.Id))
             return Result<List<ServerPermission>>.Failure("Пользователь не находится на данном сервере.");
 

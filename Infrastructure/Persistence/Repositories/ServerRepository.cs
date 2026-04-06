@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Query;
 namespace Infrastructure.Persistence.Repositories;
 
 public sealed class ServerRepository(AppDbContext db, ServerMapper serverMapper)
-    : IServerRepository, IUserServersReadService, IServerMembershipService
+    : IServerRepository, IUserServersReadService, IServerMembershipService, IServerMembershipUserIdBatchReader
 {
     public ServerId GetNextId() => new(Guid.NewGuid());
 
@@ -72,4 +72,12 @@ public sealed class ServerRepository(AppDbContext db, ServerMapper serverMapper)
 
     public long GetMemberCount(ServerId serverId) =>
         db.Set<UserServerMembershipEntity>().LongCount(e => e.ServerId == serverId);
+
+    public async Task<IReadOnlyList<UserId>> GetNextMemberUserIdsAsync(ServerId serverId, int batchSize,
+        CancellationToken cancellationToken = default) => await db.Set<UserServerMembershipEntity>()
+        .AsNoTracking()
+        .Where(m => m.ServerId == serverId)
+        .Take(batchSize)
+        .Select(m => m.UserId)
+        .ToListAsync(cancellationToken);
 }

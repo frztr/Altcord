@@ -44,8 +44,9 @@ public sealed class TextChannelRepository(AppDbContext db, ChannelMapper channel
 
     public void Delete(TextChannel aggregate)
     {
-        TextChannelEntity? entity = db.TextChannels.FirstOrDefault(x => x.Id == aggregate.Id.Value);
+        TextChannelEntity? entity = GetBaseScope().FirstOrDefault(x => x.Id == aggregate.Id.Value);
         if (entity is null) return;
+        channelMapper.ApplyToTracked(aggregate, entity);
         db.TextChannels.Remove(entity);
         db.SaveChanges();
     }

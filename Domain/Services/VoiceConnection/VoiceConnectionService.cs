@@ -39,11 +39,12 @@ public class VoiceConnectionService(
                     return prevCallLeaveResult;
             }
 
-            if (previousConnection.VoiceChat is VoiceChannel prevVoiceChannel)
+            if (previousConnection.Type is VoiceConnectionType.CHANNEL)
             {
                 Result prevVoiceChannelDisconnectResult = voiceChannelConnectionService.Disconnect(
                     new VoiceChannelDisconnectionContext(
-                        prevVoiceChannel,
+                        previousConnection.Server!,
+                        (previousConnection.VoiceChat as VoiceChannel)!,
                         context.Client)
                 );
 
@@ -73,6 +74,7 @@ public class VoiceConnectionService(
             case VoiceConnectionType.CHANNEL:
                 Result voiceChannelConnectionResult = voiceChannelConnectionService.Connect(
                     new VoiceChannelConnectionContext(
+                        targetConnection.Server!,
                         targetConnection.VoiceChat as VoiceChannel ??
                         throw new InvalidOperationException(
                             "Channel of target Voice Channel is null"),

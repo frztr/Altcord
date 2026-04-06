@@ -1,5 +1,6 @@
 using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
+using Domain.Services.ServerAuth;
 using Domain.Utils;
 using Xunit.Microsoft.DependencyInjection.Abstracts;
 using Xunit.Microsoft.DependencyInjection.Attributes;
@@ -24,7 +25,8 @@ public class ServerAuthServiceTests(ITestOutputHelper testOutputHelper, TestFixt
             new UserId(Guid.NewGuid()),
             "serverName"
         ).Value;
-        Result<List<ServerPermission>> serverAuthResult = ServerAuthService.Authorize(server, user);
+        Result<List<ServerPermission>> serverAuthResult =
+            ServerAuthService.Authorize(new ServerAuthContext(user, server));
         Assert.True(serverAuthResult.IsFailure);
         Assert.Equal("Пользователь не находится на данном сервере.", serverAuthResult.Error);
     }
@@ -43,7 +45,7 @@ public class ServerAuthServiceTests(ITestOutputHelper testOutputHelper, TestFixt
             "username",
             servers: [server.Id]
         ).Value;
-        var result = ServerAuthService.Authorize(server, user);
+        var result = ServerAuthService.Authorize(new ServerAuthContext(user, server));
         Assert.True(result.IsSuccess);
     }
 }

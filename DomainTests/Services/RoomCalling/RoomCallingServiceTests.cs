@@ -5,7 +5,6 @@ using Domain.Aggregates.Group;
 using Domain.Aggregates.User;
 using Domain.Entities.VoiceChat;
 using Domain.Services.RoomCalling;
-using Domain.Services.VoiceChatConnectionService;
 using Domain.Utils;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit.Microsoft.DependencyInjection.Abstracts;

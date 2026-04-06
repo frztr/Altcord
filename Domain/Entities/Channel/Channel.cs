@@ -23,7 +23,7 @@ public abstract class Channel : IChat
     /// <summary>
     /// Идентификатор канала
     /// </summary>
-    protected IChannelId ChannelId { get; }
+    public IChannelId ChannelId { get; }
 
     /// <summary>
     /// Название канала

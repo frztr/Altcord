@@ -58,7 +58,7 @@ public class VoiceChannelConnectionTests(ITestOutputHelper testOutputHelper, Tes
         ServerRepository.Setup(x => x.GetById(server.Id))
             .Returns(server);
 
-        Result result = VoiceChannelConnectionService.Connect(new VoiceChannelConnectionContext(chat, client));
+        Result result = VoiceChannelConnectionService.Connect(new VoiceChannelConnectionContext(server, chat, client));
         Assert.True(result.IsSuccess);
         Assert.Contains(client.Id, chat.Clients.Select(x => x.ClientId).ToList());
         Assert.Equal(chat.Id, client.VoiceChatId);
@@ -100,7 +100,7 @@ public class VoiceChannelConnectionTests(ITestOutputHelper testOutputHelper, Tes
         ServerRepository.Setup(x => x.GetById(server.Id))
             .Returns(server);
 
-        VoiceChannelConnectionService.Disconnect(new VoiceChannelDisconnectionContext(chat, client));
+        VoiceChannelConnectionService.Disconnect(new VoiceChannelDisconnectionContext(server, chat, client));
 
         Assert.DoesNotContain(client.Id, chat.Clients.Select(x => x.ClientId).ToList());
         Assert.Null(client.VoiceChatId);

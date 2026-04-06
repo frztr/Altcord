@@ -24,21 +24,47 @@ internal static class ModelBuilderExtensions
         user.Property(x => x.Id).HasConversion(IdConverter(g => new UserId(g))).ValueGeneratedNever();
         user.Property(x => x.Name).HasMaxLength(128).IsRequired();
         user.Property(x => x.Avatar).HasMaxLength(1024).IsRequired();
+        
         var friend = mb.Entity<UserFriendEntity>();
         friend.ToTable("user_friends");
         friend.HasKey(x => new { x.UserId, x.FriendUserId });
-        friend.Property(x => x.UserId).HasConversion(IdConverter(g => new UserId(g)));
-        friend.Property(x => x.FriendUserId).HasConversion(IdConverter(g => new UserId(g)));
+        friend.Property(x => x.UserId).HasConversion(IdConverter(g => new UserId(g))).IsRequired();
+        friend.Property(x => x.FriendUserId).HasConversion(IdConverter(g => new UserId(g))).IsRequired();
+        
+        friend.HasOne<UserEntity>()
+            .WithMany(u => u.Friends)
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
+        
+        friend.HasOne<UserEntity>()
+            .WithMany()
+            .HasForeignKey(x => x.FriendUserId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
+        
         var req = mb.Entity<UserFriendRequestEntity>();
         req.ToTable("user_friend_requests");
         req.HasKey(x => new { x.UserId, x.OtherUserId, x.Direction });
         req.Property(x => x.UserId).HasConversion(IdConverter(g => new UserId(g)));
         req.Property(x => x.OtherUserId).HasConversion(IdConverter(g => new UserId(g)));
+        
+        req.HasOne<UserEntity>()
+            .WithMany(u => u.FriendRequests)
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
+        
         var membership = mb.Entity<UserServerMembershipEntity>();
         membership.ToTable("user_server_memberships");
         membership.HasKey(x => new { x.UserId, x.ServerId });
         membership.Property(x => x.UserId).HasConversion(IdConverter(g => new UserId(g)));
         membership.Property(x => x.ServerId).HasConversion(IdConverter(g => new ServerId(g)));
+        membership.HasOne<UserEntity>()
+            .WithMany(u => u.Servers)
+            .HasForeignKey(m => m.UserId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
     }
     internal static void ConfigureServer(this ModelBuilder mb)
     {
@@ -76,15 +102,32 @@ internal static class ModelBuilderExtensions
         tAllowed.ToTable("text_channel_allowed_users");
         tAllowed.HasKey(x => new { x.TextChannelId, x.UserId });
         tAllowed.Property(x => x.UserId).HasConversion(IdConverter(g => new UserId(g)));
+        tAllowed.HasOne(x => x.TextChannel)
+            .WithMany(x => x.AllowedUsers)
+            .HasForeignKey(x => x.TextChannelId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
+        
         var vAllowed = mb.Entity<VoiceChannelAllowedUserEntity>();
         vAllowed.ToTable("voice_channel_allowed_users");
         vAllowed.HasKey(x => new { x.VoiceChannelId, x.UserId });
         vAllowed.Property(x => x.UserId).HasConversion(IdConverter(g => new UserId(g)));
+        vAllowed.HasOne(x => x.VoiceChannel)
+            .WithMany(x => x.AllowedUsers)
+            .HasForeignKey(x => x.VoiceChannelId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
+        
         var vClients = mb.Entity<VoiceChannelClientEntity>();
         vClients.ToTable("voice_channel_clients");
         vClients.HasKey(x => new { x.VoiceChannelId, x.ClientId });
         vClients.Property(x => x.ClientId).HasConversion(IdConverter(g => new ClientId(g)));
         vClients.Property(x => x.UserId).HasConversion(IdConverter(g => new UserId(g)));
+        vClients.HasOne(x => x.VoiceChannel)
+            .WithMany(x => x.ActiveClients)
+            .HasForeignKey(x => x.VoiceChannelId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
     }
     internal static void ConfigureClient(this ModelBuilder mb)
     {

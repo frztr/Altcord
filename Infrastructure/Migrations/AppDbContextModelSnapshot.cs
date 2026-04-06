@@ -225,12 +225,7 @@ namespace Infrastructure.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("TextChannelEntityId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("TextChannelId", "UserId");
-
-                    b.HasIndex("TextChannelEntityId");
 
                     b.ToTable("text_channel_allowed_users", (string)null);
                 });
@@ -315,12 +310,9 @@ namespace Infrastructure.Migrations
                     b.Property<Guid>("FriendUserId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("UserEntityId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("UserId", "FriendUserId");
 
-                    b.HasIndex("UserEntityId");
+                    b.HasIndex("FriendUserId");
 
                     b.ToTable("user_friends", (string)null);
                 });
@@ -336,12 +328,7 @@ namespace Infrastructure.Migrations
                     b.Property<int>("Direction")
                         .HasColumnType("integer");
 
-                    b.Property<Guid?>("UserEntityId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("UserId", "OtherUserId", "Direction");
-
-                    b.HasIndex("UserEntityId");
 
                     b.ToTable("user_friend_requests", (string)null);
                 });
@@ -354,12 +341,7 @@ namespace Infrastructure.Migrations
                     b.Property<Guid>("ServerId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("UserEntityId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("UserId", "ServerId");
-
-                    b.HasIndex("UserEntityId");
 
                     b.ToTable("user_server_memberships", (string)null);
                 });
@@ -372,12 +354,7 @@ namespace Infrastructure.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("VoiceChannelEntityId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("VoiceChannelId", "UserId");
-
-                    b.HasIndex("VoiceChannelEntityId");
 
                     b.ToTable("voice_channel_allowed_users", (string)null);
                 });
@@ -393,12 +370,7 @@ namespace Infrastructure.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("VoiceChannelEntityId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("VoiceChannelId", "ClientId");
-
-                    b.HasIndex("VoiceChannelEntityId");
 
                     b.ToTable("voice_channel_clients", (string)null);
                 });
@@ -501,9 +473,13 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.TextChannelAllowedUserEntity", b =>
                 {
-                    b.HasOne("Infrastructure.Persistence.Entities.TextChannelEntity", null)
+                    b.HasOne("Infrastructure.Persistence.Entities.TextChannelEntity", "TextChannel")
                         .WithMany("AllowedUsers")
-                        .HasForeignKey("TextChannelEntityId");
+                        .HasForeignKey("TextChannelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TextChannel");
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.TextChannelEntity", b =>
@@ -538,36 +514,56 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Infrastructure.Persistence.Entities.UserFriendEntity", b =>
                 {
                     b.HasOne("Infrastructure.Persistence.Entities.UserEntity", null)
+                        .WithMany()
+                        .HasForeignKey("FriendUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Infrastructure.Persistence.Entities.UserEntity", null)
                         .WithMany("Friends")
-                        .HasForeignKey("UserEntityId");
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.UserFriendRequestEntity", b =>
                 {
                     b.HasOne("Infrastructure.Persistence.Entities.UserEntity", null)
                         .WithMany("FriendRequests")
-                        .HasForeignKey("UserEntityId");
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.UserServerMembershipEntity", b =>
                 {
                     b.HasOne("Infrastructure.Persistence.Entities.UserEntity", null)
                         .WithMany("Servers")
-                        .HasForeignKey("UserEntityId");
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.VoiceChannelAllowedUserEntity", b =>
                 {
-                    b.HasOne("Infrastructure.Persistence.Entities.VoiceChannelEntity", null)
+                    b.HasOne("Infrastructure.Persistence.Entities.VoiceChannelEntity", "VoiceChannel")
                         .WithMany("AllowedUsers")
-                        .HasForeignKey("VoiceChannelEntityId");
+                        .HasForeignKey("VoiceChannelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("VoiceChannel");
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.VoiceChannelClientEntity", b =>
                 {
-                    b.HasOne("Infrastructure.Persistence.Entities.VoiceChannelEntity", null)
+                    b.HasOne("Infrastructure.Persistence.Entities.VoiceChannelEntity", "VoiceChannel")
                         .WithMany("ActiveClients")
-                        .HasForeignKey("VoiceChannelEntityId");
+                        .HasForeignKey("VoiceChannelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("VoiceChannel");
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.VoiceChannelEntity", b =>

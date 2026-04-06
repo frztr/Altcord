@@ -10,7 +10,6 @@ using Domain.Services.ServerAuth;
 using Domain.Services.ServerManagement;
 using Domain.Services.VoiceChannelConnection;
 using Domain.Services.VoiceChatConnection;
-using Domain.Services.VoiceChatConnectionService;
 using Domain.Services.VoiceConnection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -46,7 +45,6 @@ public class TestFixture : TestBedFixture
         .AddScoped<ChatService>()
         .AddScoped<ChannelManagementService>()
         .AddScoped<FriendshipService>()
-        .AddScoped<RoomCallingService>()
         .AddScoped<ServerManagementService>()
         .AddScoped<Mock<IDomainEventSink>>(_ => new Mock<IDomainEventSink>())
         .AddScoped<IDomainEventSink>(sp => sp.GetRequiredService<Mock<IDomainEventSink>>().Object);
