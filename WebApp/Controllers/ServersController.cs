@@ -1,5 +1,6 @@
 using ApplicationLayer.Server.Create;
 using ApplicationLayer.Server.Delete;
+using ApplicationLayer.Server.Get;
 using Domain.Utils;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -31,6 +32,15 @@ public sealed class ServersController(IMediator mediator) : ControllerBase
         Result result = await mediator.Send(new DeleteServerCommand(body.ServerId), ct);
         if (result.IsSuccess)
             return Ok();
+        return BadRequest(new { error = result.Error });
+    }
+
+    [HttpGet("get/{id:guid}")]
+    public async Task<IActionResult> Get(Guid id, CancellationToken ct)
+    {
+        Result<ServerDetailsDto> result = await mediator.Send(new GetServerQuery(id), ct);
+        if (result.IsSuccess)
+            return Ok(result.Value);
         return BadRequest(new { error = result.Error });
     }
 }
