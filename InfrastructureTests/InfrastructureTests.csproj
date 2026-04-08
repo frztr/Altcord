@@ -18,6 +18,8 @@
         <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.5"/>
         <PackageReference Include="Moq" Version="4.20.70"/>
         <PackageReference Include="Castle.Core" Version="5.1.1"/>
+        <PackageReference Include="Testcontainers" Version="4.11.0" />
+        <PackageReference Include="Testcontainers.Minio" Version="4.11.0" />
     </ItemGroup>
 
     <ItemGroup>

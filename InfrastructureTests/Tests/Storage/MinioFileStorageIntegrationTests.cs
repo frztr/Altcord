@@ -1,40 +1,29 @@
-using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
 using ApplicationLayer.Files;
-using DotNetEnv;
 using Infrastructure.Storage;
+using InfrastructureTests.Fixtures;
 using Microsoft.Extensions.Options;
 
 namespace InfrastructureTests.Tests.Storage;
 
-public sealed class MinioFileStorageIntegrationTests
+[Collection("Minio collection")]
+public sealed class MinioFileStorageIntegrationTests(MinioFixture fixture)
 {
     [Fact]
-    public async Task SaveAsyncUploadsToRealMinioAndObjectIsReadable()
+    public async Task SaveAsyncUploadsToContainerMinioAndObjectIsReadable()
     {
-        if (!TryReadMinioConfig(out MinioConfig cfg, out string reason))
-            Assert.Skip($"MinIO integration test skipped: {reason}");
-        var s3Config = new AmazonS3Config
-        {
-            ServiceURL = cfg.Endpoint,
-            ForcePathStyle = cfg.ForcePathStyle,
-            AuthenticationRegion = cfg.Region
-        };
-        IAmazonS3 s3 = new AmazonS3Client(
-            new BasicAWSCredentials(cfg.AccessKey, cfg.SecretKey),
-            s3Config
-        );
+        using IAmazonS3 s3 = fixture.CreateS3Client();
         var storage = new MinioFileStorage(
             s3,
             Options.Create(new MinioStorageOptions
             {
-                Endpoint = cfg.Endpoint,
-                AccessKey = cfg.AccessKey,
-                SecretKey = cfg.SecretKey,
-                Bucket = cfg.Bucket,
-                Region = cfg.Region,
-                ForcePathStyle = cfg.ForcePathStyle,
+                Endpoint = fixture.Endpoint,
+                AccessKey = fixture.AccessKey,
+                SecretKey = fixture.SecretKey,
+                Bucket = fixture.Bucket,
+                Region = fixture.Region,
+                ForcePathStyle = true,
                 PublicBaseUrl = string.Empty,
                 MaxFileBytes = 10 * 1024 * 1024
             }));
@@ -54,92 +43,27 @@ public sealed class MinioFileStorageIntegrationTests
         GetObjectMetadataResponse meta = await s3.GetObjectMetadataAsync(
             new GetObjectMetadataRequest
             {
-                BucketName = cfg.Bucket,
+                BucketName = fixture.Bucket,
                 Key = objectKey
             },
-            CancellationToken.None
-        );
+            CancellationToken.None);
         Assert.Equal(payload.Length, meta.ContentLength);
         using GetObjectResponse obj = await s3.GetObjectAsync(
             new Amazon.S3.Model.GetObjectRequest
             {
-                BucketName = cfg.Bucket,
+                BucketName = fixture.Bucket,
                 Key = objectKey
             },
-            CancellationToken.None
-        );
+            CancellationToken.None);
         await using var downloaded = new MemoryStream();
         await obj.ResponseStream.CopyToAsync(downloaded);
         Assert.Equal(payload, downloaded.ToArray());
         await s3.DeleteObjectAsync(
             new Amazon.S3.Model.DeleteObjectRequest
             {
-                BucketName = cfg.Bucket,
+                BucketName = fixture.Bucket,
                 Key = objectKey
             },
-            CancellationToken.None
-        );
+            CancellationToken.None);
     }
-    private static bool TryReadMinioConfig(out MinioConfig config, out string reason)
-    {
-        LoadEnvFromClosestFile();
-        string? endpoint = Environment.GetEnvironmentVariable("MINIO_ENDPOINT");
-        string? accessKey = Environment.GetEnvironmentVariable("MINIO_ACCESS_KEY");
-        string? secretKey = Environment.GetEnvironmentVariable("MINIO_SECRET_KEY");
-        string bucket = Environment.GetEnvironmentVariable("MINIO_BUCKET") ?? "attachments";
-        string region = Environment.GetEnvironmentVariable("MINIO_REGION") ?? "us-east-1";
-        string forcePathStyleRaw = Environment.GetEnvironmentVariable("MINIO_FORCE_PATH_STYLE") ?? "true";
-        if (string.IsNullOrWhiteSpace(endpoint))
-        {
-            config = default;
-            reason = "MINIO_ENDPOINT is missing.";
-            return false;
-        }
-        if (string.IsNullOrWhiteSpace(accessKey))
-        {
-            config = default;
-            reason = "MINIO_ACCESS_KEY is missing.";
-            return false;
-        }
-        if (string.IsNullOrWhiteSpace(secretKey))
-        {
-            config = default;
-            reason = "MINIO_SECRET_KEY is missing.";
-            return false;
-        }
-        bool forcePathStyle = bool.TryParse(forcePathStyleRaw, out bool parsed) && parsed;
-        config = new MinioConfig(
-            endpoint,
-            accessKey,
-            secretKey,
-            bucket,
-            region,
-            forcePathStyle
-        );
-        reason = string.Empty;
-        return true;
-    }
-    private static void LoadEnvFromClosestFile()
-    {
-        Env.Load(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../WebApp/.env")));
-        DirectoryInfo? dir = new DirectoryInfo(Directory.GetCurrentDirectory());
-        while (dir is not null)
-        {
-            string candidate = Path.Combine(dir.FullName, ".env");
-            if (File.Exists(candidate))
-            {
-                Env.Load(candidate);
-                return;
-            }
-            dir = dir.Parent;
-        }
-    }
-    private sealed record MinioConfig(
-        string Endpoint,
-        string AccessKey,
-        string SecretKey,
-        string Bucket,
-        string Region,
-        bool ForcePathStyle
-    );
 }
