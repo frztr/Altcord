@@ -4,6 +4,8 @@ using Amazon.S3;
 using ApplicationLayer;
 using ApplicationLayer.Auth;
 using ApplicationLayer.Auth.Abstractions;
+using ApplicationLayer.Chat.Auth;
+using ApplicationLayer.Chat.Services;
 using ApplicationLayer.Common;
 using ApplicationLayer.DomainEvents;
 using ApplicationLayer.Files;
@@ -111,6 +113,8 @@ builder.Services.AddSingleton<IServerMembershipCleanupRunner, ServerMembershipCl
 builder.Services.AddScoped<ISubscriber<ServerDeletedEvent>, ServerDeletedMembershipCleanupSubscriber>();
 builder.Services.AddScoped<IMessageRepository, MessageRepository>();
 builder.Services.AddScoped<IClientRepository, ClientRepository>();
+builder.Services.AddScoped<IChatAuthService, ChatAuthService>();
+builder.Services.AddScoped<IChatTargetResolver, ChatTargetResolver>();
 
 const string corsPolicy = "cors";
 string rawOrigins = builder.Configuration["CORS_ALLOW_ORIGINS"] ?? string.Empty;

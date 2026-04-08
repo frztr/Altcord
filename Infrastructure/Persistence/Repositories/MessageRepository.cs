@@ -1,3 +1,4 @@
+using Domain.Aggregates.Chat;
 using Domain.Aggregates.Message;
 using Domain.Errors;
 using Domain.Repositories;
@@ -51,4 +52,30 @@ public sealed class MessageRepository(AppDbContext db, MessageMapper mapper) : I
         mapper.ApplyToTracked(aggregate, existing);
         db.SaveChanges();
     }
+
+    private IOrderedQueryable<MessageEntity> GetByChatIdOrderByDesc(IChatId chatId)
+    {
+        var (chatGuid, chatKind) = PersistenceIdResolver.ToChatRef(chatId);
+        return GetBaseScope()
+            .Where(x =>
+                x.ChatRef.ChatId == chatGuid &&
+                x.ChatRef.ChatKind == chatKind &&
+                !x.IsDeleted)
+            .OrderByDescending(x => x.DateTimeSent)
+            .ThenByDescending(x => x.Id);
+    }
+
+    public IEnumerable<Message> GetByChatId(IChatId chatId, int limit, int skip = 0)
+    {
+        if (limit <= 0) return [];
+        List<MessageEntity> entities = GetByChatIdOrderByDesc(chatId)
+            .Skip(skip)
+            .Take(limit)
+            .ToList();
+        return entities
+            .Select(mapper.ToDomain)
+            .ToList();
+    }
+
+    public int CountByChatId(IChatId chatId) => GetByChatIdOrderByDesc(chatId).Count();
 }

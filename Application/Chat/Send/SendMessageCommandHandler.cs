@@ -1,13 +1,10 @@
 using ApplicationLayer.Auth;
+using ApplicationLayer.Chat.Auth;
+using ApplicationLayer.Chat.Services;
 using Domain.Aggregates.Chat;
 using Domain.Aggregates.Message;
-using Domain.Aggregates.Room;
 using Domain.Aggregates.User;
-using Domain.Entities;
-using Domain.Entities.Channel;
 using Domain.Repositories;
-using Domain.Services.ChannelAuth;
-using Domain.Services.ChannelManagement;
 using Domain.Services.Chat;
 using Domain.Utils;
 using MediatR;
@@ -16,33 +13,40 @@ namespace ApplicationLayer.Chat.Send;
 
 public sealed class SendMessageCommandHandler(
     ICurrentUser currentUser,
-    IUserRepository userRepository,
-    IChatRepository chatRepository,
-    IServerRepository serverRepository,
     IMessageRepository messageRepository,
-    ChannelManagementService channelManagementService,
-    ChatService chatService
+    ChatService chatService,
+    IChatAuthService chatAuthService,
+    IUserRepository userRepository,
+    IChatTargetResolver chatTargetResolver
 ) : IRequestHandler<SendMessageCommand, Result<SendMessageResultDto>>
 {
-    private sealed class AnyChatId(Guid id) : GuidIdentity(id), IChatId;
-
-    public Task<Result<SendMessageResultDto>> Handle(SendMessageCommand request, CancellationToken cancellationToken)
+    public async Task<Result<SendMessageResultDto>> Handle(SendMessageCommand request,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        UserId actorId = currentUser.GetRequiredUserId();
-        User actor = userRepository.GetById(actorId);
-        IChat chat = chatRepository.GetById(new AnyChatId(request.ChatId));
+        User user = userRepository.GetById(currentUser.GetRequiredUserId());
+        Result<IChat> resolveResult = await chatTargetResolver.Resolve(
+            user,
+            request.ChatId,
+            createDialogueIfMissing: true,
+            cancellationToken);
+        if (resolveResult.IsFailure)
+            return Result<SendMessageResultDto>.Failure(resolveResult.Error);
+        IChat chat = resolveResult.Value;
+
+        Result authResult = await chatAuthService.Authorize(
+            chat,
+            user.Id,
+            cancellationToken);
+        if (authResult.IsFailure)
+            return Result<SendMessageResultDto>.Failure(authResult.Error);
         Result<List<MessageAttachment>> attachmentsResult = BuildAttachments(request.Attachments);
         if (attachmentsResult.IsFailure)
-            return Task.FromResult(Result<SendMessageResultDto>.Failure(attachmentsResult.Error));
-        Result<List<IResult<Message>>> sendResult = chat switch
-        {
-            Channel channel => SendToChannel(channel, actor, request.Text, attachmentsResult.Value),
-            Room room => SendToRoom(room, actor, request.Text, attachmentsResult.Value),
-            _ => Result<List<IResult<Message>>>.Failure($"Неподдерживаемый тип чата: {chat.GetType().Name}.")
-        };
+            return Result<SendMessageResultDto>.Failure(attachmentsResult.Error);
+        Result<List<IResult<Message>>> sendResult =
+            chatService.AddMessagesToChat(user.Id, chat, request.Text, attachmentsResult.Value);
         if (sendResult.IsFailure)
-            return Task.FromResult(Result<SendMessageResultDto>.Failure(sendResult.Error));
+            return Result<SendMessageResultDto>.Failure(sendResult.Error);
         List<Guid> savedMessageIds = new();
         foreach (IResult<Message> messageResult in sendResult.Value.Where(x => x.IsSuccess))
         {
@@ -52,34 +56,8 @@ public sealed class SendMessageCommandHandler(
         }
 
         if (savedMessageIds.Count == 0)
-            return Task.FromResult(
-                Result<SendMessageResultDto>.Failure("Не удалось отправить ни одного сообщения."));
-        return Task.FromResult(Result<SendMessageResultDto>.Success(new SendMessageResultDto(savedMessageIds)));
-    }
-
-    private Result<List<IResult<Message>>> SendToChannel(
-        Channel channel,
-        User actor,
-        string text,
-        List<MessageAttachment> attachments)
-    {
-        Domain.Aggregates.Server.Server server = serverRepository.GetById(channel.ServerId);
-        return channelManagementService.SendMessage(
-            new ChannelAuthContext(actor, server, channel),
-            text,
-            attachments
-        );
-    }
-
-    private Result<List<IResult<Message>>> SendToRoom(
-        Room room,
-        User actor,
-        string text,
-        List<MessageAttachment> attachments)
-    {
-        if (!room.HasMember(actor))
-            return Result<List<IResult<Message>>>.Failure("Пользователь не состоит в данном чате.");
-        return chatService.AddMessagesToChat(actor.Id, room, text, attachments);
+            return Result<SendMessageResultDto>.Failure("Не удалось отправить ни одного сообщения.");
+        return Result<SendMessageResultDto>.Success(new SendMessageResultDto(savedMessageIds));
     }
 
     private Result<List<MessageAttachment>> BuildAttachments(List<SendMessageAttachmentDto>? attachments)

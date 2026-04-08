@@ -1,3 +1,5 @@
+using ApplicationLayer.Chat.Auth;
+using ApplicationLayer.Chat.Services;
 using ApplicationLayer.DomainEvents;
 using ApplicationLayer.Server.Delete;
 using Domain;
@@ -33,6 +35,8 @@ public abstract class ApplicationIntegrationTestBase(PostgresFixture postgresFix
         services.AddSingleton<IServerMembershipCleanupRunner>(sp =>
             sp.GetRequiredService<ServerMembershipCleanupRunner>());
         services.AddScoped<ISubscriber<ServerDeletedEvent>, ServerDeletedMembershipCleanupSubscriber>();
+        services.AddScoped<IChatAuthService, ChatAuthService>();
+        services.AddScoped<IChatTargetResolver, ChatTargetResolver>();
 
     }
 

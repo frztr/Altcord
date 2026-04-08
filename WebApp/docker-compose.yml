@@ -28,5 +28,3 @@ services:
     ports:
       - "9000:9000"
       - "9001:9001"
-volumes:
-  altcord_postgres_data:

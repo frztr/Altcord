@@ -20,18 +20,15 @@ namespace Domain.Services.ChannelManagement;
 /// Сервис управления каналами
 /// </summary>
 /// <param name="serverAuthService">сервис для авторизации пользователя на сервере</param>
-/// <param name="chatService">сервис для управления чатами</param>
 /// <param name="serverRepository">репозиторий для <see cref="Server"/></param>
 /// <param name="textChannelRepository">репозиторий для <see cref="TextChannel"/></param>
 /// <param name="voiceChannelRepository">репозиторий для <see cref="VoiceChannel"/></param>
 public class ChannelManagementService(
     ServerAuthService serverAuthService,
-    ChatService chatService,
     IServerRepository serverRepository,
     ITextChannelRepository textChannelRepository,
     IVoiceChannelRepository voiceChannelRepository,
     VoiceChannelConnectionService voiceChannelConnectionService,
-    ChannelAuthService channelAuthService,
     IDomainEventSink domainEventSink
 )
 {
@@ -236,25 +233,5 @@ public class ChannelManagementService(
                 name,
                 isPrivate
             );
-    }
-
-    /// <summary>
-    /// Отправить сообщение.
-    /// Если сообщение слишком большое или список вложений содержит много элементов, сообщение отправляется не одно, а несколько.
-    /// </summary>
-    /// <param name="authContext">контекст авторизации в канале</param>
-    /// <param name="text">текст сообщения</param>
-    /// <param name="attachments">список вложений</param>
-    /// <returns>результат отправки сообщений</returns>
-    public Result<List<IResult<Message>>> SendMessage(ChannelAuthContext authContext, string text = "",
-        List<MessageAttachment>? attachments = null)
-    {
-        ArgumentNullException.ThrowIfNull(authContext);
-        User from = authContext.User;
-        Channel channel = authContext.Channel;
-        Result authResult = channelAuthService.Authorize(authContext);
-        if (authResult.IsFailure)
-            return Result<List<IResult<Message>>>.Failure(authResult.Error);
-        return chatService.AddMessagesToChat(from.Id, channel, text, attachments);
     }
 }

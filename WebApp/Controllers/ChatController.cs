@@ -1,3 +1,4 @@
+using ApplicationLayer.Chat.Get;
 using ApplicationLayer.Chat.Send;
 using ApplicationLayer.Files;
 using Domain.Utils;
@@ -51,6 +52,19 @@ public sealed class ChatController(
                 body.ChatId,
                 body.Text ?? string.Empty,
                 attachments.Count == 0 ? null : attachments),
+            ct);
+        if (result.IsSuccess)
+            return Ok(result.Value);
+        return BadRequest(new { error = result.Error });
+    }
+
+    public sealed record GetMessagesRequest(Guid ChatId, int Limit = 50, int Skip = 0);
+
+    [HttpPost("get")]
+    public async Task<IActionResult> GetMessages([FromBody] GetMessagesRequest body, CancellationToken ct)
+    {
+        Result<GetChatMessagesResultDto> result = await mediator.Send(
+            new GetChatMessagesQuery(body.ChatId, body.Limit, body.Skip),
             ct);
         if (result.IsSuccess)
             return Ok(result.Value);
