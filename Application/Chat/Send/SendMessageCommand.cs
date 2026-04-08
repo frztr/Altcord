@@ -2,7 +2,7 @@ using ApplicationLayer.Common;
 using Domain.Utils;
 using MediatR;
 
-namespace ApplicationLayer.Chat.SendMessage;
+namespace ApplicationLayer.Chat.Send;
 
 public sealed record SendMessageCommand(
     Guid ChatId,

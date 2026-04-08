@@ -1,4 +1,4 @@
-using ApplicationLayer.Chat.SendMessage;
+using ApplicationLayer.Chat.Send;
 using ApplicationLayer.Files;
 using Domain.Utils;
 using MediatR;

@@ -144,10 +144,10 @@ builder.Services
         if (!string.IsNullOrWhiteSpace(cfg["JWT_REFRESH_TOKEN_DAYS"]))
             o.RefreshTokenDays = Int32.Parse(cfg["JWT_REFRESH_TOKEN_DAYS"]!);
     })
-    .Validate(o => !string.IsNullOrWhiteSpace(o.Issuer), "JWT_ISSUER or Jwt:Issuer is required")
-    .Validate(o => !string.IsNullOrWhiteSpace(o.Audience), "JWT_AUDIENCE or Jwt:Audience is required")
+    .Validate(o => !string.IsNullOrWhiteSpace(o.Issuer), "JWT_ISSUER is required")
+    .Validate(o => !string.IsNullOrWhiteSpace(o.Audience), "JWT_AUDIENCE is required")
     .Validate(o => !string.IsNullOrWhiteSpace(o.Key) && o.Key.Length >= 32,
-        "JWT_KEY or Jwt:Key is required and must be >= 32 chars")
+        "JWT_KEY is required and must be >= 32 chars")
     .ValidateOnStart();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
@@ -181,12 +181,12 @@ builder.Services
 builder.Services.AddOptions<MinioStorageOptions>()
     .Configure<IConfiguration>((o, cfg) =>
     {
-        o.Endpoint = cfg["MINIO_ENDPOINT"] ?? string.Empty;
-        o.AccessKey = cfg["MINIO_ACCESS_KEY"] ?? string.Empty;
-        o.SecretKey = cfg["MINIO_SECRET_KEY"] ?? string.Empty;
-        o.Bucket = cfg["MINIO_BUCKET"] ?? "";
-        o.Region = cfg["MINIO_REGION"] ?? "";
-        o.PublicBaseUrl = cfg["MINIO_PUBLIC_BASE_URL"] ?? string.Empty;
+        o.Endpoint = cfg["MINIO_ENDPOINT"];
+        o.AccessKey = cfg["MINIO_ACCESS_KEY"];
+        o.SecretKey = cfg["MINIO_SECRET_KEY"];
+        o.Bucket = cfg["MINIO_BUCKET"];
+        o.Region = cfg["MINIO_REGION"];
+        o.PublicBaseUrl = cfg["MINIO_PUBLIC_BASE_URL"] ?? "";
         if (bool.TryParse(cfg["MINIO_FORCE_PATH_STYLE"], out bool fps))
             o.ForcePathStyle = fps;
         if (long.TryParse(cfg["MINIO_MAX_FILE_BYTES"], out long maxBytes) && maxBytes > 0)

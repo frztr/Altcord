@@ -1,4 +1,4 @@
-namespace ApplicationLayer.Chat.SendMessage;
+namespace ApplicationLayer.Chat.Send;
 
 public sealed record SendMessageAttachmentDto(
     string Type,

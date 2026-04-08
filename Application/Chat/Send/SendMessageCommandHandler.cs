@@ -12,7 +12,7 @@ using Domain.Services.Chat;
 using Domain.Utils;
 using MediatR;
 
-namespace ApplicationLayer.Chat.SendMessage;
+namespace ApplicationLayer.Chat.Send;
 
 public sealed class SendMessageCommandHandler(
     ICurrentUser currentUser,

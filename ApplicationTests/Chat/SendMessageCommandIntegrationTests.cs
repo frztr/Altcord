@@ -1,5 +1,5 @@
 using ApplicationLayer.Auth;
-using ApplicationLayer.Chat.SendMessage;
+using ApplicationLayer.Chat.Send;
 using Domain.Aggregates.User;
 using Infrastructure.Persistence.Entities;
 using Testing.Fixtures;
