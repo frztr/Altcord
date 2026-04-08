@@ -11,7 +11,11 @@ public class GroupMapper
         Id = domain.Id.Value,
         ActiveCallId = domain.ActiveCallId,
         Users = domain.Users
-            .Select(u => new RoomUserEntity { RoomId = domain.Id.Value, UserId = u })
+            .Select(u => new GroupUserEntity
+            {
+                UserId = u,
+                GroupId = domain.Id.Value
+            })
             .ToList()
     };
 
@@ -28,18 +32,18 @@ public class GroupMapper
     {
         tracked.ActiveCallId = domain.ActiveCallId;
         HashSet<UserId> desired = domain.Users.ToHashSet();
-        List<RoomUserEntity> existing = tracked.Users.ToList();
-        foreach (RoomUserEntity row in existing.Where(x => !desired.Contains(x.UserId)))
+        List<GroupUserEntity> existing = tracked.Users.ToList();
+        foreach (GroupUserEntity row in existing.Where(x => !desired.Contains(x.UserId)))
         {
             tracked.Users.Remove(row);
         }
 
         foreach (UserId userId in desired.Where(x => existing.All(e => !e.UserId.Equals(x))))
         {
-            tracked.Users.Add(new RoomUserEntity
+            tracked.Users.Add(new GroupUserEntity
             {
-                RoomId = domain.Id.Value,
-                UserId = userId
+                UserId = userId,
+                GroupId = domain.Id.Value
             });
         }
     }

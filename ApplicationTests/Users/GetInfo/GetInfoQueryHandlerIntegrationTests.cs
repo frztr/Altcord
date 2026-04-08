@@ -89,10 +89,14 @@ public sealed class GetInfoQueryHandlerIntegrationTests(PostgresFixture postgres
             Id = groupId,
             ActiveCallId = null
         });
-        DbContext.Set<RoomUserEntity>().AddRange(
-            new RoomUserEntity { RoomId = dialogueId, UserId = userId },
-            new RoomUserEntity { RoomId = dialogueId, UserId = friendUserId },
-            new RoomUserEntity { RoomId = groupId, UserId = userId });
+        DbContext.Set<DialogueUserEntity>().AddRange(
+            new DialogueUserEntity
+                { UserId = userId, DialogueId = dialogueId },
+            new DialogueUserEntity
+                { UserId = friendUserId, DialogueId = dialogueId });
+        DbContext.Set<GroupUserEntity>().AddRange(
+            new GroupUserEntity
+                { UserId = userId, GroupId = groupId });
         await DbContext.SaveChangesAsync();
         DbContext.ChangeTracker.Clear();
         GetInfoQueryHandler handler = CreateAuthenticatedHandler(userId);

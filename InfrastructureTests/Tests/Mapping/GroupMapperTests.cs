@@ -33,10 +33,10 @@ public sealed class GroupMapperTests
         GroupEntity entity = new GroupEntity
         {
             Id = id,
-            Users = new List<RoomUserEntity>
+            Users = new List<GroupUserEntity>
             {
-                new() { RoomId = id, UserId = userOne },
-                new() { RoomId = id, UserId = userTwo }
+                new() { GroupId = id, UserId = userOne },
+                new() { GroupId = id, UserId = userTwo }
             }
         };
         Group domain = _mapper.ToDomain(entity);
@@ -62,10 +62,10 @@ public sealed class GroupMapperTests
         {
             Id = groupId.Value,
             ActiveCallId = null,
-            Users = new List<RoomUserEntity>
+            Users = new List<GroupUserEntity>
             {
-                new() { RoomId = groupId.Value, UserId = oldUser },
-                new() { RoomId = groupId.Value, UserId = keepUser }
+                new() { GroupId = groupId.Value, UserId = oldUser },
+                new() { GroupId = groupId.Value, UserId = keepUser }
             }
         };
         _mapper.ApplyToTracked(domain, tracked);

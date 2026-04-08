@@ -16,6 +16,8 @@
         <PackageReference Include="xunit.v3" Version="3.2.0"/>
         <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4"/>
         <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.5"/>
+        <PackageReference Include="Moq" Version="4.20.70"/>
+        <PackageReference Include="Castle.Core" Version="5.1.1"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -24,11 +26,11 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Infrastructure\Infrastructure.csproj"/>
-        <ProjectReference Include="..\Testing\Testing.csproj" />
+        <ProjectReference Include="..\Testing\Testing.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
-        <Compile Include="..\Testing\Fixtures\PostgresCollection.cs" Link="PostgresCollection.cs" />
+        <Compile Include="..\Testing\Fixtures\PostgresCollection.cs" Link="PostgresCollection.cs"/>
     </ItemGroup>
 
 </Project>

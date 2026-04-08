@@ -11,7 +11,7 @@ public sealed class DialogueMapper : IEntityMapper<Dialogue, DialogueEntity>
         Id = domain.Id.Value,
         ActiveCallId = domain.ActiveCallId,
         Users = domain.Users
-            .Select(u => new RoomUserEntity { RoomId = domain.Id.Value, UserId = u })
+            .Select(u => new DialogueUserEntity { DialogueId = domain.Id.Value, UserId = u })
             .ToList()
     };
 
@@ -31,7 +31,7 @@ public sealed class DialogueMapper : IEntityMapper<Dialogue, DialogueEntity>
     {
         tracked.ActiveCallId = domain.ActiveCallId;
         HashSet<UserId> desired = domain.Users.ToHashSet();
-        List<RoomUserEntity> existing = tracked.Users.ToList();
+        List<DialogueUserEntity> existing = tracked.Users.ToList();
 
         existing
             .Where(x => !desired.Contains(x.UserId))
@@ -39,11 +39,11 @@ public sealed class DialogueMapper : IEntityMapper<Dialogue, DialogueEntity>
             .ForEach(row => tracked.Users.Remove(row));
 
         List<UserId> existingUserIds = existing.Select(x => x.UserId).ToList();
-        
-        desired.Where(x => !existingUserIds.Contains(x)).Select(userId =>(new RoomUserEntity
+
+        desired.Where(x => !existingUserIds.Contains(x)).Select(userId => (new DialogueUserEntity()
         {
-            RoomId = domain.Id.Value,
-            UserId = userId
+            UserId = userId,
+            DialogueId = domain.Id.Value
         })).ToList().ForEach(userEntity => tracked.Users.Add(userEntity));
     }
 }

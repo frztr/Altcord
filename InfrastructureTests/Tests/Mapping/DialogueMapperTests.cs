@@ -3,10 +3,13 @@ using Domain.Aggregates.Dialogue;
 using Domain.Aggregates.User;
 using Infrastructure.Persistence.Entities;
 using Infrastructure.Persistence.Mapping;
+
 namespace InfrastructureTests.Tests.Mapping;
+
 public sealed class DialogueMapperTests
 {
     private readonly DialogueMapper _mapper = new();
+
     [Fact]
     public void ToEntityMapsUsersAndActiveCall()
     {
@@ -17,19 +20,20 @@ public sealed class DialogueMapperTests
         Assert.Equal(dialogue.Id.Value, entity.Id);
         Assert.Equal(dialogue.ActiveCallId, entity.ActiveCallId);
         Assert.Equal(2, entity.Users.Count);
-        Assert.All(entity.Users, x => Assert.Equal(dialogue.Id.Value, x.RoomId));
+        Assert.All(entity.Users, x => Assert.Equal(dialogue.Id.Value, x.DialogueId));
     }
+
     [Fact]
     public void ToDomainThrowsWhenUsersCountIsNotTwo()
     {
         DialogueEntity entity = new DialogueEntity
         {
             Id = Guid.NewGuid(),
-            Users = new List<RoomUserEntity>
+            Users = new List<DialogueUserEntity>
             {
                 new()
                 {
-                    RoomId = Guid.NewGuid(),
+                    DialogueId = Guid.NewGuid(),
                     UserId = new UserId(Guid.NewGuid())
                 }
             }
@@ -37,7 +41,7 @@ public sealed class DialogueMapperTests
         InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => _mapper.ToDomain(entity));
         Assert.Contains("exactly 2 users", exception.Message);
     }
-    
+
     [Fact]
     public void ApplyToTrackedUpdatesActiveCallAndUsers()
     {
@@ -52,10 +56,10 @@ public sealed class DialogueMapperTests
         {
             Id = dialogueId.Value,
             ActiveCallId = null,
-            Users = new List<RoomUserEntity>
+            Users = new List<DialogueUserEntity>
             {
-                new() { RoomId = dialogueId.Value, UserId = oldUser },
-                new() { RoomId = dialogueId.Value, UserId = newUserOne }
+                new() { DialogueId = dialogueId.Value, UserId = oldUser },
+                new() { DialogueId = dialogueId.Value, UserId = newUserOne }
             }
         };
         _mapper.ApplyToTracked(domain, tracked);

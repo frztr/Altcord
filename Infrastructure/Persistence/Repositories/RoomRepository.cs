@@ -22,10 +22,10 @@ public sealed class RoomRepository(AppDbContext db, DialogueMapper dialogueMappe
     public GroupId GetNextGroupId() => new(Guid.NewGuid());
     public DialogueId GetNextDialogueId() => new(Guid.NewGuid());
 
-    private IIncludableQueryable<DialogueEntity, ICollection<RoomUserEntity>> GetDialogueBaseScope() =>
+    private IIncludableQueryable<DialogueEntity, ICollection<DialogueUserEntity>> GetDialogueBaseScope() =>
         db.Dialogues.Include(x => x.Users);
 
-    private IIncludableQueryable<GroupEntity, ICollection<RoomUserEntity>> GetGroupBaseScope() =>
+    private IIncludableQueryable<GroupEntity, ICollection<GroupUserEntity>> GetGroupBaseScope() =>
         db.Groups.Include(x => x.Users);
 
     public Room? FindById(RoomId id)

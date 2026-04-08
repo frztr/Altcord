@@ -18,32 +18,15 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
-  
-  webapp:
-    build:
-      context: .
-      dockerfile: WebApp/Dockerfile
-    container_name: altcord-webapp
-    depends_on:
-      postgres:
-        condition: service_healthy
-    env_file:
-      - .env
+    
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ASPNETCORE_URLS: http://+:8080
-      JWT_ISSUER: ${JWT_ISSUER}
-      JWT_AUDIENCE: ${JWT_AUDIENCE}
-      JWT_KEY: ${JWT_KEY}
-      JWT_ACCESS_TOKEN_MINUTES: ${JWT_ACCESS_TOKEN_MINUTES}
-      JWT_REFRESH_TOKEN_DAYS: ${JWT_REFRESH_TOKEN_DAYS}
-      DB_HOST: ${DB_HOST}
-      DB_NAME: ${DB_NAME}
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_PORT: ${DB_PORT}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     ports:
-      - "8080:8080"
-    restart: unless-stopped
+      - "9000:9000"
+      - "9001:9001"
 volumes:
   altcord_postgres_data:

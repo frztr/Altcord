@@ -90,6 +90,19 @@ namespace Infrastructure.Migrations
                     b.ToTable("dialogues", (string)null);
                 });
 
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.DialogueUserEntity", b =>
+                {
+                    b.Property<Guid>("DialogueId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("DialogueId", "UserId");
+
+                    b.ToTable("dialogue_users", (string)null);
+                });
+
             modelBuilder.Entity("Infrastructure.Persistence.Entities.GroupEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -102,6 +115,19 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("groups", (string)null);
+                });
+
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.GroupUserEntity", b =>
+                {
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("GroupId", "UserId");
+
+                    b.ToTable("group_users", (string)null);
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.InviteLinkEntity", b =>
@@ -126,9 +152,6 @@ namespace Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("MessageEntityId")
-                        .HasColumnType("uuid");
-
                     b.Property<Guid>("MessageId")
                         .HasColumnType("uuid");
 
@@ -145,7 +168,7 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MessageEntityId");
+                    b.HasIndex("MessageId");
 
                     b.ToTable("message_attachments", (string)null);
                 });
@@ -174,29 +197,6 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("messages", (string)null);
-                });
-
-            modelBuilder.Entity("Infrastructure.Persistence.Entities.RoomUserEntity", b =>
-                {
-                    b.Property<Guid>("RoomId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("DialogueEntityId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("GroupEntityId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("RoomId", "UserId");
-
-                    b.HasIndex("DialogueEntityId");
-
-                    b.HasIndex("GroupEntityId");
-
-                    b.ToTable("room_users", (string)null);
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.ServerEntity", b =>
@@ -426,11 +426,35 @@ namespace Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.DialogueUserEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Persistence.Entities.DialogueEntity", "Dialogue")
+                        .WithMany("Users")
+                        .HasForeignKey("DialogueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Dialogue");
+                });
+
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.GroupUserEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Persistence.Entities.GroupEntity", "Group")
+                        .WithMany("Users")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+                });
+
             modelBuilder.Entity("Infrastructure.Persistence.Entities.MessageAttachmentEntity", b =>
                 {
                     b.HasOne("Infrastructure.Persistence.Entities.MessageEntity", null)
                         .WithMany("Attachments")
-                        .HasForeignKey("MessageEntityId");
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.MessageEntity", b =>
@@ -458,17 +482,6 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("ChatRef")
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("Infrastructure.Persistence.Entities.RoomUserEntity", b =>
-                {
-                    b.HasOne("Infrastructure.Persistence.Entities.DialogueEntity", null)
-                        .WithMany("Users")
-                        .HasForeignKey("DialogueEntityId");
-
-                    b.HasOne("Infrastructure.Persistence.Entities.GroupEntity", null)
-                        .WithMany("Users")
-                        .HasForeignKey("GroupEntityId");
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.TextChannelAllowedUserEntity", b =>

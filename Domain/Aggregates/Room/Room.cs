@@ -90,4 +90,10 @@ public abstract class Room : IChat
 
         return Result<Call>.Failure(callCreateResult.Error);
     }
+
+    public bool HasMember(User.User user)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        return users.Contains(user.Id);
+    }
 }

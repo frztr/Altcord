@@ -1,9 +1,12 @@
 using System.Text;
+using Amazon.Runtime;
+using Amazon.S3;
 using ApplicationLayer;
 using ApplicationLayer.Auth;
 using ApplicationLayer.Auth.Abstractions;
 using ApplicationLayer.Common;
 using ApplicationLayer.DomainEvents;
+using ApplicationLayer.Files;
 using ApplicationLayer.Server.Delete;
 using ApplicationLayer.Users.GetInfo;
 using ApplicationLayer.Users.Search;
@@ -18,17 +21,21 @@ using Domain.Services.ServerAuth;
 using Domain.Services.ServerManagement;
 using Domain.Services.VoiceChannelConnection;
 using Domain.Services.VoiceChatConnection;
+using DotNetEnv;
 using Infrastructure.Auth;
 using Infrastructure.Background;
 using Infrastructure.Persistence;
 using Infrastructure.Persistence.Mapping;
 using Infrastructure.Persistence.Repositories;
+using Infrastructure.Storage;
 using MediatR;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WebApp.Middleware;
+
+Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 string? dbHost = builder.Configuration["DB_HOST"];
@@ -170,6 +177,40 @@ builder.Services
             }
         };
     });
+
+builder.Services.AddOptions<MinioStorageOptions>()
+    .Configure<IConfiguration>((o, cfg) =>
+    {
+        o.Endpoint = cfg["MINIO_ENDPOINT"] ?? string.Empty;
+        o.AccessKey = cfg["MINIO_ACCESS_KEY"] ?? string.Empty;
+        o.SecretKey = cfg["MINIO_SECRET_KEY"] ?? string.Empty;
+        o.Bucket = cfg["MINIO_BUCKET"] ?? "";
+        o.Region = cfg["MINIO_REGION"] ?? "";
+        o.PublicBaseUrl = cfg["MINIO_PUBLIC_BASE_URL"] ?? string.Empty;
+        if (bool.TryParse(cfg["MINIO_FORCE_PATH_STYLE"], out bool fps))
+            o.ForcePathStyle = fps;
+        if (long.TryParse(cfg["MINIO_MAX_FILE_BYTES"], out long maxBytes) && maxBytes > 0)
+            o.MaxFileBytes = maxBytes;
+    })
+    .Validate(o => !string.IsNullOrWhiteSpace(o.Endpoint), "MINIO_ENDPOINT is required")
+    .Validate(o => !string.IsNullOrWhiteSpace(o.AccessKey), "MINIO_ACCESS_KEY is required")
+    .Validate(o => !string.IsNullOrWhiteSpace(o.SecretKey), "MINIO_SECRET_KEY is required")
+    .Validate(o => !string.IsNullOrWhiteSpace(o.Bucket), "MINIO_BUCKET is required")
+    .Validate(o => !string.IsNullOrWhiteSpace(o.Region), "MINIO_REGION is required")
+    .ValidateOnStart();
+builder.Services.AddSingleton<IAmazonS3>(sp =>
+{
+    var opts = sp.GetRequiredService<IOptions<MinioStorageOptions>>().Value;
+    var config = new AmazonS3Config
+    {
+        ServiceURL = opts.Endpoint,
+        ForcePathStyle = opts.ForcePathStyle,
+        AuthenticationRegion = opts.Region
+    };
+    var creds = new BasicAWSCredentials(opts.AccessKey, opts.SecretKey);
+    return new AmazonS3Client(creds, config);
+});
+builder.Services.AddScoped<IFileStorage, MinioFileStorage>();
 
 builder.Services.AddControllers();
 

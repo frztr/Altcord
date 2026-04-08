@@ -31,8 +31,14 @@ public sealed class ChatRepository(
             VoiceChannelId voiceChannelId => voiceRepo.FindById(voiceChannelId),
             DialogueId dialogueId => roomRepo.FindById(dialogueId),
             GroupId groupId => roomRepo.FindById(groupId),
-            _ => null
+            _ => FindByGuid(id.Value)
         };
+
+    private IChat? FindByGuid(Guid guid) =>
+        (IChat?)textRepo.FindById(new TextChannelId(guid))
+        ?? (IChat?)voiceRepo.FindById(new VoiceChannelId(guid))
+        ?? (IChat?)roomRepo.FindById(new GroupId(guid))
+        ?? roomRepo.FindById(new DialogueId(guid));
 
     public IEnumerable<IChat> GetAllById(IEnumerable<IChatId> ids) =>
         ids.Select(FindById).Where(x => x is not null)!;
@@ -77,43 +83,49 @@ public sealed class ChatRepository(
     public async Task<IReadOnlyList<SimpleChatDto>> GetChatsByUser(UserId userId)
     {
         ArgumentNullException.ThrowIfNull(userId);
-        IQueryable<RoomUserEntity> userRoomLinks = db.Set<RoomUserEntity>()
-            .Where(roomUser => roomUser.UserId == userId);
-        IQueryable<Guid> dialogueRoomIds = userRoomLinks
-            .Join(
-                db.Dialogues,
-                roomUser => roomUser.RoomId,
-                dialogue => dialogue.Id,
-                (roomUser, dialogue) => roomUser.RoomId);
-        IQueryable<Guid> groupRoomIds = userRoomLinks
-            .Join(
-                db.Groups,
-                roomUser => roomUser.RoomId,
-                group => group.Id,
-                (roomUser, group) => roomUser.RoomId);
-        List<UserRoomRow> userRooms = await dialogueRoomIds
-            .Select(roomId => new { RoomId = roomId, ChatType = "dialogue" })
-            .Concat(groupRoomIds.Select(roomId => new { RoomId = roomId, ChatType = "group" }))
-            .Select(x => new UserRoomRow(x.RoomId, x.ChatType))
+        List<UserRoomRow> dialogueRooms = await db.Set<DialogueUserEntity>()
+            .Where(x => x.UserId == userId)
+            .Select(x => new UserRoomRow(x.DialogueId, "dialogue"))
             .ToListAsync();
+        List<UserRoomRow> groupRooms = await db.Set<GroupUserEntity>()
+            .Where(x => x.UserId == userId)
+            .Select(x => new UserRoomRow(x.GroupId, "group"))
+            .ToListAsync();
+        List<UserRoomRow> userRooms = dialogueRooms
+            .Concat(groupRooms)
+            .ToList();
         if (userRooms.Count == 0)
         {
             return [];
         }
 
-        List<Guid> roomIds = userRooms.Select(x => x.RoomId).Distinct().ToList();
-        List<RoomUserRow> roomUsers = await
-            db.Set<RoomUserEntity>()
-                .Where(roomUser => roomIds.Contains(roomUser.RoomId))
-                .Join(
-                    db.Users,
-                    roomUser => roomUser.UserId,
-                    user => user.Id,
-                    (roomUser, user) => new RoomUserRow(
-                        roomUser.RoomId,
-                        new SimpleUserDto(user.Id.Value, user.Name)))
-                .ToListAsync();
-
+        List<Guid> roomIds = userRooms
+            .Select(x => x.RoomId)
+            .Distinct()
+            .ToList();
+        List<RoomUserRow> dialogueUsers = await db.Set<DialogueUserEntity>()
+            .Where(x => roomIds.Contains(x.DialogueId))
+            .Join(
+                db.Users,
+                link => link.UserId,
+                user => user.Id,
+                (link, user) => new RoomUserRow(
+                    link.DialogueId,
+                    new SimpleUserDto(user.Id.Value, user.Name)))
+            .ToListAsync();
+        List<RoomUserRow> groupUsers = await db.Set<GroupUserEntity>()
+            .Where(x => roomIds.Contains(x.GroupId))
+            .Join(
+                db.Users,
+                link => link.UserId,
+                user => user.Id,
+                (link, user) => new RoomUserRow(
+                    link.GroupId,
+                    new SimpleUserDto(user.Id.Value, user.Name)))
+            .ToListAsync();
+        List<RoomUserRow> roomUsers = dialogueUsers
+            .Concat(groupUsers)
+            .ToList();
         Dictionary<Guid, List<SimpleUserDto>> usersByRoom = roomUsers
             .GroupBy(x => x.RoomId)
             .ToDictionary(
