@@ -3,6 +3,11 @@ node_modules
 .git
 .gitignore
 *.md
-.env*
+.env
+.env.*
+!.env.example
 Dockerfile
 .dockerignore
+.idea
+.vscode
+*.log
