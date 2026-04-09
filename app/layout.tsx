@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   description: "Altcord",
 }
 
+export const dynamic = "force-dynamic"
+
 const runtimeApiBase =
   process.env.API_BASE_URL ??
   process.env.NEXT_PUBLIC_API_BASE_URL ??
