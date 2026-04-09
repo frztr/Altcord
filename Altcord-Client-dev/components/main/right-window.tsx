@@ -1,20 +1,102 @@
-import MessageInput from "@/components/chat/message-input"
-import MessageList from "@/components/chat/message-list"
+"use client"
 
-const demoMessages = [
-  { id: "1", author: "vovochka", text: "добро пожаловать на сервер безумные зомбе", time: "09:41" },
-]
+import { useEffect } from "react"
 
-type RightWindowProps = {
-  serverName: string
-}
+import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useNavStore } from "@/hooks/nav/nav-state"
+import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import { HomePlaceholder, PickChannelPlaceholder } from "@/components/main/right-window/placeholders"
+import TextConversationPanel from "@/components/main/right-window/text-conversation-panel"
+import VoiceChannelPanel from "@/components/main/right-window/voice-channel-panel"
 
-export default function RightWindow({ serverName }: RightWindowProps) {
+const panelShell =
+  "flex h-[calc(100svh-2rem)] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground"
+
+export default function RightWindow() {
+  const selectedServerId = useNavStore((s) => s.selectedServerId)
+  const selectedChannelId = useNavStore((s) => s.selectedChannelId)
+  const selectedChannelKind = useNavStore((s) => s.selectedChannelKind)
+  const selectedDmChatId = useNavStore((s) => s.selectedDmChatId)
+  const setSelectedDmChat = useNavStore((s) => s.setSelectedDmChat)
+
+  useEffect(() => {
+    if (!selectedDmChatId) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      if (document.querySelector("[data-slot=dialog-content]")) return
+      e.preventDefault()
+      setSelectedDmChat(null)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [selectedDmChatId, setSelectedDmChat])
+
+  const servers = useWorkspaceStore((s) => s.servers)
+  const channelsByServerId = useWorkspaceStore((s) => s.channelsByServerId)
+  const chats = useWorkspaceStore((s) => s.chats)
+  const loadError = useWorkspaceStore((s) => s.loadError)
+  const selfName = useAuthStore((s) => s.user?.username ?? "Вы")
+
+  if (selectedDmChatId) {
+    const chat = chats.find((c) => c.chatId === selectedDmChatId)
+    const title =
+      chat?.users.map((u) => u.name).join(", ") ||
+      `Чат ${selectedDmChatId.slice(0, 8)}`
+    return (
+      <TextConversationPanel
+        key={`dm-${selectedDmChatId}`}
+        title={title}
+        channelId={selectedDmChatId}
+        selfName={selfName}
+        className={panelShell}
+      />
+    )
+  }
+
+  if (
+    selectedServerId &&
+    (!selectedChannelId || !selectedChannelKind)
+  ) {
+    const server = servers.find((s) => s.id === selectedServerId)
+    return (
+      <PickChannelPlaceholder
+        className={panelShell}
+        serverName={server?.name ?? "Сервер"}
+      />
+    )
+  }
+
+  if (!selectedServerId || !selectedChannelId || !selectedChannelKind) {
+    return (
+      <HomePlaceholder className={panelShell} loadError={loadError} />
+    )
+  }
+
+  const server = servers.find((s) => s.id === selectedServerId)
+  const channel = (channelsByServerId[selectedServerId] ?? []).find(
+    (c) => c.id === selectedChannelId,
+  )
+
+  const header = `${server?.name ?? "Сервер"} › ${channel?.name ?? "канал"}`
+
+  if (selectedChannelKind === "voice") {
+    return (
+      <VoiceChannelPanel
+        key={`vc-${selectedChannelId}`}
+        className={panelShell}
+        header={header}
+        channelId={selectedChannelId}
+      />
+    )
+  }
+
   return (
-    <section className="ml-4 flex h-[calc(100svh-2rem)] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground">
-      <div className="border-b border-border px-4 py-3 text-sm font-medium">{serverName}</div>
-      <MessageList messages={demoMessages} />
-      <MessageInput />
-    </section>
+    <TextConversationPanel
+      key={`tc-${selectedChannelId}`}
+      title={header}
+      channelId={selectedChannelId}
+      selfName={selfName}
+      className={panelShell}
+    />
   )
 }

@@ -21,6 +21,19 @@ function errorMessageFromBody(data: unknown, fallback: string): string {
   return fallback
 }
 
+function toTokens(data: unknown): AuthTokensResponse | null {
+  if (!data || typeof data !== "object") return null
+  const value = data as Partial<AuthTokensResponse>
+  if (typeof value.accessToken !== "string" || value.accessToken.trim().length === 0) {
+    return null
+  }
+  return {
+    accessToken: value.accessToken,
+    refreshToken: typeof value.refreshToken === "string" ? value.refreshToken : "",
+    expiresAtUtc: typeof value.expiresAtUtc === "string" ? value.expiresAtUtc : "",
+  }
+}
+
 export async function login(name: string, password: string): Promise<AuthResult> {
   try {
     const response = await fetch(authUrl("login"), {
@@ -39,7 +52,10 @@ export async function login(name: string, password: string): Promise<AuthResult>
       }
     }
 
-    const tokens = data as AuthTokensResponse
+    const tokens = toTokens(data)
+    if (!tokens) {
+      return { success: false, message: "Сервер вернул некорректный токен" }
+    }
     const payload: AuthPayload = {
       token: tokens.accessToken,
       refreshToken: tokens.refreshToken,
@@ -70,7 +86,10 @@ export async function register(name: string, password: string): Promise<AuthResu
       }
     }
 
-    const tokens = data as AuthTokensResponse
+    const tokens = toTokens(data)
+    if (!tokens) {
+      return { success: false, message: "Сервер вернул некорректный токен" }
+    }
     const payload: AuthPayload = {
       token: tokens.accessToken,
       refreshToken: tokens.refreshToken,
@@ -78,8 +97,7 @@ export async function register(name: string, password: string): Promise<AuthResu
       user: { id: "", username: name },
     }
     return { success: true, data: payload }
-  } catch(e) {
-    console.error(e);
+  } catch {
     return { success: false, message: "Сеть недоступна. Проверьте API-сервер." }
   }
 }

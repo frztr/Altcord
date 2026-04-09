@@ -1,4 +1,3 @@
-/** Ответ /auth/login и /auth/signup (camelCase как у ASP.NET). */
 export type AuthTokensResponse = {
   accessToken: string
   refreshToken: string
@@ -14,6 +13,7 @@ export type SimpleChatDto = {
   chatId: string
   chatType: string
   users: SimpleUserDto[]
+  title?: string | null
 }
 
 export type UserServerDto = {
@@ -42,4 +42,22 @@ export type ResultSet<T> = {
 export type CreatedServerDto = {
   id: string
   name: string
+}
+
+export type CreatedInviteLinkDto = {
+  inviteLinkId: string
+  serverId: string
+  expired: string | null
+}
+
+export type CreateGroupChatRequestDto = {
+  title: string
+  userIds: string[]
+}
+
+export type CreatedGroupChatDto = {
+  chatId: string
+  chatType: "group"
+  users: SimpleUserDto[]
+  title?: string | null
 }

@@ -12,8 +12,8 @@ permissions:
   packages: write
 
 env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/altcord-client
+  REGISTRY: docker.io
+  IMAGE_NAME: docker.io/${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_CLIENT_IMAGE_NAME }}
   CLIENT_DIR: Altcord-Client-dev
 
 jobs:
@@ -49,8 +49,8 @@ jobs:
       - uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
 
       - name: Теги образа
         id: meta
@@ -70,42 +70,64 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           build-args: |
-            NEXT_PUBLIC_API_BASE_URL=${{ vars.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080' }}
+            NEXT_PUBLIC_API_BASE_URL=${{ secrets.NEXT_PUBLIC_API_BASE_URL}}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  deploy:
-    name: Deploy to VPS
+  deploy-test:
+    name: Deploy client test
     if: |
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       github.ref == 'refs/heads/Client-dev'
     needs: [docker-publish]
     runs-on: ubuntu-latest
     steps:
-      - name: Проверка SSH-секретов
-        id: ssh
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
-        run: |
-          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_PASSWORD" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::SSH_HOST / SSH_USER / SSH_PASSWORD не заданы — деплой пропущен, образ только в GHCR."
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          fi
 
-      - name: SSH — контейнер на порту 3001
-        if: steps.ssh.outputs.skip == 'false'
-        uses: appleboy/ssh-action@v1.2.0
+      - uses: appleboy/ssh-action@v1.2.0
         with:
-          host: ${{ secrets.SSH_HOST }}
-          port: ${{ vars.SSH_PORT || 22 }}
-          username: ${{ secrets.SSH_USER }}
-          password: ${{ secrets.SSH_PASSWORD }}
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
           script: |
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ${{ env.REGISTRY }} -u ${{ github.actor }} --password-stdin
             docker pull ${{ env.IMAGE_NAME }}:client-dev
-            docker rm -f altcord-client-test 2>/dev/null || true
-            docker run -d --name altcord-client-test --restart unless-stopped -p 3001:3000 ${{ env.IMAGE_NAME }}:client-dev
+            
+
+
+
+
+
+  deploy-prod:
+      name: Deploy client prod
+      if: |
+        (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+        github.ref == 'refs/heads/Client-dev'
+      needs: [docker-publish]
+      runs-on: ubuntu-latest
+      steps:
+        - name: Проверка SSH-секретов
+          id: ssh
+          env:
+            SSH_HOST: ${{ secrets.SSH_HOST }}
+            SSH_USER: ${{ secrets.SSH_USER }}
+            SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+          run: |
+            if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_PASSWORD" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "::notice::SSH_HOST / SSH_USER / SSH_PASSWORD не заданы — деплой пропущен, образ только в GHCR."
+            else
+              echo "skip=false" >> "$GITHUB_OUTPUT"
+            fi
+
+        - name: SSH — контейнер на порту 3000
+          if: steps.ssh.outputs.skip == 'false'
+          uses: appleboy/ssh-action@v1.2.0
+          with:
+            host: ${{ secrets.SSH_HOST }}
+            port: ${{ vars.SSH_PORT || 22 }}
+            username: ${{ secrets.SSH_USER }}
+            password: ${{ secrets.SSH_PASSWORD }}
+            script: |
+              echo "${{ secrets.GITHUB_TOKEN }}" | docker login ${{ env.REGISTRY }} -u ${{ github.actor }} --password-stdin
+              docker pull ${{ env.IMAGE_NAME }}:client-dev
+              docker rm -f altcord-client-test 2>/dev/null || true
+              docker run -d --name altcord-client-test --restart unless-stopped -p 3000:3000 ${{ env.IMAGE_NAME }}:client-dev

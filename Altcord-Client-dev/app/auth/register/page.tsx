@@ -7,6 +7,7 @@ import { AuthCard } from "@/components/auth/auth-card"
 import { AuthForm } from "@/components/auth/auth-form"
 import type { AuthField } from "@/app/custom/auth-type"
 import { register as registerRequest } from "@/lib/auth-service"
+import { refreshUserWorkspace } from "@/lib/workspace-sync"
 
 const registerFields: AuthField[] = [
   { name: "username", label: "Login", type: "text", placeholder: "your_login", autoComplete: "username" },
@@ -40,9 +41,13 @@ export default function RegisterPage() {
               return { success: false, message: result.message }
             }
 
-            const user = result.data.user ?? { id: "temp-id", username: values.username }
-            const token = result.data.token ?? "temp-token"
+            const token = result.data.token?.trim()
+            if (!token) {
+              return { success: false, message: "Сервер не вернул access token" }
+            }
+            const user = result.data.user ?? { id: values.username, username: values.username }
             login(user, token)
+            await refreshUserWorkspace()
             router.push("/main")
             return { success: true }
           }}
