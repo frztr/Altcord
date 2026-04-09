@@ -1,10 +1,10 @@
 using ApplicationLayer.Auth;
 using ApplicationLayer.Chat.Auth;
 using ApplicationLayer.Chat.Services;
+using ApplicationLayer.Files;
 using Domain.Aggregates.Chat;
 using Domain.Aggregates.Message;
 using Domain.Aggregates.User;
-using Domain.Entities;
 using Domain.Repositories;
 using Domain.Utils;
 using MediatR;
@@ -16,7 +16,8 @@ public sealed class GetChatMessagesQueryHandler(
     IMessageRepository messageRepository,
     IChatAuthService chatAuthService,
     IUserRepository userRepository,
-    IChatTargetResolver chatTargetResolver
+    IChatTargetResolver chatTargetResolver,
+    IFileUrlSigner fileUrlSigner
 ) : IRequestHandler<GetChatMessagesQuery, Result<GetChatMessagesResultDto>>
 {
     public async Task<Result<GetChatMessagesResultDto>> Handle(
@@ -34,57 +35,65 @@ public sealed class GetChatMessagesQueryHandler(
         if (resolveResult.IsFailure)
             return Result<GetChatMessagesResultDto>.Failure(resolveResult.Error);
         IChat chat = resolveResult.Value;
-        Result authResult = await chatAuthService.Authorize(
-            chat,
-            actorId,
-            cancellationToken);
+        Result authResult = await chatAuthService.Authorize(chat, actorId, cancellationToken);
         if (authResult.IsFailure)
             return Result<GetChatMessagesResultDto>.Failure(authResult.Error);
         int safeLimit = request.Limit <= 0 ? 50 : Math.Min(request.Limit, 50);
         List<Message> messages = messageRepository
             .GetByChatId(chat.ChatId, safeLimit, request.Skip)
             .ToList();
-        List<ChatMessageDto> messageDtos = messages
-            .Select(MessageToDto)
-            .ToList();
+        List<ChatMessageDto> messageDtos = new(messages.Count);
+        foreach (Message message in messages)
+            messageDtos.Add(await ToDtoAsync(message, cancellationToken));
         long totalCount = messageRepository.CountByChatId(chat.ChatId);
         return Result<GetChatMessagesResultDto>.Success(
             new GetChatMessagesResultDto(messageDtos, totalCount));
     }
-
-    private static ChatMessageDto MessageToDto(Message message)
+    
+    private async Task<ChatMessageDto> ToDtoAsync(
+        Message message,
+        CancellationToken ct)
     {
         return message switch
         {
-            TextMessage textMessage => new ChatMessageDto(
-                textMessage.Id.Value,
-                textMessage.From.Value,
-                textMessage.DateTimeSent ?? DateTime.UtcNow,
+            TextMessage text => new ChatMessageDto(
+                text.Id.Value,
+                text.From.Value,
+                text.DateTimeSent ?? DateTime.UtcNow,
                 "text",
-                textMessage.Text,
+                text.Text,
                 []),
-            ImageMessage imageMessage => new ChatMessageDto(
-                imageMessage.Id.Value,
-                imageMessage.From.Value,
-                imageMessage.DateTimeSent ?? DateTime.UtcNow,
+            ImageMessage image => new ChatMessageDto(
+                image.Id.Value,
+                image.From.Value,
+                image.DateTimeSent ?? DateTime.UtcNow,
                 "image",
                 null,
-                imageMessage.Attachments.Select(MessageAttachmentToAttachmentDto).ToList()),
-            FileMessage fileMessage => new ChatMessageDto(
-                fileMessage.Id.Value,
-                fileMessage.From.Value,
-                fileMessage.DateTimeSent ?? DateTime.UtcNow,
+                await ToAttachmentDtosAsync(image.Attachments, ct)),
+            FileMessage file => new ChatMessageDto(
+                file.Id.Value,
+                file.From.Value,
+                file.DateTimeSent ?? DateTime.UtcNow,
                 "file",
                 null,
-                fileMessage.Attachments.Select(MessageAttachmentToAttachmentDto).ToList()),
+                await ToAttachmentDtosAsync(file.Attachments, ct)),
             _ => throw new NotSupportedException($"Unsupported message type: {message.GetType().Name}")
         };
     }
-
-    private static ChatMessageAttachmentDto MessageAttachmentToAttachmentDto(MessageAttachment attachment) =>
-        new(
-            attachment.Type == MessageAttachmentType.IMAGE ? "image" : "file",
-            attachment.Src,
-            attachment.Size
-        );
+    private async Task<List<ChatMessageAttachmentDto>> ToAttachmentDtosAsync(
+        IReadOnlyList<MessageAttachment> attachments,
+        CancellationToken ct)
+    {
+        List<ChatMessageAttachmentDto> result = new(attachments.Count);
+        foreach (MessageAttachment attachment in attachments)
+        {
+            string signedUrl = await fileUrlSigner.GetReadUrlAsync(attachment.Src, ct);
+            result.Add(new ChatMessageAttachmentDto(
+                attachment.Type == MessageAttachmentType.IMAGE ? "image" : "file",
+                signedUrl,
+                attachment.Size
+            ));
+        }
+        return result;
+    }
 }

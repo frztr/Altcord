@@ -1,6 +1,7 @@
 using ApplicationLayer.Chat.Auth;
 using ApplicationLayer.Chat.Services;
 using ApplicationLayer.DomainEvents;
+using ApplicationLayer.Files;
 using ApplicationLayer.Server.Delete;
 using Domain;
 using Domain.Events.Server;
@@ -37,7 +38,14 @@ public abstract class ApplicationIntegrationTestBase(PostgresFixture postgresFix
         services.AddScoped<ISubscriber<ServerDeletedEvent>, ServerDeletedMembershipCleanupSubscriber>();
         services.AddScoped<IChatAuthService, ChatAuthService>();
         services.AddScoped<IChatTargetResolver, ChatTargetResolver>();
+        services.AddScoped<IFileUrlSigner, TestFileUrlSigner>();
 
+    }
+    
+    private sealed class TestFileUrlSigner : IFileUrlSigner
+    {
+        public Task<string> GetReadUrlAsync(string objectKey, CancellationToken ct)
+            => Task.FromResult($"signed://{objectKey}");
     }
 
     protected override ValueTask OnInitializedAsync()

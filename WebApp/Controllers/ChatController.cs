@@ -58,14 +58,12 @@ public sealed class ChatController(
             return Ok(result.Value);
         return BadRequest(new { error = result.Error });
     }
-
-    public sealed record GetMessagesRequest(Guid ChatId, int Limit = 50, int Skip = 0);
-
-    [HttpPost("get")]
-    public async Task<IActionResult> GetMessages([FromBody] GetMessagesRequest body, CancellationToken ct)
+    
+    [HttpGet("get")]
+    public async Task<IActionResult> GetMessages(Guid chatId, CancellationToken ct, int limit = 50, int skip = 0)
     {
         Result<GetChatMessagesResultDto> result = await mediator.Send(
-            new GetChatMessagesQuery(body.ChatId, body.Limit, body.Skip),
+            new GetChatMessagesQuery(chatId, limit, skip),
             ct);
         if (result.IsSuccess)
             return Ok(result.Value);

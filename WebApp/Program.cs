@@ -119,6 +119,7 @@ builder.Services.AddScoped<IChatAuthService, ChatAuthService>();
 builder.Services.AddScoped<IChatTargetResolver, ChatTargetResolver>();
 builder.Services.AddScoped<IInviteLinkRepository, InviteLinkRepository>();
 builder.Services.AddScoped<InviteLinkService>();
+builder.Services.AddScoped<IFileUrlSigner, MinioFileUrlSigner>();
 
 const string corsPolicy = "cors";
 string rawOrigins = builder.Configuration["CORS_ALLOW_ORIGINS"] ?? string.Empty;
@@ -199,6 +200,8 @@ builder.Services.AddOptions<MinioStorageOptions>()
             o.ForcePathStyle = fps;
         if (long.TryParse(cfg["MINIO_MAX_FILE_BYTES"], out long maxBytes) && maxBytes > 0)
             o.MaxFileBytes = maxBytes;
+        if (int.TryParse(cfg["MINIO_PRESIGNED_TTL_SECONDS"], out int presignedTtlSeconds) && presignedTtlSeconds > 0)
+            o.PresignedTtlSeconds = presignedTtlSeconds;
     })
     .Validate(o => !string.IsNullOrWhiteSpace(o.Endpoint), "MINIO_ENDPOINT is required")
     .Validate(o => !string.IsNullOrWhiteSpace(o.AccessKey), "MINIO_ACCESS_KEY is required")

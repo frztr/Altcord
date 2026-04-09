@@ -11,4 +11,6 @@ public sealed class MinioStorageOptions
     public string PublicBaseUrl { get; set; }
 
     public long MaxFileBytes { get; set; }
+    
+    public int PresignedTtlSeconds { get; set; } = 86400;
 }
