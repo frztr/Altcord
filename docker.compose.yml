@@ -48,11 +48,7 @@ services:
     ports:
       - "${WEBAPP_HOST_PORT:-8080}:8080"
     extra_hosts:
-
       - "host.docker.internal:host-gateway"
-
-
-
   minio:
     image: minio/minio:latest
     command: server /data --console-address ":9001"
