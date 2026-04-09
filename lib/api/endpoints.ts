@@ -1,4 +1,4 @@
-/** Пути бэкенда Altcord (без префикса /api). База: `NEXT_PUBLIC_API_BASE_URL`. */
+
 export const endpoints = {
   auth: {
     login: "/auth/login",
@@ -20,24 +20,24 @@ export const endpoints = {
   servers: {
     create: "/servers/create",
     delete: "/servers/delete",
+    get: (id: string) => `/servers/get/${id}`,
+    createInviteLink: "/servers/createInviteLink",
+    joinByLink: "/servers/joinByLink",
   },
   voiceChannels: {
     create: "/voiceChannels/create",
     delete: "/voiceChannels/delete",
-    connect: "/voiceChannels/connect",
   },
   textChannels: {
     create: "/textChannels/create",
     delete: "/textChannels/delete",
   },
   messages: {
-    send: "/messages/send",
-    delete: "/messages/delete",
+    send: "/chat/send",
+    get: "/chat/get",
   },
-  voice: {
-    disconnect: "/voice/disconnect",
-  },
-  call: {
-    join: "/call/join",
+  chats: {
+    // TODO(groups): replace with real route from backend.
+    createGroup: "/chat/createGroup",
   },
 } as const

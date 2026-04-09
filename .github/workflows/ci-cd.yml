@@ -1,12 +1,12 @@
 name: CI/CD
+env:
+  REGISTRY: docker.io
+  IMAGE_NAME: ${{ env.REGISTRY }}/${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.DOCKER_IMAGE_CLIENT }}
 on:
   push:
     branches:
       - 'Client-*'
       - 'client-*'
-env:
-  REGISTRY: docker.io
-  IMAGE_NAME: ${{ env.REGISTRY }}/${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.DOCKER_IMAGE_CLIENT }}
 jobs:
   test:
     name: Test
