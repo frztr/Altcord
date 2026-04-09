@@ -16,8 +16,10 @@ public class ImageMessage : AttachmentMessage
     /// <param name="chatId">Идентификатор чата</param>
     /// <param name="from">Идентификатор отправителя</param>
     /// <param name="attachments">Список изображений</param>
-    private ImageMessage(MessageId id, IChatId chatId, UserId from, List<MessageAttachment> attachments) : base(id,
-        chatId, from, attachments)
+    /// <param name="isDeleted">удалено ли сообщение</param>
+    private ImageMessage(MessageId id, IChatId chatId, UserId from, List<MessageAttachment> attachments,
+        bool isDeleted) : base(id,
+        chatId, from, attachments, isDeleted)
     {
     }
 
@@ -43,12 +45,14 @@ public class ImageMessage : AttachmentMessage
     /// <param name="chatId">Идентификатор чата</param>
     /// <param name="from">Идентификатор отправителя</param>
     /// <param name="attachments">Список изображений</param>
+    /// <param name="isDeleted">удалено ли сообщение</param>
     /// <returns>Результат создания</returns>
     public static Result<ImageMessage> Create(
         MessageId id,
         IChatId chatId,
         UserId from,
-        List<MessageAttachment> attachments)
+        List<MessageAttachment> attachments,
+        bool isDeleted = false)
     {
         var result = new List<Func<Result>>
         {
@@ -57,6 +61,6 @@ public class ImageMessage : AttachmentMessage
         }.GetResultOrFirstFailure();
         if (result.IsFailure)
             return Result<ImageMessage>.Failure(result.Error);
-        return Result<ImageMessage>.Success(new ImageMessage(id, chatId, from, attachments));
+        return Result<ImageMessage>.Success(new ImageMessage(id, chatId, from, attachments, isDeleted));
     }
 }

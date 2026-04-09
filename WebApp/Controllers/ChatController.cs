@@ -1,3 +1,4 @@
+using ApplicationLayer.Chat.Delete;
 using ApplicationLayer.Chat.Get;
 using ApplicationLayer.Chat.Send;
 using ApplicationLayer.Files;
@@ -68,6 +69,17 @@ public sealed class ChatController(
             ct);
         if (result.IsSuccess)
             return Ok(result.Value);
+        return BadRequest(new { error = result.Error });
+    }
+
+    public sealed record DeleteMessageRequest(Guid MessageId);
+
+    [HttpPost("deleteMessage")]
+    public async Task<IActionResult> DeleteMessage([FromBody] DeleteMessageRequest body, CancellationToken ct)
+    {
+        Result result = await mediator.Send(new DeleteMessageCommand(body.MessageId), ct);
+        if (result.IsSuccess)
+            return Ok();
         return BadRequest(new { error = result.Error });
     }
 }

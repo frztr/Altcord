@@ -87,4 +87,62 @@ public class ChannelAuthTests(ITestOutputHelper testOutputHelper, TestFixture fi
         Assert.True(authResult.IsSuccess);
         Assert.Contains(ChannelPermission.SENDING_MESSAGES, authResult.Value);
     }
+
+    [Fact]
+    public void ChannelRequestAccessOwnerGetsManagingMessagesPermission()
+    {
+        ServerId serverId = new(Guid.NewGuid());
+        UserId ownerId = new(Guid.NewGuid());
+        User owner = User.Create(
+            ownerId,
+            "owner",
+            servers: [serverId]
+        ).Value;
+        TextChannel channel = TextChannel.Create(
+            new TextChannelId(Guid.NewGuid()),
+            "private",
+            serverId,
+            isPrivate: true,
+            allowedUsers: []
+        ).Value;
+        Server server = Server.Create(
+            serverId,
+            ownerId,
+            "serverName"
+        ).Value;
+        Result<List<ChannelPermission>> authResult =
+            ChannelAuthService.Authorize(new ChannelAuthContext(owner, server, channel));
+        Assert.True(authResult.IsSuccess);
+        Assert.Contains(ChannelPermission.SENDING_MESSAGES, authResult.Value);
+        Assert.Contains(ChannelPermission.MANAGING_MESSAGES, authResult.Value);
+    }
+
+    [Fact]
+    public void ChannelRequestAccessMemberGetsOnlySendingMessagesPermission()
+    {
+        ServerId serverId = new(Guid.NewGuid());
+        UserId ownerId = new(Guid.NewGuid());
+        UserId memberId = new(Guid.NewGuid());
+        User member = User.Create(
+            memberId,
+            "member",
+            servers: [serverId]
+        ).Value;
+        TextChannel channel = TextChannel.Create(
+            new TextChannelId(Guid.NewGuid()),
+            "public",
+            serverId,
+            isPrivate: false
+        ).Value;
+        Server server = Server.Create(
+            serverId,
+            ownerId,
+            "serverName"
+        ).Value;
+        Result<List<ChannelPermission>> authResult =
+            ChannelAuthService.Authorize(new ChannelAuthContext(member, server, channel));
+        Assert.True(authResult.IsSuccess);
+        Assert.Contains(ChannelPermission.SENDING_MESSAGES, authResult.Value);
+        Assert.DoesNotContain(ChannelPermission.MANAGING_MESSAGES, authResult.Value);
+    }
 }

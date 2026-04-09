@@ -16,8 +16,10 @@ public class FileMessage : AttachmentMessage
     /// <param name="chatId">Идентификатор чата</param>
     /// <param name="from">Идентификатор отправителя</param>
     /// <param name="attachments">Список файлов</param>
-    public FileMessage(MessageId id, IChatId chatId, UserId from, List<MessageAttachment> attachments) : base(id,
-        chatId, from, attachments)
+    /// <param name="isDeleted">удалено ли сообщение</param>
+    private FileMessage(MessageId id, IChatId chatId, UserId from, List<MessageAttachment> attachments,
+        bool isDeleted) : base(id,
+        chatId, from, attachments, isDeleted)
     {
     }
 
@@ -44,12 +46,14 @@ public class FileMessage : AttachmentMessage
     /// <param name="chatId">Идентификатор чата</param>
     /// <param name="from">Идентификатор отправителя</param>
     /// <param name="attachments">Список файлов</param>
+    /// <param name="isDeleted">удалено ли сообщение</param>
     /// <returns><see cref="Result">Результат валидации</see></returns>
     public static Result<FileMessage> Create(
         MessageId id,
         IChatId chatId,
         UserId from,
-        List<MessageAttachment> attachments
+        List<MessageAttachment> attachments,
+        bool isDeleted = false
     )
     {
         var validationResult = new List<Func<Result>>
@@ -59,7 +63,7 @@ public class FileMessage : AttachmentMessage
         }.GetResultOrFirstFailure();
         if (validationResult.IsFailure)
             return Result<FileMessage>.Failure(validationResult.Error);
-        var fileMessage = new FileMessage(id, chatId, from, attachments);
+        var fileMessage = new FileMessage(id, chatId, from, attachments, isDeleted);
         return Result<FileMessage>.Success(fileMessage);
     }
 }

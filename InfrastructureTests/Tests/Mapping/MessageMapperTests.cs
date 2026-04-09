@@ -18,13 +18,15 @@ public sealed class MessageMapperTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
-            "hello"
+            "hello",
+            true
         ).Value;
         MessageEntity entity = _mapper.ToEntity(message);
         Assert.Equal(MessageKindEntity.Text, entity.Kind);
         Assert.Equal("hello", entity.Text);
         Assert.Equal(ChatKindEntity.TextChannel, entity.ChatRef.ChatKind);
         Assert.Equal(message.ChatId.Value, entity.ChatRef.ChatId);
+        Assert.Equal(message.IsDeleted, entity.IsDeleted);
     }
 
     [Fact]
@@ -49,13 +51,15 @@ public sealed class MessageMapperTests
                     Src = "https://image",
                     Size = 123
                 }
-            }
+            },
+            IsDeleted = true
         };
         Message mapped = _mapper.ToDomain(entity);
         ImageMessage imageMessage = Assert.IsType<ImageMessage>(mapped);
         Assert.Single(imageMessage.Attachments);
         Assert.Equal("https://image", imageMessage.Attachments[0].Src);
         Assert.Equal(123, imageMessage.Attachments[0].Size);
+        Assert.Equal(imageMessage.IsDeleted, entity.IsDeleted);
     }
 
     [Fact]
@@ -70,7 +74,8 @@ public sealed class MessageMapperTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
-            [attachment]
+            [attachment],
+            true
         ).Value;
         MessageEntity tracked = new MessageEntity
         {
@@ -78,13 +83,15 @@ public sealed class MessageMapperTests
             ChatRef = new ChatRefEntity { ChatId = Guid.NewGuid(), ChatKind = ChatKindEntity.Group },
             Kind = MessageKindEntity.Text,
             Text = "old",
-            Attachments = new List<MessageAttachmentEntity>()
+            Attachments = new List<MessageAttachmentEntity>(),
+            IsDeleted = false
         };
         _mapper.ApplyToTracked(domain, tracked);
         Assert.Equal(MessageKindEntity.File, tracked.Kind);
         Assert.Null(tracked.Text);
         Assert.Single(tracked.Attachments);
         Assert.Equal("https://file", tracked.Attachments.First().Src);
+        Assert.Equal(domain.IsDeleted, tracked.IsDeleted);
     }
 
     [Fact]
@@ -99,7 +106,8 @@ public sealed class MessageMapperTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
-            [imageAttachment]
+            [imageAttachment],
+            true
         ).Value;
         MessageEntity entity = _mapper.ToEntity(message);
         Assert.Equal(MessageKindEntity.Image, entity.Kind);
@@ -109,6 +117,7 @@ public sealed class MessageMapperTests
         Assert.Equal(MessageAttachmentType.IMAGE, storedAttachment.Type);
         Assert.Equal("https://image", storedAttachment.Src);
         Assert.Equal(123, storedAttachment.Size);
+        Assert.Equal(message.IsDeleted, entity.IsDeleted);
     }
 
     [Fact]
@@ -123,7 +132,8 @@ public sealed class MessageMapperTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
-            [fileAttachment]
+            [fileAttachment],
+            true
         ).Value;
         MessageEntity entity = _mapper.ToEntity(message);
         Assert.Equal(MessageKindEntity.File, entity.Kind);
@@ -133,6 +143,7 @@ public sealed class MessageMapperTests
         Assert.Equal(MessageAttachmentType.FILE, storedAttachment.Type);
         Assert.Equal("https://file", storedAttachment.Src);
         Assert.Equal(999, storedAttachment.Size);
+        Assert.Equal(message.IsDeleted, entity.IsDeleted);
     }
 
     [Fact]
@@ -149,5 +160,6 @@ public sealed class MessageMapperTests
         Assert.Contains("Unsupported message type", exception.Message);
     }
 
-    private sealed class FakeUnsupportedMessage(MessageId id, IChatId chatId, UserId from) : Message(id, chatId, from);
+    private sealed class FakeUnsupportedMessage(MessageId id, IChatId chatId, UserId from, bool isDeleted = false)
+        : Message(id, chatId, from, isDeleted);
 }

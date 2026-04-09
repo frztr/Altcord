@@ -22,7 +22,8 @@ public class TextMessage : Message
     /// <param name="chatId">Идентификатор чата</param>
     /// <param name="from">Идентификатор отправителя</param>
     /// <param name="text"><see cref="Text">Текст сообщения</see></param>
-    private TextMessage(MessageId id, IChatId chatId, UserId from, string text) : base(id, chatId, from)
+    /// <param name="isDeleted">удалено ли сообщение</param>
+    private TextMessage(MessageId id, IChatId chatId, UserId from, string text, bool isDeleted) : base(id, chatId, from, isDeleted)
     {
         Text = text;
     }
@@ -64,12 +65,14 @@ public class TextMessage : Message
     /// <param name="chatId">Идентификатор чата</param>
     /// <param name="from">Идентификатор отправителя</param>
     /// <param name="text">Текст сообщения</param>
+    /// <param name="isDeleted">удалено ли сообщение</param>
     /// <returns>Результат создания текстового сообщения</returns>
     public static Result<TextMessage> Create(
         MessageId id,
         IChatId chatId,
         UserId from,
-        string text
+        string text,
+        bool isDeleted = false
     )
     {
         var result = new List<Func<Result>>
@@ -80,7 +83,7 @@ public class TextMessage : Message
         if (result.IsFailure)
             return Result<TextMessage>.Failure(result.Error);
 
-        var textMessage = new TextMessage(id, chatId, from, text);
+        var textMessage = new TextMessage(id, chatId, from, text, isDeleted);
         return Result<TextMessage>.Success(textMessage);
     }
 }

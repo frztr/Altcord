@@ -14,7 +14,7 @@ public abstract class AttachmentMessage : Message
     /// Вложения
     /// </summary>
     public List<MessageAttachment> Attachments { get; }
-    
+
     /// <summary>
     /// Конструктор для создания сообщения
     /// </summary>
@@ -22,12 +22,13 @@ public abstract class AttachmentMessage : Message
     /// <param name="chatId">Идентификатор чата</param>
     /// <param name="from">Идентификатор сообщения</param>
     /// <param name="attachments">Идентификатор сообщения</param>
-    protected AttachmentMessage(MessageId id, IChatId chatId, UserId from, List<MessageAttachment> attachments) : base(
-        id, chatId, from)
+    protected AttachmentMessage(MessageId id, IChatId chatId, UserId from, List<MessageAttachment> attachments,
+        bool isDeleted) : base(
+        id, chatId, from, isDeleted)
     {
         Attachments = attachments;
     }
-    
+
     /// <summary>
     /// Валидация вложений сообщения
     /// </summary>

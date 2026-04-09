@@ -58,12 +58,13 @@ public abstract class Message
     /// <param name="id"><see cref="Id">Идентификатор сообщения</see></param>
     /// <param name="chatId"><see cref="ChatId">Идентификатор чата</see></param>
     /// <param name="from"><see cref="From">Идентификатор отправителя</see></param>
-    protected Message(MessageId id, IChatId chatId, UserId from)
+    protected Message(MessageId id, IChatId chatId, UserId from, bool isDeleted)
     {
         Id = id;
         ChatId = chatId;
         From = from;
         DateTimeSent = DateTime.UtcNow;
+        IsDeleted = isDeleted;
     }
 
     /// <summary>

@@ -16,8 +16,7 @@ public sealed class GetServerQueryIntegrationTests(PostgresFixture postgresFixtu
     [Fact]
     public async Task MediatorReturnsServerWithChannelsAndVisibleVoiceClients()
     {
-        UserId actorId = GetService<ICurrentUser>().GetRequiredUserId();
-        UserId ownerId = actorId;
+        UserId ownerId = GetService<ICurrentUser>().GetRequiredUserId();
         UserId clientUserId = new(Guid.NewGuid());
         ServerId serverId = new(Guid.NewGuid());
         Guid textChannelId = Guid.NewGuid();
@@ -67,11 +66,6 @@ public sealed class GetServerQueryIntegrationTests(PostgresFixture postgresFixtu
             ServerId = serverId,
             Server = server
         };
-        voicePrivateAllowed.AllowedUsers.Add(new VoiceChannelAllowedUserEntity
-        {
-            VoiceChannelId = voicePrivateAllowedId,
-            UserId = actorId
-        });
         voicePrivateAllowed.ActiveClients.Add(new VoiceChannelClientEntity
         {
             VoiceChannelId = voicePrivateAllowedId,
@@ -139,6 +133,64 @@ public sealed class GetServerQueryIntegrationTests(PostgresFixture postgresFixtu
         VoiceChannelDetailsDto privateAllowedDto = dto.VoiceChannels.Single(x => x.Id == voicePrivateAllowedId);
         Assert.Single(privateAllowedDto.ActiveClients);
         VoiceChannelDetailsDto privateDeniedDto = dto.VoiceChannels.Single(x => x.Id == voicePrivateDeniedId);
+        Assert.Single(privateDeniedDto.ActiveClients);
+    }
+
+    [Fact]
+    public async Task MediatorHidesClientsInPrivateVoiceChannelForNonOwnerWithoutAllow()
+    {
+        UserId actorId = GetService<ICurrentUser>().GetRequiredUserId();
+        UserId ownerId = new(Guid.NewGuid());
+        UserId clientUserId = new(Guid.NewGuid());
+        ServerId serverId = new(Guid.NewGuid());
+        Guid voicePrivateDeniedId = Guid.NewGuid();
+        ClientId privateDeniedClientId = new(Guid.NewGuid());
+        var owner = new UserEntity { Id = ownerId, Name = "owner", Avatar = "owner.png" };
+        owner.Servers.Add(new UserServerMembershipEntity { UserId = ownerId, ServerId = serverId });
+        var actor = new UserEntity { Id = actorId, Name = "actor", Avatar = "actor.png" };
+        actor.Servers.Add(new UserServerMembershipEntity { UserId = actorId, ServerId = serverId });
+        var clientUser = new UserEntity { Id = clientUserId, Name = "client", Avatar = "client.png" };
+        clientUser.Servers.Add(new UserServerMembershipEntity { UserId = clientUserId, ServerId = serverId });
+        var server = new ServerEntity
+        {
+            Id = serverId,
+            OwnerUserId = ownerId,
+            Name = "Guild"
+        };
+        var voicePrivateDenied = new VoiceChannelEntity
+        {
+            Id = voicePrivateDeniedId,
+            Name = "private-denied",
+            IsPrivate = true,
+            ServerId = serverId,
+            Server = server
+        };
+        voicePrivateDenied.ActiveClients.Add(new VoiceChannelClientEntity
+        {
+            VoiceChannelId = voicePrivateDeniedId,
+            ClientId = privateDeniedClientId,
+            UserId = clientUserId
+        });
+        Db.Users.Add(owner);
+        Db.Users.Add(actor);
+        Db.Users.Add(clientUser);
+        Db.Clients.Add(new ClientEntity
+        {
+            Id = privateDeniedClientId,
+            UserId = clientUserId,
+            CurrentVoiceChatKind = VoiceChatKindEntity.VoiceChannel,
+            CurrentVoiceChatId = voicePrivateDeniedId
+        });
+        server.VoiceChannels.Add(voicePrivateDenied);
+        Db.Servers.Add(server);
+        await Db.SaveChangesAsync();
+        Db.ChangeTracker.Clear();
+        Result<ServerDetailsDto> result = await Mediator.Send(
+            new GetServerQuery(serverId.Value),
+            TestContext.Current.CancellationToken);
+        Assert.True(result.IsSuccess);
+        VoiceChannelDetailsDto privateDeniedDto = result.Value.VoiceChannels
+            .Single(x => x.Id == voicePrivateDeniedId);
         Assert.Empty(privateDeniedDto.ActiveClients);
     }
 

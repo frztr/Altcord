@@ -43,15 +43,15 @@ public sealed class MessageMapper : IEntityMapper<Message, MessageEntity>
         return entity.Kind switch
         {
             MessageKindEntity.Text =>
-                TextMessage.Create(entity.Id, chatId, entity.FromUserId, entity.Text ?? string.Empty)
+                TextMessage.Create(entity.Id, chatId, entity.FromUserId, entity.Text ?? string.Empty, entity.IsDeleted)
                     .UnwrapOrThrow("TextMessage"),
             MessageKindEntity.Image =>
                 ImageMessage.Create(entity.Id, chatId, entity.FromUserId,
-                        entity.Attachments.Select(ToAttachmentDomain).ToList())
+                        entity.Attachments.Select(ToAttachmentDomain).ToList(), entity.IsDeleted)
                     .UnwrapOrThrow("ImageMessage"),
             MessageKindEntity.File =>
                 FileMessage.Create(entity.Id, chatId, entity.FromUserId,
-                        entity.Attachments.Select(ToAttachmentDomain).ToList())
+                        entity.Attachments.Select(ToAttachmentDomain).ToList(), entity.IsDeleted)
                     .UnwrapOrThrow("FileMessage"),
             _ => throw new NotSupportedException($"Unsupported message kind: {entity.Kind}")
         };

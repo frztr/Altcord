@@ -74,4 +74,46 @@ public sealed class ChatAuthServiceTests(
         Assert.True(result.IsFailure);
         Assert.Equal("Пользователь actor не имеет доступа к данному каналу.", result.Error);
     }
+    
+    [Fact]
+    public async Task AuthorizeReturnsSuccessForServerOwnerInPrivateChannelEvenIfNotAllowed()
+    {
+        UserId ownerId = new(Guid.NewGuid());
+        ServerId serverId = new(Guid.NewGuid());
+        User owner = User.Create(ownerId, "owner", servers: [serverId]).Value;
+        Server server = Server.Create(serverId, ownerId, "Guild").Value;
+        TextChannel channel = TextChannel.Create(
+            new TextChannelId(Guid.NewGuid()),
+            "private",
+            serverId,
+            isPrivate: true,
+            allowedUsers: [new UserId(Guid.NewGuid())]
+        ).Value;
+        UserRepoMock.Setup(x => x.GetById(ownerId)).Returns(owner);
+        ServerRepoMock.Setup(x => x.GetById(serverId)).Returns(server);
+        Result result = await ChatAuthService.Authorize(channel, ownerId, CancellationToken.None);
+        Assert.True(result.IsSuccess);
+    }
+    
+    [Fact]
+    public async Task AuthorizeReturnsFailureForServerMemberInPrivateChannelWhenNotAllowed()
+    {
+        UserId ownerId = new(Guid.NewGuid());
+        UserId memberId = new(Guid.NewGuid());
+        ServerId serverId = new(Guid.NewGuid());
+        User member = User.Create(memberId, "member", servers: [serverId]).Value;
+        Server server = Server.Create(serverId, ownerId, "Guild").Value;
+        TextChannel channel = TextChannel.Create(
+            new TextChannelId(Guid.NewGuid()),
+            "private",
+            serverId,
+            isPrivate: true,
+            allowedUsers: [new UserId(Guid.NewGuid())]
+        ).Value;
+        UserRepoMock.Setup(x => x.GetById(memberId)).Returns(member);
+        ServerRepoMock.Setup(x => x.GetById(serverId)).Returns(server);
+        Result result = await ChatAuthService.Authorize(channel, memberId, CancellationToken.None);
+        Assert.True(result.IsFailure);
+        Assert.Equal("Пользователь member не имеет доступа к данному каналу.", result.Error);
+    }
 }
