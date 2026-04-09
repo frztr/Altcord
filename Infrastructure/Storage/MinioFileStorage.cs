@@ -51,10 +51,7 @@ public sealed class MinioFileStorage(IAmazonS3 s3, IOptions<MinioStorageOptions>
                 throw new InvalidOperationException($"File is too large. Max allowed is {options.MaxFileBytes} bytes.");
         }
         StoredFileKind kind = ResolveKind(contentType, originalFileName);
-        string src = string.IsNullOrWhiteSpace(options.PublicBaseUrl)
-            ? objectKey
-            : $"{options.PublicBaseUrl.TrimEnd('/')}/{objectKey}";
-        return new StoredFile(src, size, contentType, kind);
+        return new StoredFile(objectKey, size, contentType, kind);
     }
     private async Task EnsureBucketExists(CancellationToken ct)
     {

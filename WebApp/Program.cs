@@ -119,7 +119,6 @@ builder.Services.AddScoped<IChatAuthService, ChatAuthService>();
 builder.Services.AddScoped<IChatTargetResolver, ChatTargetResolver>();
 builder.Services.AddScoped<IInviteLinkRepository, InviteLinkRepository>();
 builder.Services.AddScoped<InviteLinkService>();
-builder.Services.AddScoped<IFileUrlSigner, MinioFileUrlSigner>();
 
 const string corsPolicy = "cors";
 string rawOrigins = builder.Configuration["CORS_ALLOW_ORIGINS"] ?? string.Empty;
@@ -212,15 +211,16 @@ builder.Services.AddOptions<MinioStorageOptions>()
 builder.Services.AddSingleton<IAmazonS3>(sp =>
 {
     var opts = sp.GetRequiredService<IOptions<MinioStorageOptions>>().Value;
-    var config = new AmazonS3Config
-    {
-        ServiceURL = opts.Endpoint,
-        ForcePathStyle = opts.ForcePathStyle,
-        AuthenticationRegion = opts.Region
-    };
-    var creds = new BasicAWSCredentials(opts.AccessKey, opts.SecretKey);
-    return new AmazonS3Client(creds, config);
+    return MinioS3ClientFactory.Create(opts, opts.Endpoint);
 });
+
+builder.Services.AddScoped<IFileUrlSigner>(sp =>
+{
+    var opts = sp.GetRequiredService<IOptions<MinioStorageOptions>>().Value;
+    var signingClient = MinioS3ClientFactory.Create(opts, opts.EffectiveSigningEndpoint);
+    return new MinioFileUrlSigner(signingClient, sp.GetRequiredService<IOptions<MinioStorageOptions>>());
+});
+
 builder.Services.AddScoped<IFileStorage, MinioFileStorage>();
 
 builder.Services.AddControllers();

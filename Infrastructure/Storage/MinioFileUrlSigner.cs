@@ -17,7 +17,7 @@ public sealed class MinioFileUrlSigner(
         if (string.IsNullOrWhiteSpace(objectKey))
             throw new ArgumentException("Object key is required.", nameof(objectKey));
         
-        var endpointUri = new Uri(_options.Endpoint);
+        var endpointUri = new Uri(_options.EffectiveSigningEndpoint);
         
         var req = new GetPreSignedUrlRequest
         {
