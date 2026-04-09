@@ -9,6 +9,7 @@ using Domain.Services.ChannelAuth;
 using Domain.Services.ChannelManagement;
 using Domain.Services.Chat;
 using Domain.Services.Friendship;
+using Domain.Services.InviteLink;
 using Domain.Services.ServerAuth;
 using Domain.Services.ServerManagement;
 using Domain.Services.VoiceChannelConnection;
@@ -44,6 +45,7 @@ public static class TestServiceCollectionExtensions
         services.AddScoped<GroupMapper>();
         services.AddScoped<MessageMapper>();
         services.AddScoped<CallMapper>();
+        services.AddScoped<InviteLinkMapper>();
         return services;
     }
 
@@ -72,6 +74,8 @@ public static class TestServiceCollectionExtensions
         services.AddScoped<VoiceChatConnectionService>();
         services.AddScoped<IClientRepository, ClientRepository>();
         services.AddScoped<IServerMembershipUserIdBatchReader, ServerRepository>();
+        services.AddScoped<IInviteLinkRepository, InviteLinkRepository>();
+        services.AddScoped<InviteLinkService>();
         return services;
     }
 

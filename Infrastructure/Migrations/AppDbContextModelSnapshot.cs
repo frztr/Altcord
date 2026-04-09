@@ -143,6 +143,8 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ServerId");
+
                     b.ToTable("invite_links", (string)null);
                 });
 
@@ -446,6 +448,15 @@ namespace Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.InviteLinkEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Persistence.Entities.ServerEntity", null)
+                        .WithMany()
+                        .HasForeignKey("ServerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.MessageAttachmentEntity", b =>

@@ -1,3 +1,4 @@
+using ApplicationLayer.InviteLinks.Create;
 using ApplicationLayer.Server.Create;
 using ApplicationLayer.Server.Delete;
 using ApplicationLayer.Server.Get;
@@ -39,6 +40,19 @@ public sealed class ServersController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> Get(Guid id, CancellationToken ct)
     {
         Result<ServerDetailsDto> result = await mediator.Send(new GetServerQuery(id), ct);
+        if (result.IsSuccess)
+            return Ok(result.Value);
+        return BadRequest(new { error = result.Error });
+    }
+
+    public sealed record CreateInviteLinkRequest(Guid ServerId, DateTime? Expired);
+
+    [HttpPost("createInviteLink")]
+    public async Task<IActionResult> CreateInviteLink([FromBody] CreateInviteLinkRequest body, CancellationToken ct)
+    {
+        Result<CreatedInviteLinkDto> result = await mediator.Send(
+            new CreateInviteLinkCommand(body.ServerId, body.Expired),
+            ct);
         if (result.IsSuccess)
             return Ok(result.Value);
         return BadRequest(new { error = result.Error });

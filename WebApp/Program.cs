@@ -19,6 +19,7 @@ using Domain.Services.ChannelAuth;
 using Domain.Services.ChannelManagement;
 using Domain.Services.Chat;
 using Domain.Services.Friendship;
+using Domain.Services.InviteLink;
 using Domain.Services.ServerAuth;
 using Domain.Services.ServerManagement;
 using Domain.Services.VoiceChannelConnection;
@@ -115,6 +116,8 @@ builder.Services.AddScoped<IMessageRepository, MessageRepository>();
 builder.Services.AddScoped<IClientRepository, ClientRepository>();
 builder.Services.AddScoped<IChatAuthService, ChatAuthService>();
 builder.Services.AddScoped<IChatTargetResolver, ChatTargetResolver>();
+builder.Services.AddScoped<IInviteLinkRepository, InviteLinkRepository>();
+builder.Services.AddScoped<InviteLinkService>();
 
 const string corsPolicy = "cors";
 string rawOrigins = builder.Configuration["CORS_ALLOW_ORIGINS"] ?? string.Empty;

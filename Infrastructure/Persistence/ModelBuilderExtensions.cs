@@ -204,7 +204,7 @@ internal static class ModelBuilderExtensions
         attachment.Property(x => x.MessageId).HasConversion(IdConverter(g => new MessageId(g)));
         attachment.Property(x => x.Type).HasConversion<int>();
         attachment.Property(x => x.Src).HasMaxLength(2048).IsRequired();
-        
+
         attachment.HasOne<MessageEntity>()
             .WithMany(x => x.Attachments)
             .HasForeignKey(x => x.MessageId)
@@ -219,6 +219,11 @@ internal static class ModelBuilderExtensions
         invite.HasKey(x => x.Id);
         invite.Property(x => x.Id).HasConversion(IdConverter(g => new InviteLinkId(g))).ValueGeneratedNever();
         invite.Property(x => x.ServerId).HasConversion(IdConverter(g => new ServerId(g)));
+        invite.HasOne<ServerEntity>()
+            .WithMany()
+            .HasForeignKey(x => x.ServerId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
     }
 
     internal static void ConfigureAuth(this ModelBuilder mb)
