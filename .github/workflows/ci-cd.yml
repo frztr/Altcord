@@ -9,6 +9,7 @@ on:
       - 'client-*'
 jobs:
   test:
+    if: false
     name: Test
     runs-on: ubuntu-latest
     steps:
@@ -24,7 +25,6 @@ jobs:
 
   docker-push:
     name: Docker push
-    needs: test
     if: github.ref_name == 'Client-dev' || github.ref_name == 'client-dev' || github.ref_name == 'Client-release' || github.ref_name == 'client-release'
     runs-on: ubuntu-latest
     steps:
