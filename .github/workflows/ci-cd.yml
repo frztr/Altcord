@@ -54,13 +54,13 @@ jobs:
       - uses: appleboy/ssh-action@v1.2.0
         env:
           WEBAPP_IMAGE: ${{ env.REGISTRY }}/${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.DOCKER_IMAGE_CLIENT }}:dev
-          NEXT_PUBLIC_API_BASE_URL: ${{ secrets.NEXT_PUBLIC_API_BASE_URL }}
+          API_BASE_URL: ${{ secrets.NEXT_PUBLIC_API_BASE_URL }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_TEST_PORT }}
         with:
           host: ${{ secrets.DEPLOY_TEST_HOST }}
           username: ${{ secrets.DEPLOY_TEST_USER }}
           key: ${{ secrets.DEPLOY_TEST_SSH_KEY }}
-          envs: NEXT_PUBLIC_API_BASE_URL, WEBAPP_IMAGE, DEPLOY_PORT
+          envs: API_BASE_URL, WEBAPP_IMAGE, DEPLOY_PORT
           script: ${{ secrets.DEPLOY_TEST_COMMAND }}
   deploy-prod:
     name: Deploy prod
@@ -72,11 +72,11 @@ jobs:
       - uses: appleboy/ssh-action@v1.2.0
         env:
           WEBAPP_IMAGE: ${{ env.REGISTRY }}/${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.DOCKER_IMAGE_CLIENT }}:prod
-          NEXT_PUBLIC_API_BASE_URL: ${{ secrets.NEXT_PUBLIC_API_BASE_URL }}
+          API_BASE_URL: ${{ secrets.NEXT_PUBLIC_API_BASE_URL }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PROD_PORT }}
         with:
           host: ${{ secrets.DEPLOY_PROD_HOST }}
           username: ${{ secrets.DEPLOY_PROD_USER }}
           key: ${{ secrets.DEPLOY_PROD_SSH_KEY }}
-          envs: NEXT_PUBLIC_API_BASE_URL, WEBAPP_IMAGE, DEPLOY_PORT
+          envs: API_BASE_URL, WEBAPP_IMAGE, DEPLOY_PORT
           script: ${{ secrets.DEPLOY_PROD_COMMAND }}

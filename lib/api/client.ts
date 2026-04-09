@@ -1,8 +1,8 @@
-import { API_BASE_URL } from "../config"
+import { getApiBaseUrl } from "../config"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 
 function baseUrl(): string {
-  return API_BASE_URL.replace(/\/$/, "")
+  return getApiBaseUrl().replace(/\/$/, "")
 }
 
 function normalizePath(path: string): string {

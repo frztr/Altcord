@@ -3,7 +3,7 @@
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import { API_BASE_URL } from "../../../lib/config"
+import { getApiBaseUrl } from "@/lib/config"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
 
 type PlaceholderProps = { className: string }
@@ -36,8 +36,10 @@ export function HomePlaceholder({
             <p className="font-medium">Не удалось загрузить данные</p>
             <p className="mt-1 break-words text-destructive/90">{loadError}</p>
             <p className="mt-2 text-xs text-muted-foreground">
-              <code className="rounded bg-muted px-1">NEXT_PUBLIC_API_BASE_URL</code> ({" "}
-              <code className="rounded bg-muted px-1">{API_BASE_URL}</code>).
+              <code className="rounded bg-muted px-1">
+                NEXT_PUBLIC_API_BASE_URL
+              </code>{" "}
+              (<code className="rounded bg-muted px-1">{getApiBaseUrl()}</code>).
             </p>
             <Button
               type="button"

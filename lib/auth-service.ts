@@ -1,5 +1,5 @@
 import type { AuthPayload, AuthResult } from "@/app/custom/auth-type"
-import { API_BASE_URL } from "./config"
+import { getApiBaseUrl } from "./config"
 
 type AuthTokensResponse = {
   accessToken: string
@@ -8,7 +8,7 @@ type AuthTokensResponse = {
 }
 
 function authUrl(path: "login" | "signup"): string {
-  const base = API_BASE_URL.replace(/\/$/, "")
+  const base = getApiBaseUrl().replace(/\/$/, "")
   return `${base}/auth/${path}`
 }
 

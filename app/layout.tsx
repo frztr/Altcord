@@ -10,6 +10,11 @@ export const metadata: Metadata = {
   description: "Altcord",
 }
 
+const runtimeApiBase =
+  process.env.API_BASE_URL ??
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  "http://localhost:8080"
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -17,6 +22,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.__ALTORD_API_BASE__=${JSON.stringify(runtimeApiBase)};`,
+          }}
+        />
+      </head>
       <body className={inter.className}>
         <ThemeProvider
           attribute="class"
