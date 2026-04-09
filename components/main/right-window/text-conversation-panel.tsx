@@ -1,5 +1,7 @@
 "use client"
 
+import { randomUUID } from "@/lib/random-id"
+
 import { type DragEvent, useCallback, useState } from "react"
 
 import MessageInput from "@/components/chat/message-input"
@@ -111,7 +113,7 @@ export default function TextConversationPanel({
       writeStoredMessages(targetChatId, [
         ...targetCached,
         {
-          id: `local-forward-${crypto.randomUUID()}`,
+          id: `local-forward-${randomUUID()}`,
           author: selfName,
           text: forwardMessage.text,
           time: formatTime(new Date()),

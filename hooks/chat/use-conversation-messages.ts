@@ -9,6 +9,8 @@ import { useWorkspaceStore } from "../workspace/workspace-store"
 import { formatTime, mapHistoryMessage, parseReplyPayload } from "@/hooks/chat/message-utils"
 import { fileIsAudio, fileIsImage } from "@/lib/chat/attachment-utils"
 
+import { randomUUID } from "@/lib/random-id"
+
 type ReachTopMeta = { prevScrollHeight: number; prevScrollTop: number }
 
 type UseConversationMessagesParams = {
@@ -143,7 +145,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
   const handleSend = useCallback(async (text: string, files: File[] = []) => {
     setSending(true)
     setAutoScrollToBottom(true)
-    const localId = `local-${crypto.randomUUID()}`
+    const localId = `local-${randomUUID()}`
     const now = new Date()
     const hasText = text.trim().length > 0
     const fileAttachments =
