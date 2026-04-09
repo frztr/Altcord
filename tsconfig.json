@@ -18,7 +18,7 @@
         "name": "next"
       }
     ],
-    "baseUrl": ".",
+    "baseUrl": "./Altcord-Client-dev",
     "paths": {
       "@/*": ["./*"]
     }
