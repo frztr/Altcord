@@ -83,6 +83,7 @@ builder.Services.AddScoped<DialogueMapper>();
 builder.Services.AddScoped<GroupMapper>();
 builder.Services.AddScoped<MessageMapper>();
 builder.Services.AddScoped<CallMapper>();
+builder.Services.AddScoped<InviteLinkMapper>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IServerRepository, ServerRepository>();
 builder.Services.AddScoped<IChatRepository, ChatRepository>();

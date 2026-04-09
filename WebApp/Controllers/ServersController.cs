@@ -2,6 +2,7 @@ using ApplicationLayer.InviteLinks.Create;
 using ApplicationLayer.Server.Create;
 using ApplicationLayer.Server.Delete;
 using ApplicationLayer.Server.Get;
+using ApplicationLayer.Server.JoinByLink;
 using Domain.Utils;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -55,6 +56,17 @@ public sealed class ServersController(IMediator mediator) : ControllerBase
             ct);
         if (result.IsSuccess)
             return Ok(result.Value);
+        return BadRequest(new { error = result.Error });
+    }
+
+    public sealed record JoinByLinkRequest(Guid InviteLinkId);
+
+    [HttpPost("joinByLink")]
+    public async Task<IActionResult> JoinByLink([FromBody] JoinByLinkRequest body, CancellationToken ct)
+    {
+        Result result = await mediator.Send(new JoinServerByLinkCommand(body.InviteLinkId), ct);
+        if (result.IsSuccess)
+            return Ok();
         return BadRequest(new { error = result.Error });
     }
 }
