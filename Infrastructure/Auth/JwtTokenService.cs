@@ -13,14 +13,21 @@ namespace Infrastructure.Auth;
 public sealed class JwtTokenService : ITokenService
 {
     private readonly JwtOptions options;
+
     public JwtTokenService(IOptions<JwtOptions> options)
     {
         this.options = options.Value;
     }
+
     public AuthTokensDto CreateTokens(UserId userId)
     {
         DateTime now = DateTime.UtcNow;
-        DateTime accessExpiresAt = now.AddMinutes(options.AccessTokenMinutes);
+        DateTime? accessExpiresAt = null;
+        if (options.AccessTokenMinutes > 0)
+        {
+            accessExpiresAt = now.AddMinutes(options.AccessTokenMinutes);
+        }
+
         Claim[] claims =
         [
             new Claim(JwtRegisteredClaimNames.Sub, userId.Value.ToString()),
@@ -35,10 +42,12 @@ public sealed class JwtTokenService : ITokenService
             notBefore: now,
             expires: accessExpiresAt,
             signingCredentials: creds);
+
         string accessToken = new JwtSecurityTokenHandler().WriteToken(token);
         string refreshToken = GenerateRefreshToken();
         return new AuthTokensDto(accessToken, refreshToken, accessExpiresAt);
     }
+
     private static string GenerateRefreshToken()
     {
         byte[] bytes = RandomNumberGenerator.GetBytes(64);
