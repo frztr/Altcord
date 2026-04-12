@@ -73,6 +73,13 @@ public sealed class ServerRepository(AppDbContext db, ServerMapper serverMapper)
     public long GetMemberCount(ServerId serverId) =>
         db.Set<UserServerMembershipEntity>().LongCount(e => e.ServerId == serverId);
 
+    public async Task<IReadOnlyList<UserId>> GetMemberUserIdsAsync(ServerId serverId, CancellationToken ct) =>
+        await db.Set<UserServerMembershipEntity>()
+            .AsNoTracking()
+            .Where(m => m.ServerId == serverId)
+            .Select(m => m.UserId)
+            .ToListAsync(ct);
+
     public async Task<IReadOnlyList<UserId>> GetNextMemberUserIdsAsync(ServerId serverId, int batchSize,
         CancellationToken cancellationToken = default) => await db.Set<UserServerMembershipEntity>()
         .AsNoTracking()

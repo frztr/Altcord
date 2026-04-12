@@ -1,4 +1,5 @@
 using Domain.Aggregates.Server;
+using Domain.Aggregates.User;
 
 namespace Domain.Services;
 
@@ -13,4 +14,7 @@ public interface IServerMembershipService
     /// <param name="serverId">идентификатор сервера</param>
     /// <returns>кол-во пользователей</returns>
     public long GetMemberCount(ServerId serverId);
+
+    Task<IReadOnlyList<UserId>> GetMemberUserIdsAsync(ServerId serverId, CancellationToken ct);
+
 }

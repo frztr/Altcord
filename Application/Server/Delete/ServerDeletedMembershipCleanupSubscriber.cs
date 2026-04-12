@@ -7,8 +7,9 @@ public sealed class ServerDeletedMembershipCleanupSubscriber(
     IServerMembershipCleanupRunner cleanupRunner
 ) : ISubscriber<ServerDeletedEvent>
 {
-    public void Handle(ServerDeletedEvent @event)
+    public Task Handle(ServerDeletedEvent @event)
     {
         cleanupRunner.Start(@event.ServerId);
+        return Task.CompletedTask;
     }
 }

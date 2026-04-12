@@ -1,4 +1,3 @@
-using Domain;
 using Domain.Aggregates.Chat;
 using Domain.Aggregates.Message;
 using Domain.Aggregates.Server;
@@ -7,24 +6,25 @@ using Domain.Aggregates.User;
 using Domain.Repositories;
 using Domain.Services.Chat;
 using Domain.Utils;
-using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Xunit.Microsoft.DependencyInjection.Abstracts;
 using Xunit.Microsoft.DependencyInjection.Attributes;
 
 namespace DomainTests.Entities.Chat;
 
 [Trait("Category", "ChatTests")]
-public class ChatTests
+public class ChatTests : TestBedWithDI<TestFixture>
 {
-    private ChatService chatService;
-    
-    public ChatTests()
+    public ChatTests(ITestOutputHelper testOutputHelper, TestFixture fixture) : base(testOutputHelper, fixture)
     {
-        var messageRepository = new Mock<IMessageRepository>();
-        chatService = new ChatService(messageRepository.Object);
-
-        messageRepository.Setup(x => x.GetNextId()).Returns(new MessageId(Guid.NewGuid()));
+        MessageRepositoryMock
+            .Setup(x => x.GetNextId())
+            .Returns(() => new MessageId(Guid.NewGuid()));
     }
+
+    [Inject] private ChatService ChatService { get; set; } = null!;
+
+    [Inject] private Mock<IMessageRepository> MessageRepositoryMock { get; set; } = null!;
 
     private IChat GetChat()
     {
@@ -42,7 +42,7 @@ public class ChatTests
     {
         IChat chat = GetChat();
         UserId userId = new UserId(Guid.NewGuid());
-        Result<List<IResult<Message>>> result = chatService.AddMessagesToChat(userId, chat);
+        Result<List<IResult<Message>>> result = ChatService.AddMessagesToChat(userId, chat);
         Assert.True(result.IsFailure);
         Assert.Equal("Сообщение не может быть пустым.", result.Error);
     }
@@ -54,7 +54,7 @@ public class ChatTests
         UserId userId = new UserId(Guid.NewGuid());
         List<MessageAttachment> attachments = new List<MessageAttachment>();
 
-        Result<List<IResult<Message>>> addMessagesResult = chatService.AddMessagesToChat(
+        Result<List<IResult<Message>>> addMessagesResult = ChatService.AddMessagesToChat(
             userId,
             chat,
             "",
@@ -82,7 +82,7 @@ public class ChatTests
             1
         ).Value, 11));
 
-        Result<List<IResult<Message>>> messageResults = chatService.AddMessagesToChat(
+        Result<List<IResult<Message>>> messageResults = ChatService.AddMessagesToChat(
             userId,
             chat,
             "text",
@@ -90,11 +90,6 @@ public class ChatTests
         );
         Assert.True(messageResults.IsSuccess);
         Assert.Equal(6, messageResults.Value.Count);
-    }
-
-    private List<Message> GetMessageFromResultList(Result<List<IResult<Message>>> result)
-    {
-        return result.Value.Select(x => x.Value).ToList();
     }
 
     [Fact]
@@ -106,23 +101,23 @@ public class ChatTests
         messageRepo.Setup(x => x.GetNextId()).Returns(() => new MessageId(Guid.NewGuid())
         );
 
-        Result<List<IResult<Message>>> chatMessagesResult = chatService.AddMessagesToChat(
+        Result<List<IResult<Message>>> chatMessagesResult = ChatService.AddMessagesToChat(
             userId,
             chat,
             "Hello",
-            new List<MessageAttachment>()
-            {
+            [
                 MessageAttachment.Create(
                     MessageAttachmentType.IMAGE,
                     "img.jpg",
                     10
                 ).Value,
+
                 MessageAttachment.Create(
                     MessageAttachmentType.FILE,
                     "file.txt",
                     20
                 ).Value
-            }
+            ]
         );
 
         Assert.True(chatMessagesResult.IsSuccess);

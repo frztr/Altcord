@@ -8,5 +8,5 @@ namespace Domain;
 /// <typeparam name="T">тип события</typeparam>
 public interface ISubscriber<in T> where T : IDomainEvent
 {
-    public void Handle(T @event);
+    public Task Handle(T @event);
 }

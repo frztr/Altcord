@@ -1,12 +1,17 @@
+using System.Threading.Channels;
 using ApplicationLayer.Chat.Auth;
 using ApplicationLayer.Chat.Services;
 using ApplicationLayer.DomainEvents;
 using ApplicationLayer.Files;
 using ApplicationLayer.Server.Delete;
+using ApplicationLayer.Socket.Abstractions;
+using ApplicationLayer.Socket.ChatMessageSentPublishing;
 using Domain;
+using Domain.Events.Chat;
 using Domain.Events.Server;
 using Infrastructure.Background;
 using Infrastructure.Persistence;
+using Infrastructure.Realtime;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Testing.DependencyInjection;
@@ -39,9 +44,12 @@ public abstract class ApplicationIntegrationTestBase(PostgresFixture postgresFix
         services.AddScoped<IChatAuthService, ChatAuthService>();
         services.AddScoped<IChatTargetResolver, ChatTargetResolver>();
         services.AddScoped<IFileUrlSigner, TestFileUrlSigner>();
-
+        services.AddSingleton(Channel.CreateUnbounded<ChatMessageNotification>());
+        services.AddScoped<IChatRecipientsResolver, ChatRecipientsResolver>();
+        services.AddScoped<ISubscriber<ChatMessageSentEvent>, ChatMessageSentEventSubscriber>();
+        services.AddSingleton<ISocketSessionService, InMemorySocketSessionService>();
     }
-    
+
     private sealed class TestFileUrlSigner : IFileUrlSigner
     {
         public Task<string> GetReadUrlAsync(string objectKey, CancellationToken ct)

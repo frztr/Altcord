@@ -1,20 +1,15 @@
 using Domain.Aggregates.Chat;
-using Domain.Aggregates.Message;
 using Domain.Aggregates.User;
+using Domain.Services.Chat;
 
 namespace Domain.Events.Chat;
 
-/// <summary>
-/// Событие отправки сообщения в чат
-/// </summary>
-/// <param name="ChatId">идентификатор чата</param>
-/// <param name="UserId">идентификатор пользователя</param>
-/// <param name="Text">текст сообщения</param>
-/// <param name="Attachments">список вложений</param>
-public record ChatMessageSentEvent(
+public sealed record ChatMessageSentEvent(
     IChatId ChatId,
     UserId UserId,
-    string Text = "",
-    List<MessageAttachment>? Attachments = null) : IDomainEvent
-{
-}
+    Guid MessageId,
+    DateTime DateTimeSent,
+    string Kind,
+    string? Text,
+    IReadOnlyList<ChatMessageSentEventAttachment> Attachments
+) : IDomainEvent;

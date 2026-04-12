@@ -21,7 +21,7 @@ public sealed class DomainEventDispatchBehavior<TRequest, TResponse>(
             return response;
         if (!ShouldDispatchSubscribers(response))
             return response;
-        dispatcher.DispatchAll(events);
+        await dispatcher.DispatchAll(events);
         return response;
     }
     

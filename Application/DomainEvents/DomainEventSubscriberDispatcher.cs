@@ -12,62 +12,62 @@ namespace ApplicationLayer.DomainEvents;
 
 public sealed class DomainEventSubscriberDispatcher(IServiceProvider services)
 {
-    public void DispatchAll(IReadOnlyList<IDomainEvent> events)
+    public async Task DispatchAll(IReadOnlyList<IDomainEvent> events)
     {
         foreach (IDomainEvent e in events)
-            Dispatch(e);
+            await Dispatch(e);
     }
-    private void Dispatch(IDomainEvent e)
+    private async Task Dispatch(IDomainEvent e)
     {
         switch (e)
         {
             case FriendRequestStatusChanged ev:
-                InvokeHandlers(ev);
+                await InvokeHandlers(ev);
                 break;
             case UserLeftServerEvent ev:
-                InvokeHandlers(ev);
+                await InvokeHandlers(ev);
                 break;
             case UserJoinedServerEvent ev:
-                InvokeHandlers(ev);
+                await InvokeHandlers(ev);
                 break;
             case ServerDeletedEvent ev:
-                InvokeHandlers(ev);
+                await InvokeHandlers(ev);
                 break;
             case MessageDeletedEvent ev:
-                InvokeHandlers(ev);
+                await InvokeHandlers(ev);
                 break;
             case MessageSentEvent ev:
-                InvokeHandlers(ev);
+                await InvokeHandlers(ev);
                 break;
             case ChatMessageSentEvent ev:
-                InvokeHandlers(ev);
+                await InvokeHandlers(ev);
                 break;
             case ChatDestroyEvent ev:
-                InvokeHandlers(ev);
+                await InvokeHandlers(ev);
                 break;
             case TextChannelDeletedEvent ev:
-                InvokeHandlers(ev);
+                await InvokeHandlers(ev);
                 break;
             case VoiceChannelDeletedEvent ev:
-                InvokeHandlers(ev);
+                await InvokeHandlers(ev);
                 break;
             case VoiceChatConnectionStateEvent ev:
-                InvokeHandlers(ev);
+                await InvokeHandlers(ev);
                 break;
             case VoiceChannelUserConnectedEvent ev:
-                InvokeHandlers(ev);
+                await InvokeHandlers(ev);
                 break;
             case VoiceChannelUserDisconnectedEvent ev:
-                InvokeHandlers(ev);
+                await InvokeHandlers(ev);
                 break;
             default:
                 throw new InvalidOperationException(
                     $"No dispatch branch for domain event type {e.GetType().FullName}.");
         }
     }
-    private void InvokeHandlers<T>(T @event) where T : IDomainEvent
+    private async Task InvokeHandlers<T>(T @event) where T : IDomainEvent
     {
-        foreach (ISubscriber<T> subscriber in services.GetServices<ISubscriber<T>>())
-            subscriber.Handle(@event);
+        IEnumerable<ISubscriber<T>> subscribers = services.GetServices<ISubscriber<T>>();
+        await Task.WhenAll(subscribers.Select(s => s.Handle(@event)));
     }
 }

@@ -1,18 +1,17 @@
 using Domain.Aggregates.Chat;
 using Domain.Aggregates.Message;
 using Domain.Aggregates.User;
-using Domain.Events.Message;
+using Domain.Events.Chat;
 using Domain.Repositories;
 using Domain.Specifications;
 using Domain.Utils;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Domain.Services.Chat;
 
 /// <summary>
 /// Сервис для управления чатами
 /// </summary>
-public class ChatService(IMessageRepository messageRepository)
+public class ChatService(IMessageRepository messageRepository, IDomainEventSink domainEventSink)
 {
     /// <summary>
     /// Добавление сообщений в чат
@@ -26,69 +25,126 @@ public class ChatService(IMessageRepository messageRepository)
         List<MessageAttachment>? attachments = null)
     {
         ArgumentNullException.ThrowIfNull(chat);
-        var messageResults = new List<IResult<Message>>();
-        if (!string.IsNullOrEmpty(text))
+
+        List<IResult<Message>> messageResults = [];
+
+        if (!string.IsNullOrWhiteSpace(text))
         {
-            var result = TextMessage.Create(
+            IResult<TextMessage> createTextResult = TextMessage.Create(
                 messageRepository.GetNextId(),
                 chat.ChatId,
                 from,
                 text
             );
 
-            messageResults.Add(result);
+            messageResults.Add(createTextResult);
+
+            if (createTextResult.IsSuccess)
+            {
+                domainEventSink.Enqueue(ToSentEvent(createTextResult.Value));
+            }
         }
 
-        if (attachments != null)
+        if (attachments is not null)
         {
-            var images = attachments.Where(x => x.Type == MessageAttachmentType.IMAGE).ToList();
-            var files = attachments.Where(x => x.Type == MessageAttachmentType.FILE).ToList();
+            List<MessageAttachment> images = attachments.Where(x => x.Type == MessageAttachmentType.IMAGE).ToList();
+            List<MessageAttachment> files = attachments.Where(x => x.Type == MessageAttachmentType.FILE).ToList();
 
             while (images.Count > 0)
             {
-                var first_images = images.Take(10).ToList();
-                first_images.ForEach(x => images.Remove(x));
+                List<MessageAttachment> firstImages = images.Take(10).ToList();
+                firstImages.ForEach(x => images.Remove(x));
 
-                var createImageMessageResult = ImageMessage.Create(
+                IResult<ImageMessage> createImageResult = ImageMessage.Create(
                     messageRepository.GetNextId(),
                     chat.ChatId,
                     from,
-                    first_images
+                    firstImages
                 );
-                if (createImageMessageResult.IsFailure)
-                {
-                    messageResults.Add(createImageMessageResult);
-                    continue;
-                }
 
-                var _event = new MessageSentEvent(chat.ChatId, from, first_images);
-                messageResults.Add(
-                    createImageMessageResult
-                );
+                messageResults.Add(createImageResult);
+
+                if (createImageResult.IsSuccess)
+                {
+                    domainEventSink.Enqueue(ToSentEvent(createImageResult.Value));
+                }
             }
 
             while (files.Count > 0)
             {
-                var first_files = files.Take(5).ToList();
-                first_files.ForEach(x => files.Remove(x));
+                List<MessageAttachment> firstFiles = files.Take(5).ToList();
+                firstFiles.ForEach(x => files.Remove(x));
 
-                var createFileMessageResult = FileMessage.Create(
+                IResult<FileMessage> createFileResult = FileMessage.Create(
                     messageRepository.GetNextId(),
                     chat.ChatId,
                     from,
-                    first_files
+                    firstFiles
                 );
-                messageResults.Add(
-                    createFileMessageResult
-                );
+
+                messageResults.Add(createFileResult);
+
+                if (createFileResult.IsSuccess)
+                {
+                    domainEventSink.Enqueue(ToSentEvent(createFileResult.Value));
+                }
             }
         }
 
-        var notEmptyCollection = new NotEmptyCollectionSpecification("Сообщение").Validate(messageResults
-            .Where(result => result.IsSuccess)
-            .ToList());
+        Result notEmptyCollection = new NotEmptyCollectionSpecification("Сообщение")
+            .Validate(messageResults.Where(r => r.IsSuccess).ToList());
+
         if (notEmptyCollection.IsFailure)
             return Result<List<IResult<Message>>>.Failure(notEmptyCollection.Error);
+
         return Result<List<IResult<Message>>>.Success(messageResults);
+    }
+
+    private ChatMessageSentEvent ToSentEvent(Message message)
+    {
+        DateTime sentAt = message.DateTimeSent ?? DateTime.UtcNow;
+
+        return message switch
+        {
+            TextMessage m => new ChatMessageSentEvent(
+                message.ChatId,
+                message.From,
+                MessageId: m.Id.Value,
+                DateTimeSent: sentAt,
+                Kind: "text",
+                Text: m.Text,
+                Attachments: []),
+
+            ImageMessage m => new ChatMessageSentEvent(
+                message.ChatId,
+                message.From,
+                MessageId: m.Id.Value,
+                DateTimeSent: sentAt,
+                Kind: "image",
+                Text: null,
+                Attachments: MapAttachments(m.Attachments)),
+
+            FileMessage m => new ChatMessageSentEvent(
+                message.ChatId,
+                message.From,
+                MessageId: m.Id.Value,
+                DateTimeSent: sentAt,
+                Kind: "file",
+                Text: null,
+                Attachments: MapAttachments(m.Attachments)),
+
+            _ => throw new InvalidOperationException($"Unsupported message type: {message.GetType().Name}")
+        };
+    }
+
+    private IReadOnlyList<ChatMessageSentEventAttachment> MapAttachments(
+        IReadOnlyCollection<MessageAttachment> attachments)
+    {
+        return attachments
+            .Select(a => new ChatMessageSentEventAttachment(
+                Type: a.Type == MessageAttachmentType.IMAGE ? "image" : "file",
+                Src: a.Src,
+                Size: a.Size))
+            .ToList();
     }
 }
