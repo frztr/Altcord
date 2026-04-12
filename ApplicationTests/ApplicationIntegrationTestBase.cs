@@ -6,7 +6,7 @@ using ApplicationLayer.Files;
 using ApplicationLayer.Server.Delete;
 using ApplicationLayer.Socket.Abstractions;
 using ApplicationLayer.Socket.ChatMessageSentPublishing;
-using ApplicationLayer.Socket.Friends.Request.Accepted;
+using ApplicationLayer.Socket.Friends.Request;
 using ApplicationTests.Socket;
 using Domain;
 using Domain.Events.Chat;

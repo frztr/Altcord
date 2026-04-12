@@ -1,5 +1,6 @@
 using ApplicationLayer.Auth;
 using ApplicationLayer.Common;
+using ApplicationLayer.DTO;
 using Domain.Aggregates.User;
 using Domain.Errors;
 using Domain.Repositories;

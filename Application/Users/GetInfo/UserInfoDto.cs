@@ -1,3 +1,5 @@
+using ApplicationLayer.DTO;
+
 namespace ApplicationLayer.Users.GetInfo;
 
 public sealed record UserInfoDto(

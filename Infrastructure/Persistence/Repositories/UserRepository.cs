@@ -1,4 +1,5 @@
 using ApplicationLayer.Common;
+using ApplicationLayer.DTO;
 using ApplicationLayer.Users.GetInfo;
 using ApplicationLayer.Users.Search;
 using Domain.Aggregates.User;

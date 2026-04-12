@@ -1,5 +1,5 @@
 using ApplicationLayer.Common;
-using ApplicationLayer.Users.GetInfo;
+using ApplicationLayer.DTO;
 
 namespace ApplicationLayer.Users.Search;
 

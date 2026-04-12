@@ -1,4 +1,4 @@
-using ApplicationLayer.Users.GetInfo;
+using ApplicationLayer.DTO;
 
 namespace ApplicationLayer.Friends.GetRequests;
 

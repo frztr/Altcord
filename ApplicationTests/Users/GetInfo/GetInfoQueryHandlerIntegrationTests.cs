@@ -1,4 +1,5 @@
 using ApplicationLayer.Auth;
+using ApplicationLayer.DTO;
 using ApplicationLayer.Users.GetInfo;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.User;

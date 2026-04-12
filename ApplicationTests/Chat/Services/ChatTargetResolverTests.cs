@@ -1,4 +1,5 @@
 using ApplicationLayer.Chat.Services;
+using ApplicationLayer.DTO;
 using ApplicationLayer.Users.GetInfo;
 using Domain.Aggregates.Chat;
 using Domain.Aggregates.Dialogue;

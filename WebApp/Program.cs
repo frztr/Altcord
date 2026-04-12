@@ -13,6 +13,7 @@ using ApplicationLayer.Files;
 using ApplicationLayer.Server.Delete;
 using ApplicationLayer.Socket.Abstractions;
 using ApplicationLayer.Socket.ChatMessageSentPublishing;
+using ApplicationLayer.Socket.Friends.Request;
 using ApplicationLayer.Socket.Friends.Request.Accepted;
 using ApplicationLayer.Users.GetInfo;
 using ApplicationLayer.Users.Search;

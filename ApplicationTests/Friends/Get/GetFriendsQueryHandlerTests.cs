@@ -1,5 +1,6 @@
 using ApplicationLayer.Auth;
 using ApplicationLayer.Common;
+using ApplicationLayer.DTO;
 using ApplicationLayer.Friends.Get;
 using ApplicationLayer.Users.GetInfo;
 using Domain.Aggregates.User;
