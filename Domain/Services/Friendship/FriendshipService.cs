@@ -59,7 +59,35 @@ public class FriendshipService(IDomainEventSink domainEventSink)
     /// <param name="from">отправитель запроса</param>
     /// <param name="to">получатель запроса</param>
     /// <returns>результат операции</returns>
-    public Result DeclineRequest(User from, User to)
+    public Result DeclineIncomingFriendRequest(User from, User to)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+        Result remove = RemovePendingFriendRequest(from, to);
+        if (remove.IsFailure)
+            return remove;
+        domainEventSink.Enqueue(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.DECLINED));
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// Отмена запроса в друзья
+    /// </summary>
+    /// <param name="from">отправитель запроса</param>
+    /// <param name="to">получатель запроса</param>
+    /// <returns>результат операции</returns>
+    public Result CancelOutgoingFriendRequest(User from, User to)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+        Result remove = RemovePendingFriendRequest(from, to);
+        if (remove.IsFailure)
+            return remove;
+        domainEventSink.Enqueue(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.CANCELLED));
+        return Result.Success();
+    }
+
+    private Result RemovePendingFriendRequest(User from, User to)
     {
         return new List<Func<Result>>
         {

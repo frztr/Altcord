@@ -25,7 +25,7 @@ public class DeclineFriendRequestCommandHandler(
         User? toUser = userRepository.FindById(toId);
         if (toUser is null)
             throw new EntityNotFoundException(typeof(User), toId);
-        Result result = friendshipService.DeclineRequest(fromUser, toUser);
+        Result result = friendshipService.DeclineIncomingFriendRequest(fromUser, toUser);
         if (result.IsFailure)
             return Task.FromResult(result);
         userRepository.Save(fromUser);

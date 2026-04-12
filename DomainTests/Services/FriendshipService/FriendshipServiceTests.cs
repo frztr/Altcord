@@ -34,7 +34,7 @@ public class FriendshipServiceTests(ITestOutputHelper testOutputHelper, TestFixt
     }
 
     [Fact]
-    public void FriendshipServiceDeleteRequestSuccess()
+    public void FriendshipServiceCancelRequestSuccess()
     {
         var user2Id = new UserId(Guid.NewGuid());
         User user1 = User.Create(
@@ -49,7 +49,28 @@ public class FriendshipServiceTests(ITestOutputHelper testOutputHelper, TestFixt
             "avatar",
             incomingRequests: [user1.Id]
         ).Value;
-        FriendshipService.DeclineRequest(user1, user2);
+        FriendshipService.CancelOutgoingFriendRequest(user1, user2);
+        Assert.DoesNotContain(user2.Id, user1.OutcomingRequests);
+        Assert.DoesNotContain(user1.Id, user2.IncomingRequests);
+    }
+
+    [Fact]
+    public void FriendshipServiceDeclineRequestSuccess()
+    {
+        var user2Id = new UserId(Guid.NewGuid());
+        User user1 = User.Create(
+            new UserId(Guid.NewGuid()),
+            "user",
+            "avatar",
+            outcomingRequests: [user2Id]
+        ).Value;
+        User user2 = User.Create(
+            user2Id,
+            "user",
+            "avatar",
+            incomingRequests: [user1.Id]
+        ).Value;
+        FriendshipService.DeclineIncomingFriendRequest(user1, user2);
         Assert.DoesNotContain(user2.Id, user1.OutcomingRequests);
         Assert.DoesNotContain(user1.Id, user2.IncomingRequests);
     }

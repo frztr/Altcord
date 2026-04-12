@@ -149,7 +149,7 @@ public sealed class AcceptFriendRequestCommandIntegrationTests(PostgresFixture p
         Assert.Equal("friends.request.accepted", call.Method);
         Assert.Contains("conn-from", call.ConnectionIds);
         Assert.DoesNotContain("conn-to", call.ConnectionIds);
-        FriendRequestAcceptedSocketDto dto = Assert.IsType<FriendRequestAcceptedSocketDto>(call.Payload);
-        Assert.Equal(toId.Value, dto.AcceptedByUserId);
+        FriendRequestStatusChangedSocketDto dto = Assert.IsType<FriendRequestStatusChangedSocketDto>(call.Payload);
+        Assert.Equal(toId.Value, dto.UserId);
     }
 }

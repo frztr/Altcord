@@ -10,7 +10,7 @@ public enum FriendRequestStatus
     SENT,
     ACCEPTED,
     DECLINED,
-    CANCELED
+    CANCELLED
 }
 
 /// <summary>

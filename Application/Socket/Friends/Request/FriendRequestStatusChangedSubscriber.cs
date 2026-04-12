@@ -19,11 +19,13 @@ public sealed class FriendRequestStatusChangedSubscriber(
         return @event.Status switch
         {
             FriendRequestStatus.SENT => PushFriendRequestReceivedAsync(@event),
-            FriendRequestStatus.ACCEPTED => PushFriendRequestAcceptedAsync(@event),
+            FriendRequestStatus.ACCEPTED => PushFriendRequestChangedAsync(@event.From, @event.To, "accepted"),
+            FriendRequestStatus.DECLINED => PushFriendRequestChangedAsync(@event.From, @event.To, "declined"),
+            FriendRequestStatus.CANCELLED => PushFriendRequestChangedAsync(@event.To, @event.From, "cancelled"),
             _ => Task.CompletedTask
         };
     }
-    
+
     Task PushFriendRequestReceivedAsync(FriendRequestStatusChanged @event)
     {
         User? fromUser = userRepository.FindById(@event.From);
@@ -37,16 +39,16 @@ public sealed class FriendRequestStatusChangedSubscriber(
             payload,
             CancellationToken.None);
     }
-    
-    Task PushFriendRequestAcceptedAsync(FriendRequestStatusChanged @event)
+
+    Task PushFriendRequestChangedAsync(UserId recipientId, UserId payloadUser, string eventStatus)
     {
-        IReadOnlyCollection<string> connectionIds = socketSessionService.GetUserConnections(@event.From);
+        IReadOnlyCollection<string> connectionIds = socketSessionService.GetUserConnections(recipientId);
         if (connectionIds.Count == 0)
             return Task.CompletedTask;
-        FriendRequestAcceptedSocketDto payload = new FriendRequestAcceptedSocketDto(@event.To.Value);
+        FriendRequestStatusChangedSocketDto payload = new FriendRequestStatusChangedSocketDto(@payloadUser.Value);
         return socketPushGateway.PushToConnections(
             connectionIds,
-            "friends.request.accepted",
+            $"friends.request.{eventStatus}",
             payload,
             CancellationToken.None);
     }
