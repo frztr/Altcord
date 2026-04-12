@@ -1,9 +1,14 @@
 using ApplicationLayer.Server.Delete;
+using ApplicationLayer.Socket.Abstractions;
+using ApplicationLayer.Socket.Server.Deleted;
+using ApplicationTests.Socket;
+using Domain.Aggregates.Client;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
 using Domain.Repositories;
 using Infrastructure.Background;
 using Infrastructure.Persistence.Entities;
+using Infrastructure.Socket;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Testing.DependencyInjection;
@@ -16,6 +21,13 @@ public sealed class ServerMembershipCleanupRunnerIntegrationTests(PostgresFixtur
     : PostgresIntegrationTestBase(postgresFixture)
 {
     protected override bool UseDatabaseTransaction => false;
+
+    private ISocketSessionService SocketSessionService => GetService<ISocketSessionService>();
+    
+    private ServerMembershipCleanupRunner Runner => GetService<ServerMembershipCleanupRunner>();
+
+    private CapturingSocketPushGateway Gateway => GetService<CapturingSocketPushGateway>();
+
     protected override void ConfigureServices(IServiceCollection services, PostgresFixture fixture)
     {
         services.AddPostgresAppDbContextForTests(fixture.ConnectionString);
@@ -24,8 +36,11 @@ public sealed class ServerMembershipCleanupRunnerIntegrationTests(PostgresFixtur
         services.AddSingleton<ServerMembershipCleanupRunner>();
         services.AddSingleton<IServerMembershipCleanupRunner>(sp =>
             sp.GetRequiredService<ServerMembershipCleanupRunner>());
+        services.AddSingleton<ISocketSessionService, InMemorySocketSessionService>();
+        services.AddSingleton<CapturingSocketPushGateway>();
+        services.AddSingleton<ISocketPushGateway>(sp => sp.GetRequiredService<CapturingSocketPushGateway>());
     }
-    
+
     [Fact]
     public async Task RunToCompletionForTestsAsyncClearsMembershipsUsingNewScopePerBatch()
     {
@@ -40,8 +55,16 @@ public sealed class ServerMembershipCleanupRunnerIntegrationTests(PostgresFixtur
         DbContext.Users.Add(userEntityB);
         await DbContext.SaveChangesAsync();
         DbContext.ChangeTracker.Clear();
-        ServerMembershipCleanupRunner runner = GetService<ServerMembershipCleanupRunner>();
-        await runner.RunToCompletionForTestsAsync(serverId);
+        SocketSessionService.Bind("c-a", new ClientId(Guid.NewGuid()), userA);
+        SocketSessionService.Bind("c-b", new ClientId(Guid.NewGuid()), userB);
+        await Runner.RunToCompletionForTestsAsync(serverId);
+        Assert.Single(Gateway.Calls);
+        var (connectionIds, method, payload) = Gateway.Calls[0];
+        Assert.Equal("server.deleted", method);
+        Assert.Contains("c-a", connectionIds);
+        Assert.Contains("c-b", connectionIds);
+        ServerDeletedSocketDto dto = Assert.IsType<ServerDeletedSocketDto>(payload);
+        Assert.Equal(serverId.Value, dto.ServerId);
         Assert.Equal(
             0,
             await DbContext.Set<UserServerMembershipEntity>()

@@ -3,7 +3,7 @@ using ApplicationLayer.Socket.Abstractions;
 using Domain.Aggregates.Client;
 using Domain.Aggregates.User;
 
-namespace Infrastructure.Realtime;
+namespace Infrastructure.Socket;
 
 public sealed class InMemorySocketSessionService : ISocketSessionService
 {

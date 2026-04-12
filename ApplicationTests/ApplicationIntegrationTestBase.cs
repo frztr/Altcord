@@ -14,7 +14,7 @@ using Domain.Events.Server;
 using Domain.Events.User;
 using Infrastructure.Background;
 using Infrastructure.Persistence;
-using Infrastructure.Realtime;
+using Infrastructure.Socket;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Testing.DependencyInjection;

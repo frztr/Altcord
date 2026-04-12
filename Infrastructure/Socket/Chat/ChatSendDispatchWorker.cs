@@ -5,7 +5,7 @@ using Domain.Aggregates.User;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Infrastructure.Realtime;
+namespace Infrastructure.Socket.Chat;
 
 public sealed class ChatSendDispatchWorker(
     Channel<ChatMessageNotification> channel,
