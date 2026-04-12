@@ -6,9 +6,12 @@ using ApplicationLayer.Files;
 using ApplicationLayer.Server.Delete;
 using ApplicationLayer.Socket.Abstractions;
 using ApplicationLayer.Socket.ChatMessageSentPublishing;
+using ApplicationLayer.Socket.Friends.Request.Accepted;
+using ApplicationTests.Socket;
 using Domain;
 using Domain.Events.Chat;
 using Domain.Events.Server;
+using Domain.Events.User;
 using Infrastructure.Background;
 using Infrastructure.Persistence;
 using Infrastructure.Realtime;
@@ -48,6 +51,9 @@ public abstract class ApplicationIntegrationTestBase(PostgresFixture postgresFix
         services.AddScoped<IChatRecipientsResolver, ChatRecipientsResolver>();
         services.AddScoped<ISubscriber<ChatMessageSentEvent>, ChatMessageSentEventSubscriber>();
         services.AddSingleton<ISocketSessionService, InMemorySocketSessionService>();
+        services.AddScoped<ISubscriber<FriendRequestStatusChanged>, FriendRequestStatusChangedSubscriber>();
+        services.AddSingleton<CapturingSocketPushGateway>();
+        services.AddSingleton<ISocketPushGateway>(sp => sp.GetRequiredService<CapturingSocketPushGateway>());
     }
 
     private sealed class TestFileUrlSigner : IFileUrlSigner

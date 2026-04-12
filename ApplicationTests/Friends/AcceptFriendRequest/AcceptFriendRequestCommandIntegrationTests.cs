@@ -1,5 +1,9 @@
 using ApplicationLayer.Auth;
 using ApplicationLayer.Friends.AcceptFriendRequest;
+using ApplicationLayer.Socket.Abstractions;
+using ApplicationLayer.Socket.Friends.Request.Accepted;
+using ApplicationTests.Socket;
+using Domain.Aggregates.Client;
 using Domain.Aggregates.User;
 using Domain.Errors;
 using Domain.Repositories;
@@ -12,6 +16,9 @@ namespace ApplicationTests.Friends.AcceptFriendRequest;
 public sealed class AcceptFriendRequestCommandIntegrationTests(PostgresFixture postgresFixture)
     : ApplicationIntegrationTestBase(postgresFixture)
 {
+    private ISocketSessionService SocketSessionService => GetService<ISocketSessionService>();
+    private CapturingSocketPushGateway SocketPushGateway => GetService<CapturingSocketPushGateway>();
+    
     [Fact]
     public async Task MediatorAcceptPersistsFriendsAndClearsRequests()
     {
@@ -91,5 +98,58 @@ public sealed class AcceptFriendRequestCommandIntegrationTests(PostgresFixture p
         Db.ChangeTracker.Clear();
         await Assert.ThrowsAsync<EntityNotFoundException>(() =>
             Mediator.Send(new AcceptFriendRequestCommand(fromId.Value), TestContext.Current.CancellationToken));
+    }
+    
+    [Fact]
+    public async Task MediatorAcceptPushesFriendsRequestAcceptedToSenderConnectionsOnly()
+    {
+        UserId fromId = new(Guid.NewGuid());
+        UserId toId = GetService<ICurrentUser>().GetRequiredUserId();
+        UserEntity sender = new()
+        {
+            Id = fromId,
+            Name = "sender",
+            Avatar = string.Empty,
+            FriendRequests =
+            [
+                new UserFriendRequestEntity
+                {
+                    UserId = fromId,
+                    OtherUserId = toId,
+                    Direction = FriendRequestDirectionEntity.Outgoing
+                }
+            ]
+        };
+        UserEntity receiver = new()
+        {
+            Id = toId,
+            Name = "receiver",
+            Avatar = string.Empty,
+            FriendRequests =
+            [
+                new UserFriendRequestEntity
+                {
+                    UserId = toId,
+                    OtherUserId = fromId,
+                    Direction = FriendRequestDirectionEntity.Incoming
+                }
+            ]
+        };
+        Db.Users.AddRange(sender, receiver);
+        await Db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Db.ChangeTracker.Clear();
+        SocketSessionService.Bind("conn-from", new ClientId(Guid.NewGuid()), fromId);
+        SocketSessionService.Bind("conn-to", new ClientId(Guid.NewGuid()), toId);
+        Result result = await Mediator.Send(
+            new AcceptFriendRequestCommand(fromId.Value),
+            TestContext.Current.CancellationToken);
+        Assert.True(result.IsSuccess);
+        Assert.Single(SocketPushGateway.Calls);
+        var call = SocketPushGateway.Calls[0];
+        Assert.Equal("friends.request.accepted", call.Method);
+        Assert.Contains("conn-from", call.ConnectionIds);
+        Assert.DoesNotContain("conn-to", call.ConnectionIds);
+        FriendRequestAcceptedSocketDto dto = Assert.IsType<FriendRequestAcceptedSocketDto>(call.Payload);
+        Assert.Equal(toId.Value, dto.AcceptedByUserId);
     }
 }
