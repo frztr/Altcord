@@ -34,8 +34,11 @@ export default function MessageInput({
 
   useEffect(() => {
     if (dropEventId <= 0 || droppedFiles.length === 0) return
-    setFiles((prev) => [...prev, ...droppedFiles])
-    textInputRef.current?.focus()
+    const timer = window.setTimeout(() => {
+      setFiles((prev) => [...prev, ...droppedFiles])
+      textInputRef.current?.focus()
+    }, 0)
+    return () => window.clearTimeout(timer)
   }, [dropEventId, droppedFiles])
 
   const addFiles = (incoming: FileList | null) => {

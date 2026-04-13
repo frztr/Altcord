@@ -2,6 +2,8 @@ import { create } from "zustand"
 
 import type {
   FriendRequestsDto,
+  ServerMemberDto,
+  ServerInfoDto,
   SimpleChatDto,
   SimpleUserDto,
   UserInfoDto,
@@ -52,7 +54,10 @@ type WorkspaceState = {
   outgoingFriendRequests: SimpleUserDto[]
   channelsByServerId: Record<string, ChannelRow[]>
   loadError: string | null
+  serverInfoById: Record<string, ServerInfoDto>
 
+  setServerMembers: (serverId: string, members: ServerMemberDto[]) => void
+  clearServerMembers: (serverId: string) => void
   hydrateFromUserInfo: (info: UserInfoDto) => void
   setFriendRequests: (dto: FriendRequestsDto) => void
   mergeStoredChannels: () => void
@@ -73,6 +78,31 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   outgoingFriendRequests: [],
   channelsByServerId: {},
   loadError: null,
+  serverInfoById: {},
+
+  setServerMembers: (serverId, members) =>
+    set((s) => {
+      const prev = s.serverInfoById[serverId]
+      const fallbackName =
+        s.servers.find((x) => x.id === serverId)?.name ?? prev?.name ?? "Server"
+      return {
+        serverInfoById: {
+          ...s.serverInfoById,
+          [serverId]: {
+            id: serverId,
+            name: fallbackName,
+            members,
+          },
+        },
+      }
+    }),
+
+  clearServerMembers: (serverId) =>
+    set((s) => {
+      const next = { ...s.serverInfoById }
+      delete next[serverId]
+      return { serverInfoById: next }
+    }),
 
   hydrateFromUserInfo: (info) => {
     set({
@@ -107,10 +137,13 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   removeServer: (serverId) => {
     const next = { ...get().channelsByServerId }
     delete next[serverId]
+    const nextServerInfo = { ...get().serverInfoById }
+    delete nextServerInfo[serverId]
     writeChannelsToStorage(next)
     set((s) => ({
       servers: s.servers.filter((x) => x.id !== serverId),
       channelsByServerId: next,
+      serverInfoById: nextServerInfo,
     }))
   },
 
@@ -150,5 +183,6 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       outgoingFriendRequests: [],
       channelsByServerId: {},
       loadError: null,
+      serverInfoById: {},
     }),
 }))

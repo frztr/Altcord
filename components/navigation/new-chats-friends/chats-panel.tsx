@@ -26,9 +26,9 @@ export default function ChatsPanel({
             <button
               type="button"
               className={cn(
-                "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm font-medium leading-tight transition-colors",
+                "flex w-full items-center gap-2 rounded-lg border border-transparent px-2 py-1.5 text-left text-sm font-medium leading-tight transition-all",
                 active
-                  ? "bg-[#2b2d31] text-foreground"
+                  ? "bg-accent text-accent-foreground"
                   : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
               )}
               onClick={() => onSelectChat(item.id)}
@@ -36,7 +36,7 @@ export default function ChatsPanel({
               <span
                 className={cn(
                   "flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold",
-                  active ? "bg-primary/25 text-foreground" : "bg-muted text-muted-foreground",
+                  "bg-muted text-muted-foreground",
                 )}
               >
                 {initials}

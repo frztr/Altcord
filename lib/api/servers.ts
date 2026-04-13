@@ -1,6 +1,6 @@
 import { apiRequest, readApiErrorMessage } from "@/lib/api/client"
 import { endpoints } from "@/lib/api/endpoints"
-import type { CreatedInviteLinkDto, CreatedServerDto } from "@/lib/api/dto"
+import type { CreatedInviteLinkDto, CreatedServerDto, ServerInfoDto } from "@/lib/api/dto"
 
 export async function createServer(name: string): Promise<CreatedServerDto> {
   const res = await apiRequest(endpoints.servers.create, {
@@ -38,3 +38,12 @@ export async function joinServerByLink(inviteLinkId: string): Promise<void> {
   })
   if (!res.ok) throw new Error(await readApiErrorMessage(res))
 }
+
+export async function fetchServerInfo(serverId: string): Promise<ServerInfoDto> {
+  const res = await apiRequest(endpoints.servers.get(serverId), {
+    method: "GET",
+  })
+  if (!res.ok) throw new Error(await readApiErrorMessage(res))
+  return res.json() as Promise<ServerInfoDto>
+}
+

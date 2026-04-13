@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
+import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import type { SimpleChatDto, SimpleUserDto } from "@/lib/api/dto"
 import { createGroupChat } from "@/lib/api/chats"
@@ -33,8 +34,11 @@ type NewChatDialogProps = {
 
 type ChatMode = "dialogue" | "group"
 
-function chatLabel(chat: SimpleChatDto): string {
-  const names = chat.users.map((u) => u.name).join(", ")
+function chatLabel(chat: SimpleChatDto, normalizedSelfUserId: string): string {
+  const names = chat.users
+    .filter((u) => u.id.trim().toLowerCase() !== normalizedSelfUserId)
+    .map((u) => u.name)
+    .join(", ")
   return names || chat.chatId.slice(0, 8)
 }
 
@@ -50,6 +54,8 @@ export default function NewChatDialog({
   const [groupParticipantIds, setGroupParticipantIds] = useState<string[]>([])
   const [groupBusy, setGroupBusy] = useState(false)
   const [groupError, setGroupError] = useState("")
+  const selfUserId = useAuthStore((s) => s.user?.id ?? "")
+  const normalizedSelfUserId = selfUserId.trim().toLowerCase()
   const setSelectedDmChat = useNavStore((s) => s.setSelectedDmChat)
 
   const handleOpen = (o: boolean) => {
@@ -123,7 +129,7 @@ export default function NewChatDialog({
               <SelectContent position="popper" className="min-w-44">
                 {chats.map((chat) => (
                   <SelectItem key={chat.chatId} value={chat.chatId}>
-                    {chatLabel(chat)}
+                    {chatLabel(chat, normalizedSelfUserId)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -143,7 +149,7 @@ export default function NewChatDialog({
               disabled={groupBusy}
             />
             <p className="text-xs text-muted-foreground">
-              Выбери участников группы (минимум 2). Это заготовка, дополни логику под свой backend.
+              Выбери участников группы
             </p>
             <div className="max-h-44 space-y-1 overflow-y-auto rounded-md border border-border p-2">
               {friends.length === 0 ? (

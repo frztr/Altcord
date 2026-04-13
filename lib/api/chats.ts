@@ -9,8 +9,8 @@ export async function createGroupChat(
   if (!trimmedTitle) {
     throw new Error("Введите название группы")
   }
-  if (payload.userIds.length < 2) {
-    throw new Error("Для группы выберите минимум 2 пользователей")
+  if (payload.userIds.length < 1) {
+    throw new Error("Для группы выберите минимум 1 пользователя")
   }
 
   const res = await apiRequest(endpoints.chats.createGroup, {

@@ -124,6 +124,10 @@ export async function fetchMessageHistory(
   return (payload.messages ?? []).map(mapChatMessage)
 }
 
-export async function deleteMessage(_messageId: string): Promise<void> {
-  throw new Error("Удаление сообщения не поддерживается сервером")
+export async function deleteMessage(messageId: string): Promise<void> {
+  const res = await apiRequest(endpoints.messages.delete, {
+    method: "POST",
+    body: JSON.stringify({ messageId }),
+  })
+  if (!res.ok) throw new Error(await readApiErrorMessage(res))
 }

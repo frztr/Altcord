@@ -6,6 +6,7 @@ import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { useWorkspaceStore } from "../../hooks/workspace/workspace-store"
 import { HomePlaceholder, PickChannelPlaceholder } from "./right-window/placeholders"
+import FriendsView from "./right-window/friends-view"
 import TextConversationPanel from "./right-window/text-conversation-panel"
 import VoiceChannelPanel from "./right-window/voice-channel-panel"
 
@@ -13,6 +14,7 @@ const panelShell =
   "flex h-[calc(100svh-2rem)] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground"
 
 export default function RightWindow() {
+  const mainView = useNavStore((s) => s.mainView)
   const selectedServerId = useNavStore((s) => s.selectedServerId)
   const selectedChannelId = useNavStore((s) => s.selectedChannelId)
   const selectedChannelKind = useNavStore((s) => s.selectedChannelKind)
@@ -35,12 +37,21 @@ export default function RightWindow() {
   const channelsByServerId = useWorkspaceStore((s) => s.channelsByServerId)
   const chats = useWorkspaceStore((s) => s.chats)
   const loadError = useWorkspaceStore((s) => s.loadError)
+  const selfUserId = useAuthStore((s) => s.user?.id ?? "")
+  const normalizedSelfUserId = selfUserId.trim().toLowerCase()
   const selfName = useAuthStore((s) => s.user?.username ?? "Вы")
+
+  if (mainView === "friends" && !selectedServerId && !selectedDmChatId) {
+    return <FriendsView className={panelShell} />
+  }
 
   if (selectedDmChatId) {
     const chat = chats.find((c) => c.chatId === selectedDmChatId)
     const title =
-      chat?.users.map((u) => u.name).join(", ") ||
+      chat?.users
+        .filter((u) => u.id.trim().toLowerCase() !== normalizedSelfUserId)
+        .map((u) => u.name)
+        .join(", ") ||
       `Чат ${selectedDmChatId.slice(0, 8)}`
     return (
       <TextConversationPanel
@@ -57,13 +68,7 @@ export default function RightWindow() {
     selectedServerId &&
     (!selectedChannelId || !selectedChannelKind)
   ) {
-    const server = servers.find((s) => s.id === selectedServerId)
-    return (
-      <PickChannelPlaceholder
-        className={panelShell}
-        serverName={server?.name ?? "Сервер"}
-      />
-    )
+    return <PickChannelPlaceholder className={panelShell} />
   }
 
   if (!selectedServerId || !selectedChannelId || !selectedChannelKind) {

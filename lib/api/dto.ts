@@ -61,3 +61,16 @@ export type CreatedGroupChatDto = {
   users: SimpleUserDto[]
   title?: string | null
 }
+
+export type ServerMemberDto = {
+  id:string
+  name: string
+  avatar?: string | null
+  isOnline: boolean
+}
+
+export type ServerInfoDto = {
+  id: string
+  name: string
+  members: ServerMemberDto[]
+}

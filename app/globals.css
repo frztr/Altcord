@@ -127,3 +127,20 @@
     @apply font-sans;
     }
 }
+
+.plyr {
+  --plyr-color-main: hsl(var(--primary));
+  --plyr-audio-controls-background: hsl(var(--muted) / 0.6);
+  --plyr-audio-control-color: hsl(var(--foreground));
+  --plyr-audio-control-color-hover: hsl(var(--foreground));
+  --plyr-range-fill-background: hsl(var(--primary));
+  --plyr-range-thumb-background: hsl(var(--primary));
+  --plyr-tooltip-background: hsl(var(--popover));
+  --plyr-tooltip-color: hsl(var(--popover-foreground));
+  border-radius: 10px;
+}
+.plyr--audio .plyr__controls {
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  padding: 8px 10px;
+}

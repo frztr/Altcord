@@ -6,6 +6,7 @@ export function formatTime(d: Date): string {
 }
 
 const REPLY_META_PREFIX = "[reply-meta]"
+const FORWARDED_META_PREFIX = "[forwarded-meta]"
 
 function encodePart(value: string): string {
   return encodeURIComponent(value)
@@ -35,6 +36,17 @@ export function buildReplyPayload(
   return `${header}\n${clean}`.trim()
 }
 
+export function buildForwardPayload(text: string): string {
+  const clean = text.trim()
+  return `${FORWARDED_META_PREFIX}\n${clean}`.trim()
+}
+
+export function buildForwardPayloadWithAuthor(fromAuthor: string, text: string): string {
+  const clean = text.trim()
+  const header = [FORWARDED_META_PREFIX, encodePart(fromAuthor)].join("|")
+  return `${header}\n${clean}`.trim()
+}
+
 export function parseReplyPayload(text: string): {
   cleanText: string
   replyToId?: string
@@ -53,12 +65,47 @@ export function parseReplyPayload(text: string): {
   }
 }
 
+export function parseMessagePayload(text: string): {
+  cleanText: string
+  forwarded: boolean
+  forwardedFromAuthor?: string
+  replyToId?: string
+  replyToAuthor?: string
+  replyToText?: string
+} {
+  const trimmed = text.trimStart()
+  const lines = trimmed.split("\n")
+  const firstLine = lines[0] ?? ""
+  let forwarded = false
+  let forwardedFromAuthor: string | undefined
+  let withoutForwardMeta = text
+
+  if (firstLine.startsWith(FORWARDED_META_PREFIX)) {
+    const [prefix, authorRaw = ""] = firstLine.split("|")
+    if (prefix === FORWARDED_META_PREFIX) {
+      forwarded = true
+      forwardedFromAuthor = authorRaw ? decodePart(authorRaw) : undefined
+      withoutForwardMeta = lines.slice(1).join("\n").trimStart()
+    }
+  }
+
+  const replyParsed = parseReplyPayload(withoutForwardMeta)
+  return {
+    cleanText: replyParsed.cleanText,
+    forwarded,
+    forwardedFromAuthor,
+    replyToId: replyParsed.replyToId,
+    replyToAuthor: replyParsed.replyToAuthor,
+    replyToText: replyParsed.replyToText,
+  }
+}
+
 export function mapHistoryMessage(
   item: ServerMessageHistoryItem,
   authorOverride?: string,
   deletable = false,
 ): UiMessage {
-  const parsed = parseReplyPayload(item.text)
+  const parsed = parseMessagePayload(item.text)
   return {
     kind: item.kind,
     attachments: item.attachments ?? [],
@@ -66,7 +113,10 @@ export function mapHistoryMessage(
     author: authorOverride ?? item.author ?? "user",
     text: parsed.cleanText,
     time: item.dateTimeSent ? formatTime(new Date(item.dateTimeSent)) : "",
+    sentAt: item.dateTimeSent ?? undefined,
     deletable,
+    forwarded: parsed.forwarded,
+    forwardedFromAuthor: parsed.forwardedFromAuthor,
     replyToId: parsed.replyToId,
     replyToAuthor: parsed.replyToAuthor,
     replyToText: parsed.replyToText,

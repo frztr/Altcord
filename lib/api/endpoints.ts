@@ -35,6 +35,7 @@ export const endpoints = {
   messages: {
     send: "/chat/send",
     get: "/chat/get",
+    delete: "/chat/deleteMessage",
   },
   chats: {
     // TODO(groups): replace with real route from backend.

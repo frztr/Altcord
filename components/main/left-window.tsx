@@ -15,7 +15,7 @@ import { useNavStore } from "@/hooks/nav/nav-state"
 import { useWorkspaceStore } from "../../hooks/workspace/workspace-store"
 
 export default function LeftWindow() {
-  const { selectedServerId, setSelectedServerId, menuValue, setMenuValue } =
+  const { selectedServerId, setSelectedServerId, setSelectedDmChat, setMainView, menuValue, setMenuValue } =
     useNavStore()
   const resetNavigation = useNavStore((s) => s.resetNavigation)
   const servers = useWorkspaceStore((s) => s.servers)
@@ -59,7 +59,11 @@ export default function LeftWindow() {
         servers={serverItems}
         selectedServerId={selectedServerId}
         onSelectServer={(id) => setSelectedServerId(id)}
-        onBack={() => setSelectedServerId(null)}
+        onBack={() => {
+          setSelectedServerId(null)
+          setSelectedDmChat(null)
+          setMainView("friends")
+        }}
         onAddServer={() => setCreateServerOpen(true)}
         footer={
           <MainMenu

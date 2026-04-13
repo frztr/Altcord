@@ -59,8 +59,7 @@ export function HomePlaceholder({
 
 export function PickChannelPlaceholder({
   className,
-  serverName,
-}: PlaceholderProps & { serverName: string }) {
+}: PlaceholderProps) {
   return (
     <section
       className={`${className} items-center justify-center p-8 text-center`}

@@ -6,7 +6,7 @@ import { useAuthStore } from "@/hooks/auth/auth-state"
 import { deleteMessage, fetchMessageHistory, sendMessage } from "@/lib/api/messages"
 import { useWorkspaceStore } from "../workspace/workspace-store"
 
-import { formatTime, mapHistoryMessage, parseReplyPayload } from "@/hooks/chat/message-utils"
+import { formatTime, mapHistoryMessage, parseMessagePayload } from "@/hooks/chat/message-utils"
 import { fileIsAudio, fileIsImage } from "@/lib/chat/attachment-utils"
 
 type ReachTopMeta = { prevScrollHeight: number; prevScrollTop: number }
@@ -62,7 +62,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
     loadedFromServerRef.current = 0
     hasMoreServerHistoryRef.current = true
     topLoadFailedRef.current = false
-  }, [channelId])
+  }, [channelId, normalizeHistory])
 
   useEffect(() => {
     let mounted = true
@@ -84,7 +84,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
     return () => {
       mounted = false
     }
-  }, [channelId])
+  }, [channelId, normalizeHistory])
 
   useEffect(() => {
     writeStoredMessages(channelId, messages)
@@ -138,14 +138,13 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
         pendingTopMetaRef.current = null
       }
     })()
-  }, [channelId])
+  }, [channelId, normalizeHistory])
 
   const handleSend = useCallback(async (text: string, files: File[] = []) => {
     setSending(true)
     setAutoScrollToBottom(true)
     const localId = `local-${crypto.randomUUID()}`
     const now = new Date()
-    const hasText = text.trim().length > 0
     const fileAttachments =
       files.length > 0
         ? files.map((file) => ({
@@ -170,7 +169,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
     setMessages((m) => [
       ...m,
       (() => {
-        const prepared = parseReplyPayload(text.trim())
+        const prepared = parseMessagePayload(text.trim())
         return {
           id: localId,
           kind: optimisticKind,
@@ -178,7 +177,10 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
           author: selfName,
           text: prepared.cleanText,
           time: formatTime(now),
+          sentAt: now.toISOString(),
           deletable: true,
+          forwarded: prepared.forwarded,
+          forwardedFromAuthor: prepared.forwardedFromAuthor,
           replyToId: prepared.replyToId,
           replyToAuthor: prepared.replyToAuthor,
           replyToText: prepared.replyToText,
@@ -192,7 +194,12 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
         const history = await fetchMessageHistory(channelId, HISTORY_PAGE_SIZE, 0)
         if (history.length > 0) {
           const latest = normalizeHistory(history)
-          setMessages(latest)
+          setMessages((current) => {
+            const currentWithoutLocal = current.filter((m) => m.id !== localId)
+            const knownIds = new Set(currentWithoutLocal.map((m) => m.id))
+            const appended = latest.filter((m) => !knownIds.has(m.id))
+            return [...currentWithoutLocal, ...appended]
+          })
           loadedFromServerRef.current = Math.max(loadedFromServerRef.current, history.length)
           hasMoreServerHistoryRef.current = history.length === HISTORY_PAGE_SIZE
         } else {
@@ -213,16 +220,27 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
       setMessages((m) => m.filter((x) => x.id !== messageId))
       return
     }
+    if (deleteBusyId) return
+
     setDeleteBusyId(messageId)
     try {
       await deleteMessage(messageId)
       setMessages((m) => m.filter((x) => x.id !== messageId))
+
+      try {
+        const history = await fetchMessageHistory(channelId, HISTORY_PAGE_SIZE, 0)
+        const latest = normalizeHistory(history)
+        setMessages(latest)
+        loadedFromServerRef.current = latest.length
+        hasMoreServerHistoryRef.current = history.length === HISTORY_PAGE_SIZE
+      } catch {
+      }
     } catch (e) {
       alert(e instanceof Error ? e.message : "Не удалось удалить")
     } finally {
       setDeleteBusyId(null)
     }
-  }, [])
+  }, [channelId, deleteBusyId, normalizeHistory])
 
   const handleEdit = useCallback((messageId: string, nextText: string) => {
     setMessages((m) =>

@@ -8,14 +8,12 @@ export default function MainLayout({children}: Readonly<{children: React.ReactNo
   const router = useRouter()
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const hasHydrated = useAuthStore((state) => state.hasHydrated)
-  const [hydrationReady, setHydrationReady] = useState(false)
+  const [hydrationDelayPassed, setHydrationDelayPassed] = useState(false)
+  const hydrationReady = hasHydrated || hydrationDelayPassed
 
   useEffect(() => {
-    if (hasHydrated) {
-      setHydrationReady(true)
-      return
-    }
-    const timer = setTimeout(() => setHydrationReady(true), 300)
+    if (hasHydrated) return
+    const timer = setTimeout(() => setHydrationDelayPassed(true), 300)
     return () => clearTimeout(timer)
   }, [hasHydrated])
 

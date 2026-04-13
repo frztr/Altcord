@@ -1,6 +1,6 @@
 "use client"
 
-import { type DragEvent, useCallback, useState } from "react"
+import { type DragEvent, useCallback, useEffect, useState } from "react"
 
 import MessageInput from "@/components/chat/message-input"
 import MessageList, { type UiMessage } from "@/components/chat/message-list"
@@ -9,8 +9,13 @@ import ForwardDialog from "./text-conversation-panel/forward-dialog"
 import UploadOverlay from "./text-conversation-panel/upload-overlay"
 import { useConversationMessages } from "@/hooks/chat/use-conversation-messages"
 import { useForwardOptions } from "@/hooks/chat/use-forward-options"
-import { buildReplyPayload, formatTime } from "@/hooks/chat/message-utils"
+import { buildForwardPayloadWithAuthor, buildReplyPayload, formatTime } from "@/hooks/chat/message-utils"
 import { sendMessage } from "@/lib/api/messages"
+import { fetchServerInfo } from "@/lib/api/servers"
+import { useNavStore } from "@/hooks/nav/nav-state"
+import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import { useAuthStore } from "@/hooks/auth/auth-state"
+import ServerMembersPanel from "./server-members-panel"
 
 type TextConversationPanelProps = {
   title: string
@@ -47,6 +52,23 @@ export default function TextConversationPanel({
   const [droppedFiles, setDroppedFiles] = useState<File[]>([])
   const [dropEventId, setDropEventId] = useState(0)
   const forwardOptions = useForwardOptions()
+  const selectedServerId = useNavStore((s) => s.selectedServerId)
+  const selfUserId = useAuthStore((s) => s.user?.id ?? "")
+  const serverInfoById = useWorkspaceStore((s) => s.serverInfoById)
+  const setServerMembers = useWorkspaceStore((s) => s.setServerMembers)
+
+  const members = selectedServerId ? (serverInfoById[selectedServerId]?.members ?? []) : []
+
+  useEffect(() => {
+    if (!selectedServerId) return
+    void fetchServerInfo(selectedServerId)
+      .then((info) => {
+        setServerMembers(selectedServerId, info.members)
+      })
+      .catch(() => {
+        console.error("Failed to fetch server info")
+      })
+  }, [selectedServerId, setServerMembers])
 
   const isFilesDrag = (e: DragEvent) =>
     Array.from(e.dataTransfer?.types ?? []).includes("Files")
@@ -106,7 +128,8 @@ export default function TextConversationPanel({
     }
     setForwarding(true)
     try {
-      await sendMessage(targetChatId, forwardMessage.text)
+      const payload = buildForwardPayloadWithAuthor(forwardMessage.author, forwardMessage.text)
+      await sendMessage(targetChatId, payload, [], { exactText: true })
       const targetCached = readStoredMessages(targetChatId)
       writeStoredMessages(targetChatId, [
         ...targetCached,
@@ -115,8 +138,10 @@ export default function TextConversationPanel({
           author: selfName,
           text: forwardMessage.text,
           time: formatTime(new Date()),
+          sentAt: new Date().toISOString(),
           deletable: true,
           forwarded: true,
+          forwardedFromAuthor: forwardMessage.author,
         },
       ])
       setForwardOpen(false)
@@ -140,70 +165,86 @@ export default function TextConversationPanel({
 
   return (
     <section
-      className={`relative ${className}`}
+      className={`relative flex min-h-0 flex-col ${className}`}
       onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
+      <div
+        className="relative min-h-0"
+        onDragEnter={handleDragEnter}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      ></div>
       <div className="border-b border-border px-4 py-3 text-sm font-medium">
         {title}
       </div>
-      <MessageList
-        messages={visibleMessages}
-        onDelete={(id) => void handleDelete(id)}
-        onEdit={handleEdit}
-        onReply={(m) => void handleReply(m)}
-        onForward={(m) => void handleForward(m)}
-        deleteBusyId={deleteBusyId}
-        onReachTop={handleReachTop}
-        onContainerReady={setListContainer}
-        restoreScrollDelta={restoreScrollDelta}
-        autoScrollToBottom={autoScrollToBottom}
-      />
-      {replyMessage ? (
-        <div className="mx-3 mb-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs">
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Ответ на {replyMessage.author}</span>
-            <button
-              type="button"
-              className="text-muted-foreground hover:text-foreground"
-              onClick={() => setReplyMessage(null)}
-              aria-label="Отменить ответ"
-            >
-              ✕
-            </button>
-          </div>
-          <p className="line-clamp-2 whitespace-pre-wrap break-words text-foreground/80">
-            {replyMessage.text}
-          </p>
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="flex min-h-0 flex-col">
+          <MessageList
+            messages={visibleMessages}
+            onDelete={(id) => void handleDelete(id)}
+            onEdit={handleEdit}
+            onReply={(m) => void handleReply(m)}
+            onForward={(m) => void handleForward(m)}
+            deleteBusyId={deleteBusyId}
+            onReachTop={handleReachTop}
+            onContainerReady={setListContainer}
+            restoreScrollDelta={restoreScrollDelta}
+            autoScrollToBottom={autoScrollToBottom}
+          />
+          {replyMessage ? (
+            <div className="mx-3 mb-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs">
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="text-muted-foreground">Ответ на {replyMessage.author}</span>
+                <button
+                  type="button"
+                  className="text-muted-foreground hover:text-foreground"
+                  onClick={() => setReplyMessage(null)}
+                  aria-label="Отменить ответ"
+                >
+                  ✕
+                </button>
+              </div>
+              <p className="line-clamp-2 whitespace-pre-wrap break-words text-foreground/80">
+                {replyMessage.text}
+              </p>
+            </div>
+          ) : null}
+          <MessageInput
+            onSend={(t, files) => {
+              const trimmed = t.trim()
+              const hasFiles = (files?.length ?? 0) > 0
+              // Только файлы без подписи: на сервер уходит пустой text (без [reply-meta]),
+              // бэкенд не трогаем. Ответ с подписью к файлу — reply остаётся в payload.
+              const payload = buildReplyPayload(
+                hasFiles && !trimmed
+                  ? null
+                  : replyMessage//пока думаю
+                    ? {
+                      id: replyMessage.id,
+                      author: replyMessage.author,
+                      text: replyMessage.text,
+                    }
+                    : null,
+                t,
+              )
+              setReplyMessage(null)
+              return handleSend(payload, files ?? [])
+            }}
+            disabled={sending}
+            droppedFiles={droppedFiles}
+            dropEventId={dropEventId}
+          />
         </div>
-      ) : null}
-      <MessageInput
-        onSend={(t, files) => {
-          const trimmed = t.trim()
-          const hasFiles = (files?.length ?? 0) > 0
-          // Только файлы без подписи: на сервер уходит пустой text (без [reply-meta]),
-          // бэкенд не трогаем. Ответ с подписью к файлу — reply остаётся в payload.
-          const payload = buildReplyPayload(
-            hasFiles && !trimmed
-              ? null
-              : replyMessage
-                ? {
-                    id: replyMessage.id,
-                    author: replyMessage.author,
-                    text: replyMessage.text,
-                  }
-                : null,
-            t,
-          )
-          setReplyMessage(null)
-          return handleSend(payload, files ?? [])
-        }}
-        disabled={sending}
-        droppedFiles={droppedFiles}
-        dropEventId={dropEventId}
-      />
+        {selectedServerId ? (
+          <aside className="hidden border-l border-border bg-muted/20 p-3 lg:block">
+            <ServerMembersPanel title="Участники сервера" members={members} selfUserId={selfUserId} />
+          </aside>
+        ) : null}
+      </div>
       {showUploadOverlay ? <UploadOverlay /> : null}
       <ForwardDialog
         open={forwardOpen}
@@ -214,6 +255,8 @@ export default function TextConversationPanel({
         onOpenChange={handleForwardOpenChange}
         onSubmit={() => void submitForward()}
       />
+
+
     </section>
   )
 }
