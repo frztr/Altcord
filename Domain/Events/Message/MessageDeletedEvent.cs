@@ -1,3 +1,4 @@
+using Domain.Aggregates.Chat;
 using Domain.Aggregates.Message;
 
 namespace Domain.Events.Message;
@@ -6,6 +7,4 @@ namespace Domain.Events.Message;
 /// Событие удаления сообщения
 /// </summary>
 /// <param name="MessageId">Идентификатор сообщения</param>
-public record MessageDeletedEvent(MessageId MessageId) : IDomainEvent
-{
-}
+public record MessageDeletedEvent(MessageId MessageId, IChatId ChatId) : IDomainEvent;

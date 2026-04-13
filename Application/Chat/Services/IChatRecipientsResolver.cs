@@ -5,5 +5,5 @@ namespace ApplicationLayer.Chat.Services;
 
 public interface IChatRecipientsResolver
 {
-    Task<IReadOnlyCollection<UserId>> ResolveRecipients(IChat chat, CancellationToken ct);
+    IAsyncEnumerable<IReadOnlyList<UserId>> EnumerateRecipientBatchesAsync(IChat chat, CancellationToken ct);
 }

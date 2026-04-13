@@ -94,18 +94,27 @@ public sealed class ServerRepository(AppDbContext db, ServerMapper serverMapper)
         int batchSize,
         CancellationToken cancellationToken = default)
     {
-        Guid? afterGuid = afterUserId?.Value;
-        IQueryable<UserServerMembershipEntity> query = db.Set<UserServerMembershipEntity>()
-            .AsNoTracking()
-            .Where(m => m.ServerId == serverId);
-        if (afterGuid.HasValue)
+        if (afterUserId is null)
         {
-            query = query.Where(m =>
-                EF.Property<Guid>(m, nameof(UserServerMembershipEntity.UserId)) > afterGuid.Value);
+            return await db.Set<UserServerMembershipEntity>()
+                .AsNoTracking()
+                .Where(m => m.ServerId == serverId)
+                .OrderBy(m => m.UserId)
+                .Take(batchSize)
+                .Select(m => m.UserId)
+                .ToListAsync(cancellationToken);
         }
-        return await query
-            .OrderBy(m => EF.Property<Guid>(m, nameof(UserServerMembershipEntity.UserId)))
-            .Take(batchSize)
+        Guid serverGuid = serverId.Value;
+        Guid afterGuid = afterUserId.Value;
+        return await db.Set<UserServerMembershipEntity>()
+            .FromSqlInterpolated(
+                $"""
+                 SELECT * FROM user_server_memberships
+                 WHERE "ServerId" = {serverGuid} AND "UserId" > {afterGuid}
+                 ORDER BY "UserId"
+                 LIMIT {batchSize}
+                 """)
+            .AsNoTracking()
             .Select(m => m.UserId)
             .ToListAsync(cancellationToken);
     }

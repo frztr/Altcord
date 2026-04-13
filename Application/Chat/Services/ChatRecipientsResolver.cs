@@ -1,40 +1,71 @@
+using System.Runtime.CompilerServices;
 using ApplicationLayer.Chat.Auth;
 using Domain.Aggregates.Chat;
 using Domain.Aggregates.Room;
 using Domain.Aggregates.User;
 using Domain.Entities.Channel;
-using Domain.Services;
+using Domain.Repositories;
 
 namespace ApplicationLayer.Chat.Services;
 
 public sealed class ChatRecipientsResolver(
     IChatAuthService chatAuthService,
-    IServerMembershipService serverMembershipReadService
+    IServerMembershipUserIdBatchReader membershipBatchReader
 ) : IChatRecipientsResolver
 {
-    public async Task<IReadOnlyCollection<UserId>> ResolveRecipients(IChat chat, CancellationToken ct)
+    private const int ChannelMemberBatchSize = 1000;
+    
+    public async IAsyncEnumerable<IReadOnlyList<UserId>> EnumerateRecipientBatchesAsync(
+        IChat chat,
+        [EnumeratorCancellation] CancellationToken ct)
     {
-        IReadOnlyCollection<UserId> candidates = chat switch
+        switch (chat)
         {
-            Room room => room.Users.Distinct().ToList(),
-            Channel channel => await ResolveChannelCandidates(channel, ct),
-            _ => []
-        };
-        if (candidates.Count == 0)
-            return [];
-
-        return (await Task.WhenAll(
-                candidates
-                    .Select(async userId => (userId, AuthResult: await chatAuthService.Authorize(chat, userId, ct)))))
-            .Where(userAuth => userAuth.AuthResult.IsSuccess)
-            .Select(userAuth => userAuth.userId).ToList();
+            case Room room:
+            {
+                IReadOnlyCollection<UserId> candidates = room.Users.Distinct().ToList();
+                if (candidates.Count == 0)
+                    yield break;
+                IReadOnlyList<UserId> authorized = await AuthorizeBatchAsync(chat, candidates, ct);
+                if (authorized.Count > 0)
+                    yield return authorized;
+                yield break;
+            }
+            case Channel channel:
+            {
+                UserId? afterUserId = null;
+                while (true)
+                {
+                    IReadOnlyList<UserId> page = await membershipBatchReader.GetMemberUserIdsPageAsync(
+                        channel.ServerId,
+                        afterUserId,
+                        ChannelMemberBatchSize,
+                        ct);
+                    if (page.Count == 0)
+                        yield break;
+                    afterUserId = page.Last();
+                    IReadOnlyList<UserId> authorized = await AuthorizeBatchAsync(chat, page, ct);
+                    if (authorized.Count > 0)
+                        yield return authorized;
+                }
+                yield break;
+            }
+            default:
+                yield break;
+        }
     }
-
-    private async Task<IReadOnlyCollection<UserId>> ResolveChannelCandidates(
-        Channel channel,
+    private async Task<IReadOnlyList<UserId>> AuthorizeBatchAsync(
+        IChat chat,
+        IReadOnlyCollection<UserId> candidates,
         CancellationToken ct)
     {
-        IReadOnlyList<UserId> memberIds = await serverMembershipReadService.GetMemberUserIdsAsync(channel.ServerId, ct);
-        return memberIds.Distinct().ToList();
+        if (candidates.Count == 0)
+            return [];
+        return (await Task.WhenAll(
+                candidates.Select(async userId =>
+                    (userId, AuthResult: await chatAuthService.Authorize(chat, userId, ct)))))
+            .Where(x => x.AuthResult.IsSuccess)
+            .Select(x => x.userId)
+            .ToList();
     }
 }

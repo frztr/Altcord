@@ -11,6 +11,7 @@ using ApplicationLayer.Socket.Server.BroadcastJob;
 using ApplicationTests.Socket;
 using Domain;
 using Domain.Events.Chat;
+using Domain.Events.Message;
 using Domain.Events.Server;
 using Domain.Events.TextChannel;
 using Domain.Events.User;
@@ -61,6 +62,8 @@ public abstract class ApplicationIntegrationTestBase(PostgresFixture postgresFix
         services.AddSingleton(Channel.CreateUnbounded<ServerBroadcastJob>());
         services.AddScoped<ISubscriber<ChannelCreatedEvent>, ChannelCreatedEventSubscriber>();
         services.AddScoped<ISubscriber<UserJoinedServerEvent>, UserJoinedServerEventSubscriber>();
+        services.AddSingleton(Channel.CreateUnbounded<ChatMessageDeletedNotification>());
+        services.AddScoped<ISubscriber<MessageDeletedEvent>, MessageDeletedEventSubscriber>();
     }
 
     private sealed class TestFileUrlSigner : IFileUrlSigner

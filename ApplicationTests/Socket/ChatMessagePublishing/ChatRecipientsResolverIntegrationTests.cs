@@ -32,11 +32,7 @@ public sealed class ChatRecipientsResolverIntegrationTests(PostgresFixture postg
         await Db.SaveChangesAsync(TestContext.Current.CancellationToken);
         Db.ChangeTracker.Clear();
         var chat = Chats.GetById(new DialogueId(dialogueId));
-        IReadOnlyCollection<UserId> recipients =
-            await Resolver.ResolveRecipients(chat, TestContext.Current.CancellationToken);
-        Assert.Equal(2, recipients.Count);
-        Assert.Contains(actorId, recipients);
-        Assert.Contains(peerId, recipients);
+        await AssertRecipientsFromBatchesAsync(chat, expectedCount: 2, actorId, peerId);
     }
 
     [Fact]
@@ -74,12 +70,7 @@ public sealed class ChatRecipientsResolverIntegrationTests(PostgresFixture postg
         await Db.SaveChangesAsync(TestContext.Current.CancellationToken);
         Db.ChangeTracker.Clear();
         IChat chat = Chats.GetById(new TextChannelId(channelId));
-        IReadOnlyCollection<UserId> recipients =
-            await Resolver.ResolveRecipients(chat, TestContext.Current.CancellationToken);
-        Assert.Equal(3, recipients.Count);
-        Assert.Contains(ownerId, recipients);
-        Assert.Contains(memberA, recipients);
-        Assert.Contains(memberB, recipients);
+        await AssertRecipientsFromBatchesAsync(chat, expectedCount: 3, ownerId, memberA, memberB);
     }
 
     [Fact]
@@ -120,11 +111,30 @@ public sealed class ChatRecipientsResolverIntegrationTests(PostgresFixture postg
         await Db.SaveChangesAsync(TestContext.Current.CancellationToken);
         Db.ChangeTracker.Clear();
         IChat chat = Chats.GetById(new TextChannelId(channelId));
-        IReadOnlyCollection<UserId> recipients =
-            await Resolver.ResolveRecipients(chat, TestContext.Current.CancellationToken);
+        List<UserId> recipients = await CollectAllRecipientsFromBatchesAsync(chat);
         Assert.Equal(2, recipients.Count);
         Assert.Contains(allowedMemberId, recipients);
         Assert.Contains(ownerId, recipients);
         Assert.DoesNotContain(otherMemberId, recipients);
+    }
+
+    private async Task AssertRecipientsFromBatchesAsync(
+        IChat chat,
+        int expectedCount,
+        params UserId[] mustContain)
+    {
+        List<UserId> recipients = await CollectAllRecipientsFromBatchesAsync(chat);
+        Assert.Equal(expectedCount, recipients.Count);
+        foreach (UserId id in mustContain)
+            Assert.Contains(id, recipients);
+    }
+
+    private async Task<List<UserId>> CollectAllRecipientsFromBatchesAsync(IChat chat)
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        var recipients = new List<UserId>();
+        await foreach (IReadOnlyList<UserId> batch in Resolver.EnumerateRecipientBatchesAsync(chat, ct))
+            recipients.AddRange(batch);
+        return recipients;
     }
 }

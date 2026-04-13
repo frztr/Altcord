@@ -1,9 +1,11 @@
 using ApplicationLayer.Auth;
+using Domain;
 using Domain.Aggregates.Chat;
 using Domain.Aggregates.Message;
 using Domain.Aggregates.User;
 using Domain.Entities.Channel;
 using Domain.Errors;
+using Domain.Events.Message;
 using Domain.Repositories;
 using Domain.Services.ChannelAuth;
 using Domain.Utils;
@@ -17,7 +19,8 @@ public sealed class DeleteMessageCommandHandler(
     IMessageRepository messageRepository,
     IChatRepository chatRepository,
     IServerRepository serverRepository,
-    ChannelAuthService channelAuthService
+    ChannelAuthService channelAuthService,
+    IDomainEventSink domainEventSink
 ) : IRequestHandler<DeleteMessageCommand, Result>
 {
     public Task<Result> Handle(DeleteMessageCommand request, CancellationToken cancellationToken)
@@ -46,6 +49,7 @@ public sealed class DeleteMessageCommandHandler(
         if (markResult.IsFailure)
             return Task.FromResult(Result.Failure(markResult.Error));
         messageRepository.Save(message);
+        domainEventSink.Enqueue(new MessageDeletedEvent(message.Id, message.ChatId));
         return Task.FromResult(Result.Success());
     }
 }
