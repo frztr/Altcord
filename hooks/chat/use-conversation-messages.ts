@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import type { UiMessage } from "@/components/chat/message-list"
-import { readStoredMessages, writeStoredMessages } from "../../components/main/right-window/message-storage"
+import { readStoredMessages, writeStoredMessages } from "@/components/main/right-window/message-storage"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { deleteMessage, fetchMessageHistory, sendMessage } from "@/lib/api/messages"
 import { useWorkspaceStore } from "../workspace/workspace-store"
