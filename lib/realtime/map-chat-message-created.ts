@@ -1,0 +1,76 @@
+import {
+  mapChatMessageToServerItem,
+  type ChatMessageJson,
+  type ServerMessageHistoryItem,
+} from "@/lib/api/messages"
+
+import { unwrapGuid } from "./ids"
+
+function readString(o: Record<string, unknown>, camel: string, pascal: string): string | null {
+  const a = o[camel]
+  const b = o[pascal]
+  if (typeof a === "string") return a
+  if (typeof b === "string") return b
+  return null
+}
+
+function normalizeAttachments(
+  raw: unknown,
+): { type: "image" | "file" | "audio"; src: string; size: number }[] {
+  if (!Array.isArray(raw)) return []
+  const out: { type: "image" | "file" | "audio"; src: string; size: number }[] = []
+  for (const a of raw) {
+    if (!a || typeof a !== "object") continue
+    const o = a as Record<string, unknown>
+    const typeRaw = readString(o, "type", "Type") ?? "file"
+    const src = readString(o, "src", "Src") ?? ""
+    const sizeRaw = o.size ?? o.Size
+    const size = typeof sizeRaw === "number" ? sizeRaw : Number(sizeRaw) || 0
+    const type =
+      typeRaw === "image" || typeRaw === "file" || typeRaw === "audio" ? typeRaw : "file"
+    out.push({ type, src, size })
+  }
+  return out
+}
+
+/** Maps SignalR `chat.message.created` payload to the same shape as GET /chat/history. */
+export function mapChatMessageCreatedPayload(raw: unknown): ServerMessageHistoryItem | null {
+  if (!raw || typeof raw !== "object") return null
+  const o = raw as Record<string, unknown>
+
+  const chatId = unwrapGuid(o.chatId ?? o.ChatId)
+  const fromUserId = unwrapGuid(o.userId ?? o.UserId)
+  const messageIdRaw = o.messageId ?? o.MessageId
+  const messageId = typeof messageIdRaw === "string" ? messageIdRaw : null
+  const kind = readString(o, "kind", "Kind") ?? "text"
+  const text = readString(o, "text", "Text")
+
+  const dateRaw = o.dateTimeSent ?? o.DateTimeSent
+  let dateTimeSent: string
+  if (typeof dateRaw === "string") {
+    dateTimeSent = dateRaw
+  } else if (dateRaw instanceof Date) {
+    dateTimeSent = dateRaw.toISOString()
+  } else {
+    dateTimeSent = new Date().toISOString()
+  }
+
+  if (!chatId || !fromUserId || !messageId) return null
+
+  const dto: ChatMessageJson = {
+    id: messageId,
+    fromUserId,
+    dateTimeSent,
+    kind,
+    text: text ?? null,
+    attachments: normalizeAttachments(o.attachments ?? o.Attachments),
+  }
+
+  return mapChatMessageToServerItem(dto)
+}
+
+export function extractChatIdFromMessageCreatedPayload(raw: unknown): string | null {
+  if (!raw || typeof raw !== "object") return null
+  const o = raw as Record<string, unknown>
+  return unwrapGuid(o.chatId ?? o.ChatId)
+}
