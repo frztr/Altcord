@@ -3,6 +3,9 @@ import { Inter } from "next/font/google"
 import { ThemeProvider } from "@/components/theme-provider"
 import "./globals.css"
 import "plyr-react/plyr.css"
+import Script from "next/script"
+
+export const dynamic = 'force-dynamic';
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -10,8 +13,6 @@ export const metadata: Metadata = {
   title: "Altcord",
   description: "Altcord",
 }
-
-export const dynamic = "force-dynamic"
 
 const runtimeApiBase =
   process.env.API_BASE_URL ??
@@ -26,11 +27,10 @@ export default function RootLayout({
   return (
     <html lang="ru" suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.__ALTORD_API_BASE__=${JSON.stringify(runtimeApiBase)};`,
-          }}
-        />
+        <title></title>
+        <Script id="altord-api-base" strategy="beforeInteractive">
+          {`window.__ALTORD_API_BASE__=${JSON.stringify(runtimeApiBase)};`}
+        </Script>
       </head>
       <body className={inter.className}>
         <ThemeProvider

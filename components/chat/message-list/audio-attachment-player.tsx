@@ -1,3 +1,4 @@
+"use client"
 import { Plyr } from "plyr-react"
 import { memo, useMemo } from "react"
 
