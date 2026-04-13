@@ -17,6 +17,7 @@ import { fetchServerInfo } from "@/lib/api/servers"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { useAuthStore } from "@/hooks/auth/auth-state"
+import { cn } from "@/lib/utils"
 import ServerMembersPanel from "./server-members-panel"
 
 type TextConversationPanelProps = {
@@ -183,7 +184,13 @@ export default function TextConversationPanel({
       <div className="border-b border-border px-4 py-3 text-sm font-medium">
         {title}
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div
+        className={cn(
+          "grid min-h-0 flex-1 grid-cols-1",
+          // Только на сервере нужна колонка под участников; в ЛС иначе остаётся пустая 280px справа.
+          selectedServerId && "lg:grid-cols-[minmax(0,1fr)_280px]",
+        )}
+      >
         <div className="flex min-h-0 flex-col">
           <MessageList
             messages={visibleMessages}
