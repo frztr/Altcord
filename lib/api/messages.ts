@@ -12,7 +12,7 @@ export type ServerMessageHistoryItem = {
   attachments?: MessageAttachment[]
 }
 
-type ChatMessageJson = {
+export type ChatMessageJson = {
   id: string
   fromUserId: string
   dateTimeSent: string
@@ -67,6 +67,10 @@ function mapChatMessage(dto: ChatMessageJson): ServerMessageHistoryItem {
     attachments,
     dateTimeSent: dto.dateTimeSent,
   }
+}
+
+export function mapChatMessageToServerItem(dto: ChatMessageJson): ServerMessageHistoryItem {
+  return mapChatMessage(dto)
 }
 
 export type SendMessageOptions = {

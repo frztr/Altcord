@@ -35,10 +35,7 @@ export function MessageActionsMenu({
             if (value === "edit") beginEdit(message)
             if (value === "reply") onReply?.(message)
             if (value === "forward") onForward?.(message)
-            if (value === "delete") {
-              const confirmed = window.confirm("Удалить это сообщение?")
-              if (confirmed) onDelete?.(message.id)
-            }
+            if (value === "delete") onDelete?.(message.id)
           }}
         >
           <SelectTrigger size="sm" className="h-7 min-w-8 px-2 [&_svg]:hidden">

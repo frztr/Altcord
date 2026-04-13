@@ -14,10 +14,12 @@ import { refreshUserWorkspace } from "@/lib/workspace-sync"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { clearStoredMessages } from "../main/right-window/message-storage"
 import { sendMessage } from "@/lib/api/messages"
+import { findChatWithFriendUser } from "@/lib/chat/find-chat-with-friend"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
@@ -44,6 +46,7 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
   const [textOpen, setTextOpen] = useState(false)
   const [voiceOpen, setVoiceOpen] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
+  const [deleteServerOpen, setDeleteServerOpen] = useState(false)
   const [inviteBusyId, setInviteBusyId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -51,13 +54,13 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
   const voiceChannels = channels.filter((c) => c.kind === "voice")
 
   const handleDeleteServer = async () => {
-    if (!confirm(`Удалить сервер «${serverName}»?`)) return
     setBusy(true)
     try {
       await deleteServer(serverId)
       removeServer(serverId)
       setSelectedServerId(null)
       await refreshUserWorkspace()
+      setDeleteServerOpen(false)
     } catch (e) {
       alert(e instanceof Error ? e.message : "Ошибка удаления сервера")
     } finally {
@@ -66,7 +69,6 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
   }
 
   const handleDeleteChannel = async (ch: ChannelRow) => {
-    if (!confirm(`Удалить канал «${ch.name}»?`)) return
     setBusy(true)
     try {
       if (ch.kind === "text") await deleteTextChannel(ch.id)
@@ -83,28 +85,6 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
     }
   }
 
-  const normalize = (value: string | null | undefined) => (value ?? "").trim().toLowerCase()
-
-  const findChatForFriend = (friendId: string, friendName: string) => {
-    const targetId = normalize(friendId)
-    const targetName = normalize(friendName)
-    const me = normalize(selfUserId)
-
-    const byId = chats.find((c) => c.users.some((u) => normalize(u.id) === targetId))
-    if (byId) return byId
-
-    const byPair = chats.find((c) => {
-      if ((c.chatType ?? "").toLowerCase() !== "dialogue") return false
-      const ids = c.users.map((u) => normalize(u.id))
-      return ids.length === 2 && ids.includes(me) && ids.includes(targetId)
-    })
-    if (byPair) return byPair
-
-    return chats.find((c) =>
-      c.users.some((u) => normalize(u.name) === targetName),
-    )
-  }
-
   const inviteFriendToServer = async (friendId: string, friendName: string) => {
     setInviteBusyId(friendId)
     try {
@@ -114,11 +94,16 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
         `приглашаю тебя на сервер "${serverName}"\n` +
         `inviteLinkId: ${invite.inviteLinkId}`
 
-      let chat = findChatForFriend(friendId, friendName)
+      let chat = findChatWithFriendUser(chats, selfUserId, friendId, friendName)
       if (!chat) {
         await sendMessage(friendId, "\u200b", [], { exactText: true })
         await refreshUserWorkspace()
-        chat = findChatForFriend(friendId, friendName)
+        chat = findChatWithFriendUser(
+          useWorkspaceStore.getState().chats,
+          selfUserId,
+          friendId,
+          friendName,
+        )
       }
       if (!chat) {
         alert("не удалось создать личный диалог с пользователем")
@@ -154,7 +139,7 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
             size="icon-xs"
             className="text-destructive"
             disabled={busy}
-            onClick={() => void handleDeleteServer()}
+            onClick={() => setDeleteServerOpen(true)}
             aria-label="Удалить сервер"
           >
             <Trash2 className="size-3.5" />
@@ -220,6 +205,36 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
         serverId={serverId}
         kind="voice"
       />
+      <Dialog open={deleteServerOpen} onOpenChange={setDeleteServerOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Удалить сервер?</DialogTitle>
+            <DialogDescription>
+              Сервер «{serverName}» будет удалён без возможности восстановления. Все каналы и
+              данные на нём пропадут.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => setDeleteServerOpen(false)}
+            >
+              Отмена
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={busy}
+              onClick={() => void handleDeleteServer()}
+            >
+              {busy ? "Удаление…" : "Удалить сервер"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
         <DialogContent>
           <DialogHeader>

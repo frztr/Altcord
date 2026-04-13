@@ -8,6 +8,11 @@ import { useWorkspaceStore } from "../workspace/workspace-store"
 
 import { formatTime, mapHistoryMessage, parseMessagePayload } from "@/hooks/chat/message-utils"
 import { fileIsAudio, fileIsImage } from "@/lib/chat/attachment-utils"
+import {
+  extractChatIdFromMessageCreatedPayload,
+  mapChatMessageCreatedPayload,
+} from "@/lib/realtime/map-chat-message-created"
+import { subscribeChatMessageCreated } from "@/lib/realtime/signalr-client"
 
 import { randomUUID } from "@/lib/random-id"
 
@@ -91,6 +96,49 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
   useEffect(() => {
     writeStoredMessages(channelId, messages)
   }, [channelId, messages])
+
+  useEffect(() => {
+    return subscribeChatMessageCreated((payload) => {
+      const eventChatId = extractChatIdFromMessageCreatedPayload(payload)
+      if (!eventChatId || eventChatId.toLowerCase() !== channelId.trim().toLowerCase()) return
+
+      const item = mapChatMessageCreatedPayload(payload)
+      if (!item) return
+
+      const selfId = (useAuthStore.getState().user?.id ?? "").trim().toLowerCase()
+      const chats = useWorkspaceStore.getState().chats
+      const currentChat = chats.find((c) => c.chatId === channelId)
+      const usersById = new Map(
+        (currentChat?.users ?? []).map((u) => [u.id.trim().toLowerCase(), u.name]),
+      )
+
+      const fromId = item.fromUserId.trim().toLowerCase()
+      let author = usersById.get(fromId)
+      if (!author && fromId === selfId) author = selfName
+      const deletable = fromId === selfId
+      const mapped = mapHistoryMessage(item, author, deletable)
+
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === item.id)) return prev
+        const next = [...prev]
+        if (fromId === selfId) {
+          const parsedIncoming = parseMessagePayload(item.text)
+          for (let i = next.length - 1; i >= 0; i--) {
+            const m = next[i]
+            if (!m.id.startsWith("local-")) continue
+            const p = parseMessagePayload(m.text)
+            if (p.cleanText === parsedIncoming.cleanText) {
+              next.splice(i, 1)
+              break
+            }
+          }
+        }
+        next.push(mapped)
+        return next
+      })
+      setAutoScrollToBottom(true)
+    })
+  }, [channelId, selfName])
 
   useEffect(() => {
     const meta = pendingTopMetaRef.current
@@ -192,30 +240,15 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
 
     try {
       await sendMessage(channelId, text, files)
-      try {
-        const history = await fetchMessageHistory(channelId, HISTORY_PAGE_SIZE, 0)
-        if (history.length > 0) {
-          const latest = normalizeHistory(history)
-          setMessages((current) => {
-            const currentWithoutLocal = current.filter((m) => m.id !== localId)
-            const knownIds = new Set(currentWithoutLocal.map((m) => m.id))
-            const appended = latest.filter((m) => !knownIds.has(m.id))
-            return [...currentWithoutLocal, ...appended]
-          })
-          loadedFromServerRef.current = Math.max(loadedFromServerRef.current, history.length)
-          hasMoreServerHistoryRef.current = history.length === HISTORY_PAGE_SIZE
-        } else {
-          setMessages((current) => current.filter((m) => m.id !== localId))
-        }
-      } catch {
-      }
+      // Не делаем GET после отправки: сообщение уже в списке (optimistic).
+      // Серверный id подтянется при следующем открытии чата / скролле истории / SignalR.
     } catch (e) {
       setMessages((m) => m.filter((x) => x.id !== localId))
       alert(e instanceof Error ? e.message : "Не удалось отправить")
     } finally {
       setSending(false)
     }
-  }, [channelId, selfName, normalizeHistory])
+  }, [channelId, selfName])
 
   const handleDelete = useCallback(async (messageId: string) => {
     if (messageId.startsWith("local-")) {

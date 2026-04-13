@@ -4,6 +4,14 @@ import { useMemo, useState } from "react"
 import { UserMinus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
@@ -15,7 +23,9 @@ import {
   removeFriend,
   sendFriendRequest,
 } from "@/lib/api/friends"
+import { sendMessage } from "@/lib/api/messages"
 import { searchUsers } from "@/lib/api/users"
+import { findChatWithFriendUser } from "@/lib/chat/find-chat-with-friend"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
 
 type FriendsViewProps = {
@@ -34,6 +44,11 @@ export default function FriendsView({ className }: FriendsViewProps) {
   >([])
   const [lookupBusy, setLookupBusy] = useState(false)
   const [lookupError, setLookupError] = useState("")
+  const [openingChatId, setOpeningChatId] = useState<string | null>(null)
+  const [removeFriendTarget, setRemoveFriendTarget] = useState<{
+    id: string
+    name: string
+  } | null>(null)
 
   const friends = useWorkspaceStore((s) => s.friends)
   const incoming = useWorkspaceStore((s) => s.incomingFriendRequests)
@@ -71,13 +86,33 @@ export default function FriendsView({ className }: FriendsViewProps) {
     }
   }
 
-  const openChatWithFriend = (friendId: string) => {
-    const chat = chats.find((c) => {
-      const users = c.users.map((u) => u.id.trim().toLowerCase())
-      return users.includes(friendId.trim().toLowerCase()) && users.includes(normSelf)
-    })
+  const openChatWithFriend = async (friendId: string, friendName: string) => {
+    const resolve = () =>
+      findChatWithFriendUser(chats, selfUserId, friendId, friendName)
+
+    let chat = resolve()
     if (!chat) {
-      alert("Диалог пока не найден. Сначала откройте чат через кнопку '+' в ЛС.")
+      setOpeningChatId(friendId)
+      try {
+        // Backend: chatId = id собеседника создаёт dialogue при первом сообщении (createDialogueIfMissing).
+        await sendMessage(friendId, "\u200b", [], { exactText: true })
+        await refreshUserWorkspace()
+        chat = findChatWithFriendUser(
+          useWorkspaceStore.getState().chats,
+          selfUserId,
+          friendId,
+          friendName,
+        )
+      } catch (e) {
+        alert(e instanceof Error ? e.message : "Не удалось открыть чат")
+        return
+      } finally {
+        setOpeningChatId(null)
+      }
+    }
+
+    if (!chat) {
+      alert("Не удалось найти диалог с пользователем")
       return
     }
     setMainView("chat")
@@ -104,6 +139,21 @@ export default function FriendsView({ className }: FriendsViewProps) {
       setLookupError(e instanceof Error ? e.message : "Ошибка поиска")
     } finally {
       setLookupBusy(false)
+    }
+  }
+
+  const confirmRemoveFriend = async () => {
+    if (!removeFriendTarget) return
+    const { id } = removeFriendTarget
+    setBusyId(id)
+    try {
+      await removeFriend(id)
+      await refreshUserWorkspace()
+      setRemoveFriendTarget(null)
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Ошибка")
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -176,7 +226,8 @@ export default function FriendsView({ className }: FriendsViewProps) {
                         type="button"
                         className="min-w-0 flex-1 text-left"
                         aria-label={`Открыть чат с ${f.name}`}
-                        onClick={() => openChatWithFriend(f.id)}
+                        disabled={openingChatId === f.id}
+                        onClick={() => void openChatWithFriend(f.id, f.name)}
                       >
                         <p className="truncate text-sm font-medium">{f.name}</p>
                       </button>
@@ -187,10 +238,7 @@ export default function FriendsView({ className }: FriendsViewProps) {
                         className="text-muted-foreground hover:text-destructive"
                         disabled={busyId === f.id}
                         aria-label={`Удалить из друзей ${f.name}`}
-                        onClick={() => {
-                          if (!confirm(`Удалить «${f.name}» из друзей?`)) return
-                          void run(f.id, () => removeFriend(f.id))
-                        }}
+                        onClick={() => setRemoveFriendTarget({ id: f.id, name: f.name })}
                       >
                         <UserMinus className="size-3.5" />
                       </Button>
@@ -323,7 +371,8 @@ export default function FriendsView({ className }: FriendsViewProps) {
                 key={f.id}
                 type="button"
                 className="w-full rounded-md border border-border/70 px-3 py-2 text-left text-sm transition-colors hover:bg-accent/40"
-                onClick={() => openChatWithFriend(f.id)}
+                disabled={openingChatId === f.id}
+                onClick={() => void openChatWithFriend(f.id, f.name)}
                 aria-label={`Открыть чат с ${f.name}`}
               >
                 {f.name}
@@ -335,6 +384,41 @@ export default function FriendsView({ className }: FriendsViewProps) {
           </div>
         </aside>
       </div>
+
+      <Dialog
+        open={removeFriendTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemoveFriendTarget(null)
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Удалить из друзей?</DialogTitle>
+            <DialogDescription>
+              Пользователь «{removeFriendTarget?.name ?? "…"}» будет удалён из списка друзей. Вы
+              сможете снова отправить заявку позже.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busyId === removeFriendTarget?.id}
+              onClick={() => setRemoveFriendTarget(null)}
+            >
+              Отмена
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={busyId === removeFriendTarget?.id}
+              onClick={() => void confirmRemoveFriend()}
+            >
+              {busyId === removeFriendTarget?.id ? "Удаление…" : "Удалить из друзей"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   )
 }
