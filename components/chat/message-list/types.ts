@@ -12,7 +12,6 @@ export type UiMessage = {
   text: string
   time: string
   sentAt?: string
-  deletable?: boolean
   edited?: boolean
   forwarded?: boolean
   forwardedFromAuthor?: string

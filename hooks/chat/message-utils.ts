@@ -103,18 +103,18 @@ export function parseMessagePayload(text: string): {
 export function mapHistoryMessage(
   item: ServerMessageHistoryItem,
   authorOverride?: string,
-  deletable = false,
 ): UiMessage {
   const parsed = parseMessagePayload(item.text)
+  const fromName = (authorOverride ?? item.author)?.trim()
+  const idTail = item.fromUserId.replace(/-/g, "").slice(0, 8)
   return {
     kind: item.kind,
     attachments: item.attachments ?? [],
     id: item.id,
-    author: authorOverride ?? item.author ?? "user",
+    author: fromName || idTail || "…",
     text: parsed.cleanText,
     time: item.dateTimeSent ? formatTime(new Date(item.dateTimeSent)) : "",
     sentAt: item.dateTimeSent ?? undefined,
-    deletable,
     forwarded: parsed.forwarded,
     forwardedFromAuthor: parsed.forwardedFromAuthor,
     replyToId: parsed.replyToId,

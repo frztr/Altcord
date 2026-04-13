@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import type { UiMessage } from "@/components/chat/message-list"
 import { readStoredMessages, writeStoredMessages } from "@/components/main/right-window/message-storage"
 import { useAuthStore } from "@/hooks/auth/auth-state"
-import { deleteMessage, fetchMessageHistory, sendMessage } from "@/lib/api/messages"
+import { fetchMessageHistory, sendMessage } from "@/lib/api/messages"
 import { useWorkspaceStore } from "../workspace/workspace-store"
 
 import { formatTime, mapHistoryMessage, parseMessagePayload } from "@/hooks/chat/message-utils"
@@ -32,7 +32,6 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
   const [restoreScrollDelta, setRestoreScrollDelta] = useState<number | null>(null)
   const [autoScrollToBottom, setAutoScrollToBottom] = useState(true)
   const [sending, setSending] = useState(false)
-  const [deleteBusyId, setDeleteBusyId] = useState<string | null>(null)
 
   const listContainerRef = useRef<HTMLDivElement | null>(null)
   const pendingTopMetaRef = useRef<ReachTopMeta | null>(null)
@@ -53,8 +52,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
       const fromId = item.fromUserId.trim().toLowerCase()
       let author = usersById.get(fromId)
       if (!author && fromId === selfId) author = selfName
-      const deletable = fromId === selfId
-      return mapHistoryMessage(item, author, deletable)
+      return mapHistoryMessage(item, author)
     })
 
     // Backend can return newest-first; UI expects oldest-first.
@@ -115,8 +113,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
       const fromId = item.fromUserId.trim().toLowerCase()
       let author = usersById.get(fromId)
       if (!author && fromId === selfId) author = selfName
-      const deletable = fromId === selfId
-      const mapped = mapHistoryMessage(item, author, deletable)
+      const mapped = mapHistoryMessage(item, author)
 
       setMessages((prev) => {
         if (prev.some((m) => m.id === item.id)) return prev
@@ -228,7 +225,6 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
           text: prepared.cleanText,
           time: formatTime(now),
           sentAt: now.toISOString(),
-          deletable: true,
           forwarded: prepared.forwarded,
           forwardedFromAuthor: prepared.forwardedFromAuthor,
           replyToId: prepared.replyToId,
@@ -250,43 +246,6 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
     }
   }, [channelId, selfName])
 
-  const handleDelete = useCallback(async (messageId: string) => {
-    if (messageId.startsWith("local-")) {
-      setMessages((m) => m.filter((x) => x.id !== messageId))
-      return
-    }
-    if (deleteBusyId) return
-
-    setDeleteBusyId(messageId)
-    try {
-      await deleteMessage(messageId)
-      setMessages((m) => m.filter((x) => x.id !== messageId))
-
-      try {
-        const history = await fetchMessageHistory(channelId, HISTORY_PAGE_SIZE, 0)
-        const latest = normalizeHistory(history)
-        setMessages(latest)
-        loadedFromServerRef.current = latest.length
-        hasMoreServerHistoryRef.current = history.length === HISTORY_PAGE_SIZE
-      } catch {
-      }
-    } catch (e) {
-      alert(e instanceof Error ? e.message : "Не удалось удалить")
-    } finally {
-      setDeleteBusyId(null)
-    }
-  }, [channelId, deleteBusyId, normalizeHistory])
-
-  const handleEdit = useCallback((messageId: string, nextText: string) => {
-    setMessages((m) =>
-      m.map((x) =>
-        x.id === messageId
-          ? { ...x, text: nextText, edited: true }
-          : x,
-      ),
-    )
-  }, [])
-
   const setListContainer = useCallback((el: HTMLDivElement | null) => {
     listContainerRef.current = el
   }, [])
@@ -296,11 +255,8 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
     restoreScrollDelta,
     autoScrollToBottom,
     sending,
-    deleteBusyId,
     handleReachTop,
     handleSend,
-    handleDelete,
-    handleEdit,
     setListContainer,
   }
 }

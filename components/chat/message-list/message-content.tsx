@@ -1,5 +1,3 @@
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import Image from "next/image"
 import { isAudioAttachmentUrl } from "@/lib/chat/attachment-utils"
 import { AudioAttachmentPlayer } from "./audio-attachment-player"
@@ -18,11 +16,6 @@ function getTrackNameFromSrc(src: string): string {
 type MessageContentProps = {
   message: UiMessage
   showAuthorHeader: boolean
-  editingId: string | null
-  editingText: string
-  setEditingText: (text: string) => void
-  submitEdit: (messageId: string) => void
-  cancelEdit: () => void
   scrollToMessage: (targetId: string) => void
   onPreviewImage: (src: string) => void
 }
@@ -30,11 +23,6 @@ type MessageContentProps = {
 export function MessageContent({
   message,
   showAuthorHeader,
-  editingId,
-  editingText,
-  setEditingText,
-  submitEdit,
-  cancelEdit,
   scrollToMessage,
   onPreviewImage,
 }: MessageContentProps) {
@@ -54,25 +42,7 @@ export function MessageContent({
           переслано от {message.forwardedFromAuthor ?? "неизвестный пользователь"}
         </div>
       ) : null}
-      {editingId === message.id ? (
-        <div className="space-y-2">
-          <Input
-            value={editingText}
-            onChange={(e) => setEditingText(e.target.value)}
-            placeholder="Новое сообщение"
-            className="h-8"
-          />
-          <div className="flex gap-2">
-            <Button type="button" size="xs" onClick={() => submitEdit(message.id)}>
-              Сохранить
-            </Button>
-            <Button type="button" size="xs" variant="outline" onClick={cancelEdit}>
-              Отмена
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-1.5">
+      <div className="space-y-1.5">
           {message.replyToId ? (
             <button
               type="button"
@@ -159,8 +129,7 @@ export function MessageContent({
               {message.text}
             </p>
           )}
-        </div>
-      )}
+      </div>
     </div>
   )
 }

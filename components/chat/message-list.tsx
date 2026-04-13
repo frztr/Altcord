@@ -7,11 +7,8 @@ export type { UiMessage } from "./message-list/types"
 
 type MessageListProps = {
   messages: UiMessage[]
-  onDelete?: (messageId: string) => void
-  onEdit?: (messageId: string, nextText: string) => void
   onForward?: (message: UiMessage) => void
   onReply?: (message: UiMessage) => void
-  deleteBusyId?: string | null
   onReachTop?: (meta: { prevScrollHeight: number; prevScrollTop: number }) => void
   onContainerReady?: (el: HTMLDivElement | null) => void
   restoreScrollDelta?: number | null
@@ -28,19 +25,14 @@ function parseSentAtMs(message: UiMessage): number | null {
 
 export default function MessageList({
   messages,
-  onDelete,
-  onEdit,
   onForward,
   onReply,
-  deleteBusyId,
   onReachTop,
   onContainerReady,
   restoreScrollDelta,
   autoScrollToBottom = true,
 }: MessageListProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [editingText, setEditingText] = useState("")
   const [highlightedId, setHighlightedId] = useState<string | null>(null)
   const [previewImageSrc, setPreviewImageSrc] = useState<string | null>(null)
   const orderedMessages = useMemo(
@@ -92,23 +84,6 @@ export default function MessageList({
     }
   }, [onReachTop])
 
-  const beginEdit = useCallback((message: UiMessage) => {
-    setEditingId(message.id)
-    setEditingText(message.text)
-  }, [])
-
-  const cancelEdit = useCallback(() => {
-    setEditingId(null)
-    setEditingText("")
-  }, [])
-
-  const submitEdit = useCallback((messageId: string) => {
-    const next = editingText.trim()
-    if (!next) return
-    onEdit?.(messageId, next)
-    cancelEdit()
-  }, [editingText, onEdit, cancelEdit])
-
   const scrollToMessage = useCallback((targetId: string) => {
     const el = containerRef.current
     if (!el) return
@@ -154,24 +129,11 @@ export default function MessageList({
               <MessageContent
                 message={message}
                 showAuthorHeader={showAuthorHeader}
-                editingId={editingId}
-                editingText={editingText}
-                setEditingText={setEditingText}
-                submitEdit={submitEdit}
-                cancelEdit={cancelEdit}
                 scrollToMessage={scrollToMessage}
                 onPreviewImage={setPreviewImageSrc}
               />
 
-              <MessageActionsMenu
-                message={message}
-                deleteBusyId={deleteBusyId}
-                onEdit={onEdit}
-                onForward={onForward}
-                onReply={onReply}
-                onDelete={onDelete}
-                beginEdit={beginEdit}
-              />
+              <MessageActionsMenu message={message} onForward={onForward} onReply={onReply} />
             </article>
           )
         })}

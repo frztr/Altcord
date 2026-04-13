@@ -38,11 +38,8 @@ export default function TextConversationPanel({
     restoreScrollDelta,
     autoScrollToBottom,
     sending,
-    deleteBusyId,
     handleReachTop,
     handleSend,
-    handleDelete,
-    handleEdit,
     setListContainer,
   } = useConversationMessages({ channelId, selfName })
 
@@ -142,7 +139,6 @@ export default function TextConversationPanel({
           text: forwardMessage.text,
           time: formatTime(new Date()),
           sentAt: new Date().toISOString(),
-          deletable: true,
           forwarded: true,
           forwardedFromAuthor: forwardMessage.author,
         },
@@ -187,18 +183,15 @@ export default function TextConversationPanel({
       <div
         className={cn(
           "grid min-h-0 flex-1 grid-cols-1",
-          // Только на сервере нужна колонка под участников; в ЛС иначе остаётся пустая 280px справа.
+          // Только на сервере нужна колонка под участников; в ЛС иначе остаётся пустая .
           selectedServerId && "lg:grid-cols-[minmax(0,1fr)_280px]",
         )}
       >
         <div className="flex min-h-0 flex-col">
           <MessageList
             messages={visibleMessages}
-            onDelete={(id) => void handleDelete(id)}
-            onEdit={handleEdit}
             onReply={(m) => void handleReply(m)}
             onForward={(m) => void handleForward(m)}
-            deleteBusyId={deleteBusyId}
             onReachTop={handleReachTop}
             onContainerReady={setListContainer}
             restoreScrollDelta={restoreScrollDelta}
