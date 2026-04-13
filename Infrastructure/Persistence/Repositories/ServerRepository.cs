@@ -87,4 +87,26 @@ public sealed class ServerRepository(AppDbContext db, ServerMapper serverMapper)
         .Take(batchSize)
         .Select(m => m.UserId)
         .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<UserId>> GetMemberUserIdsPageAsync(
+        ServerId serverId,
+        UserId? afterUserId,
+        int batchSize,
+        CancellationToken cancellationToken = default)
+    {
+        Guid? afterGuid = afterUserId?.Value;
+        IQueryable<UserServerMembershipEntity> query = db.Set<UserServerMembershipEntity>()
+            .AsNoTracking()
+            .Where(m => m.ServerId == serverId);
+        if (afterGuid.HasValue)
+        {
+            query = query.Where(m =>
+                EF.Property<Guid>(m, nameof(UserServerMembershipEntity.UserId)) > afterGuid.Value);
+        }
+        return await query
+            .OrderBy(m => EF.Property<Guid>(m, nameof(UserServerMembershipEntity.UserId)))
+            .Take(batchSize)
+            .Select(m => m.UserId)
+            .ToListAsync(cancellationToken);
+    }
 }

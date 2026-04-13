@@ -9,4 +9,10 @@ public interface IServerMembershipUserIdBatchReader
         ServerId serverId,
         int batchSize,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<UserId>> GetMemberUserIdsPageAsync(
+        ServerId serverId,
+        UserId? afterUserId,
+        int batchSize,
+        CancellationToken cancellationToken = default);
 }

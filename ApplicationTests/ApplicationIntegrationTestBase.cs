@@ -7,14 +7,17 @@ using ApplicationLayer.Server.Delete;
 using ApplicationLayer.Socket.Abstractions;
 using ApplicationLayer.Socket.ChatMessageSentPublishing;
 using ApplicationLayer.Socket.Friends.Request;
+using ApplicationLayer.Socket.Server.BroadcastJob;
 using ApplicationTests.Socket;
 using Domain;
 using Domain.Events.Chat;
 using Domain.Events.Server;
+using Domain.Events.TextChannel;
 using Domain.Events.User;
 using Infrastructure.Background;
 using Infrastructure.Persistence;
 using Infrastructure.Socket;
+using Infrastructure.Socket.Server;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Testing.DependencyInjection;
@@ -54,6 +57,10 @@ public abstract class ApplicationIntegrationTestBase(PostgresFixture postgresFix
         services.AddScoped<ISubscriber<FriendRequestStatusChanged>, FriendRequestStatusChangedSubscriber>();
         services.AddSingleton<CapturingSocketPushGateway>();
         services.AddSingleton<ISocketPushGateway>(sp => sp.GetRequiredService<CapturingSocketPushGateway>());
+        services.AddScoped<ISubscriber<ChannelDeletedEvent>, ChannelDeletedEventSubscriber>();
+        services.AddSingleton(Channel.CreateUnbounded<ServerBroadcastJob>());
+        services.AddScoped<ISubscriber<ChannelCreatedEvent>, ChannelCreatedEventSubscriber>();
+        services.AddScoped<ISubscriber<UserJoinedServerEvent>, UserJoinedServerEventSubscriber>();
     }
 
     private sealed class TestFileUrlSigner : IFileUrlSigner

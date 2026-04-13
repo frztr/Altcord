@@ -1,11 +1,9 @@
-using Domain;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
-using Domain.Repositories;
 using Domain.Utils;
-using Microsoft.Extensions.DependencyInjection;
-using Moq;
+
+namespace DomainTests.Entities.Channel;
 
 public class ChannelTests
 {

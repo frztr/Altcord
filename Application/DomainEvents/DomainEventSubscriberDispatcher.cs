@@ -17,6 +17,7 @@ public sealed class DomainEventSubscriberDispatcher(IServiceProvider services)
         foreach (IDomainEvent e in events)
             await Dispatch(e);
     }
+
     private async Task Dispatch(IDomainEvent e)
     {
         switch (e)
@@ -45,10 +46,7 @@ public sealed class DomainEventSubscriberDispatcher(IServiceProvider services)
             case ChatDestroyEvent ev:
                 await InvokeHandlers(ev);
                 break;
-            case TextChannelDeletedEvent ev:
-                await InvokeHandlers(ev);
-                break;
-            case VoiceChannelDeletedEvent ev:
+            case ChannelDeletedEvent ev:
                 await InvokeHandlers(ev);
                 break;
             case VoiceChatConnectionStateEvent ev:
@@ -60,11 +58,15 @@ public sealed class DomainEventSubscriberDispatcher(IServiceProvider services)
             case VoiceChannelUserDisconnectedEvent ev:
                 await InvokeHandlers(ev);
                 break;
+            case ChannelCreatedEvent ev:
+                await InvokeHandlers(ev);
+                break;
             default:
                 throw new InvalidOperationException(
                     $"No dispatch branch for domain event type {e.GetType().FullName}.");
         }
     }
+
     private async Task InvokeHandlers<T>(T @event) where T : IDomainEvent
     {
         IEnumerable<ISubscriber<T>> subscribers = services.GetServices<ISubscriber<T>>();

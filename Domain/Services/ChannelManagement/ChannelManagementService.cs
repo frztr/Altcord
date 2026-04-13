@@ -1,15 +1,11 @@
 using Domain.Aggregates.Client;
-using Domain.Aggregates.Message;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
 using Domain.Aggregates.VoiceChannel;
 using Domain.Entities.Channel;
 using Domain.Events.TextChannel;
-using Domain.Events.VoiceChannel;
 using Domain.Repositories;
-using Domain.Services.ChannelAuth;
-using Domain.Services.Chat;
 using Domain.Services.ServerAuth;
 using Domain.Services.VoiceChannelConnection;
 using Domain.Utils;
@@ -134,8 +130,8 @@ public class ChannelManagementService(
         if (authResult.IsFailure)
             return Result.Failure(authResult.Error);
 
-        domainEventSink.Enqueue(new TextChannelDeletedEvent(
-            channel.Id
+        domainEventSink.Enqueue(new ChannelDeletedEvent(
+            channel.Id, server.Id
         ));
         return Result.Success();
     }
@@ -173,8 +169,9 @@ public class ChannelManagementService(
             return Result<DeleteVoiceChannelResult>.Failure(deleteVoiceChannelResult.Error);
 
 
-        domainEventSink.Enqueue(new VoiceChannelDeletedEvent(
-            channel.Id
+        domainEventSink.Enqueue(new ChannelDeletedEvent(
+            channel.Id,
+            server.Id
         ));
 
         return Result<DeleteVoiceChannelResult>.Success(
@@ -200,12 +197,22 @@ public class ChannelManagementService(
         var moderatorAuthResult = ModeratorAuth(server, user);
         if (moderatorAuthResult.IsFailure)
             return Result<TextChannel>.Failure(moderatorAuthResult.Error);
-        return server
+        Result<TextChannel> createTextChannelResult = server
             .CreateTextChannel(
                 textChannelRepository.GetNextId(),
                 name,
                 isPrivate
             );
+        if (createTextChannelResult.IsFailure)
+            return Result<TextChannel>.Failure(createTextChannelResult.Error);
+        TextChannel channel = createTextChannelResult.Value;
+        domainEventSink.Enqueue(new ChannelCreatedEvent(
+            server.Id,
+            channel.Id,
+            channel.Name,
+            channel.IsPrivate,
+            ChannelCreatedEventChannelType.TEXTCHANNEL));
+        return createTextChannelResult;
     }
 
     /// <summary>
@@ -227,11 +234,21 @@ public class ChannelManagementService(
         var moderatorAuthResult = ModeratorAuth(server, user);
         if (moderatorAuthResult.IsFailure)
             return Result<VoiceChannel>.Failure(moderatorAuthResult.Error);
-        return server
+        Result<VoiceChannel> voiceChannelCreateResult = server
             .CreateVoiceChannel(
                 voiceChannelRepository.GetNextId(),
                 name,
                 isPrivate
             );
+        if (voiceChannelCreateResult.IsFailure)
+            return Result<VoiceChannel>.Failure(voiceChannelCreateResult.Error);
+        VoiceChannel channel = voiceChannelCreateResult.Value;
+        domainEventSink.Enqueue(new ChannelCreatedEvent(
+            server.Id,
+            channel.Id,
+            channel.Name,
+            channel.IsPrivate,
+            ChannelCreatedEventChannelType.VOICECHANNEL));
+        return voiceChannelCreateResult;
     }
 }
