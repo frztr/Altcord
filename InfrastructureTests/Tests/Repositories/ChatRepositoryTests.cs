@@ -58,7 +58,7 @@ public sealed class ChatRepositoryTests(PostgresFixture postgresFixture) : Repos
         DialogueId id3 = RoomRepository.GetNextDialogueId();
         ChatRepository.Add(TextChannel.Create(id1, "a", server.Id).Value);
         ChatRepository.Add(VoiceChannel.Create(id2, "b", server.Id).Value);
-        ChatRepository.Add(Dialogue.Create(id3, owner, user2, null).Value);
+        ChatRepository.Add(Dialogue.Create(id3, owner.Id, user2.Id, null).Value);
 
         IEnumerable<IChat> chats = ChatRepository.GetAllById([id1, id2, id3]).ToList();
 
@@ -127,7 +127,7 @@ public sealed class ChatRepositoryTests(PostgresFixture postgresFixture) : Repos
         User user1 = SeedUser();
         User user2 = SeedUser();
         DialogueId id = RoomRepository.GetNextDialogueId();
-        Dialogue dialogue = Dialogue.Create(id, user1, user2, null).Value;
+        Dialogue dialogue = Dialogue.Create(id, user1.Id, user2.Id, null).Value;
         ChatRepository.Add(dialogue);
         Assert.NotNull(ChatRepository.FindById(id));
         ChatRepository.Delete(dialogue);

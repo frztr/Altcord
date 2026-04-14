@@ -19,7 +19,7 @@ public class ChatAuthService(
         Result auth = chat switch
         {
             Channel channel => AuthorizeChannel(channel, actor),
-            Room room => AuthorizeRoom(room, actor),
+            IRoom room => AuthorizeRoom(room, actor),
             _ => Result.Failure($"Неподдерживаемый тип чата: {chat.GetType().Name}.")
         };
         if (auth.IsFailure)
@@ -37,7 +37,7 @@ public class ChatAuthService(
         return Result.Success();
     }
 
-    private static Result AuthorizeRoom(Room room, User actor)
+    private static Result AuthorizeRoom(IRoom room, User actor)
     {
         if (!room.HasMember(actor))
             return Result.Failure("Пользователь не состоит в данном чате.");

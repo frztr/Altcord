@@ -18,6 +18,7 @@ using ApplicationLayer.Users.GetInfo;
 using ApplicationLayer.Users.Search;
 using Domain;
 using Domain.Events.Chat;
+using Domain.Events.Group;
 using Domain.Events.Message;
 using Domain.Events.Server;
 using Domain.Events.TextChannel;
@@ -40,6 +41,7 @@ using Infrastructure.Persistence.Mapping;
 using Infrastructure.Persistence.Repositories;
 using Infrastructure.Socket;
 using Infrastructure.Socket.Chat;
+using Infrastructure.Socket.Group;
 using Infrastructure.Socket.Server;
 using Infrastructure.Storage;
 using MediatR;
@@ -147,6 +149,7 @@ builder.Services.AddSingleton(Channel.CreateUnbounded<ChatMessageDeletedNotifica
 builder.Services.AddHostedService<ChatMessageDeletedDispatchWorker>();
 builder.Services.AddScoped<ISubscriber<MessageDeletedEvent>, MessageDeletedEventSubscriber>();
 builder.Services.AddScoped<ISubscriber<UserLeftServerEvent>, UserLeftServerEventSubscriber>();
+builder.Services.AddScoped<ISubscriber<GroupCreatedEvent>, GroupCreatedEventSubscriber>();
 
 const string corsPolicy = "cors";
 string rawOrigins = builder.Configuration["CORS_ALLOW_ORIGINS"] ?? string.Empty;

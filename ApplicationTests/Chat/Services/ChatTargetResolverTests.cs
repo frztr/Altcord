@@ -26,11 +26,12 @@ public sealed class ChatTargetResolverTests
             .Returns(chat);
         ChatTargetResolver resolver = CreateResolver(
             chatRepo: chatRepo.Object);
-        var result = await resolver.Resolve(actor, chat.Id.Value, createDialogueIfMissing: true, CancellationToken.None);
+        var result =
+            await resolver.Resolve(actor, chat.Id.Value, createDialogueIfMissing: true, CancellationToken.None);
         Assert.True(result.IsSuccess);
         Assert.Same(chat, result.Value);
     }
-    
+
     [Fact]
     public async Task ResolveReturnsExistingDialogueByOtherUserIdWhenDialogueExists()
     {
@@ -38,8 +39,8 @@ public sealed class ChatTargetResolverTests
         User other = User.Create(new UserId(Guid.NewGuid()), "other").Value;
         Dialogue dialogue = Dialogue.Create(
             new DialogueId(Guid.NewGuid()),
-            actor,
-            other,
+            actor.Id,
+            other.Id,
             null
         ).Value;
         Mock<IChatRepository> chatRepo = new();
@@ -63,11 +64,12 @@ public sealed class ChatTargetResolverTests
             chatRepo: chatRepo.Object,
             userRepo: userRepo.Object,
             userChatRead: userChatRead.Object);
-        var result = await resolver.Resolve(actor, other.Id.Value, createDialogueIfMissing: true, CancellationToken.None);
+        var result =
+            await resolver.Resolve(actor, other.Id.Value, createDialogueIfMissing: true, CancellationToken.None);
         Assert.True(result.IsSuccess);
         Assert.Same(dialogue, result.Value);
     }
-    
+
     [Fact]
     public async Task ResolveCreatesDialogueWhenMissingAndCreateAllowed()
     {
@@ -91,7 +93,8 @@ public sealed class ChatTargetResolverTests
             userRepo: userRepo.Object,
             userChatRead: userChatRead.Object,
             roomRepo: roomRepo.Object);
-        var result = await resolver.Resolve(actor, other.Id.Value, createDialogueIfMissing: true, CancellationToken.None);
+        var result =
+            await resolver.Resolve(actor, other.Id.Value, createDialogueIfMissing: true, CancellationToken.None);
         Assert.True(result.IsSuccess);
         Assert.NotNull(addedChat);
         Assert.IsType<Dialogue>(result.Value);
@@ -99,7 +102,7 @@ public sealed class ChatTargetResolverTests
         Assert.Contains(actor.Id, created.Users);
         Assert.Contains(other.Id, created.Users);
     }
-    
+
     [Fact]
     public async Task ResolveReturnsFailureWhenDialogueMissingAndCreateDisabled()
     {
@@ -116,11 +119,12 @@ public sealed class ChatTargetResolverTests
             chatRepo: chatRepo.Object,
             userRepo: userRepo.Object,
             userChatRead: userChatRead.Object);
-        var result = await resolver.Resolve(actor, other.Id.Value, createDialogueIfMissing: false, CancellationToken.None);
+        var result =
+            await resolver.Resolve(actor, other.Id.Value, createDialogueIfMissing: false, CancellationToken.None);
         Assert.True(result.IsFailure);
         Assert.Equal("Чат не найден.", result.Error);
     }
-    
+
     [Fact]
     public async Task ResolveReturnsFailureWhenTargetIsCurrentUser()
     {
@@ -128,11 +132,12 @@ public sealed class ChatTargetResolverTests
         Mock<IChatRepository> chatRepo = new();
         chatRepo.Setup(x => x.FindById(It.IsAny<IChatId>())).Returns((IChat?)null);
         ChatTargetResolver resolver = CreateResolver(chatRepo: chatRepo.Object);
-        var result = await resolver.Resolve(actor, actor.Id.Value, createDialogueIfMissing: true, CancellationToken.None);
+        var result =
+            await resolver.Resolve(actor, actor.Id.Value, createDialogueIfMissing: true, CancellationToken.None);
         Assert.True(result.IsFailure);
         Assert.Equal("Нельзя создать диалог с самим собой.", result.Error);
     }
-    
+
     private static ChatTargetResolver CreateResolver(
         IChatRepository? chatRepo = null,
         IUserRepository? userRepo = null,

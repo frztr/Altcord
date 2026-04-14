@@ -1,0 +1,28 @@
+using ApplicationLayer.Group.Create;
+using Domain.Utils;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace WebApp.Controllers;
+
+[ApiController]
+[Authorize]
+[Route("group")]
+public sealed class GroupController(IMediator mediator) : ControllerBase
+{
+    public sealed record CreateGroupRequest(List<Guid> UserIds);
+    
+    [HttpPost("create")]
+    public async Task<IActionResult> Create([FromBody] CreateGroupRequest body, CancellationToken ct)
+    {
+        if (body is null)
+            return BadRequest(new { error = "Body is required." });
+        Result<CreateGroupResultDto> result = await mediator.Send(
+            new CreateGroupCommand(body.UserIds ?? []),
+            ct);
+        if (result.IsSuccess)
+            return Ok(result.Value);
+        return BadRequest(new { error = result.Error });
+    }
+}

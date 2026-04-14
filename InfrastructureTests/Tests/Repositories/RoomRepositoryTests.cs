@@ -25,9 +25,9 @@ public sealed class RoomRepositoryTests(PostgresFixture postgresFixture) : Repos
         User u1 = SeedUser("u1");
         User u2 = SeedUser("u2");
         DialogueId id = new DialogueId(Guid.NewGuid());
-        Dialogue dialogue = Dialogue.Create(id, u1, u2, activeCall: null).Value;
+        Dialogue dialogue = Dialogue.Create(id, u1.Id, u2.Id, activeCall: null).Value;
         RoomRepository.Add(dialogue);
-        Room? loaded = RoomRepository.FindById(id);
+        IRoom? loaded = RoomRepository.FindById(id);
         Assert.NotNull(loaded);
         Assert.Equal(2, loaded!.Users.Count);
         Assert.Equal([u1.Id, u2.Id], loaded.Users);
@@ -40,7 +40,7 @@ public sealed class RoomRepositoryTests(PostgresFixture postgresFixture) : Repos
         GroupId id = new GroupId(Guid.NewGuid());
         Group group = Group.Create(id, [u1.Id], activeCall: null).Value;
         RoomRepository.Add(group);
-        Room? loaded = RoomRepository.FindById(id);
+        IRoom? loaded = RoomRepository.FindById(id);
         Assert.NotNull(loaded);
         Assert.Single(loaded!.Users);
     }
@@ -54,7 +54,7 @@ public sealed class RoomRepositoryTests(PostgresFixture postgresFixture) : Repos
     {
         EntityNotFoundException ex =
             Assert.Throws<EntityNotFoundException>(() => RoomRepository.GetById(new DialogueId(Guid.NewGuid())));
-        Assert.Equal(typeof(Room), ex.EntityType);
+        Assert.Equal(typeof(IRoom), ex.EntityType);
     }
 
     [Fact]
@@ -66,8 +66,8 @@ public sealed class RoomRepositoryTests(PostgresFixture postgresFixture) : Repos
         User u4 = SeedUser("r2b");
         DialogueId d1 = new DialogueId(Guid.NewGuid());
         DialogueId d2 = new DialogueId(Guid.NewGuid());
-        RoomRepository.Add(Dialogue.Create(d1, u1, u2, null).Value);
-        RoomRepository.Add(Dialogue.Create(d2, u3, u4, null).Value);
+        RoomRepository.Add(Dialogue.Create(d1, u1.Id, u2.Id, null).Value);
+        RoomRepository.Add(Dialogue.Create(d2, u3.Id, u4.Id, null).Value);
         var list = RoomRepository.GetAllById([d1, d2]).ToList();
         Assert.Equal(2, list.Count);
     }
@@ -78,7 +78,7 @@ public sealed class RoomRepositoryTests(PostgresFixture postgresFixture) : Repos
         User u1 = SeedUser("d1");
         User u2 = SeedUser("d2");
         DialogueId id = new DialogueId(Guid.NewGuid());
-        Dialogue dialogue = Dialogue.Create(id, u1, u2, null).Value;
+        Dialogue dialogue = Dialogue.Create(id, u1.Id, u2.Id, null).Value;
         RoomRepository.Add(dialogue);
         Assert.NotNull(RoomRepository.FindById(id));
         RoomRepository.Delete(dialogue);
@@ -125,7 +125,7 @@ public sealed class RoomRepositoryTests(PostgresFixture postgresFixture) : Repos
         User u2 = SeedUser("g2");
         DialogueId id2 = RoomRepository.GetNextDialogueId();
         CallId callId = new CallId(Guid.NewGuid());
-        Dialogue dialogue = Dialogue.Create(id2, u1, u2, null).Value;
+        Dialogue dialogue = Dialogue.Create(id2, u1.Id, u2.Id, null).Value;
         RoomRepository.Add(dialogue);
         dialogue.ActiveCallId = Call.Create(callId, CallStatus.ACTIVE, dialogue.Id, DateTime.UtcNow, null).Value.Id;
         RoomRepository.Save(dialogue);

@@ -1,6 +1,7 @@
 using Domain;
 using Domain.Events;
 using Domain.Events.Chat;
+using Domain.Events.Group;
 using Domain.Events.Message;
 using Domain.Events.Server;
 using Domain.Events.TextChannel;
@@ -59,6 +60,9 @@ public sealed class DomainEventSubscriberDispatcher(IServiceProvider services)
                 await InvokeHandlers(ev);
                 break;
             case ChannelCreatedEvent ev:
+                await InvokeHandlers(ev);
+                break;
+            case GroupCreatedEvent ev:
                 await InvokeHandlers(ev);
                 break;
             default:

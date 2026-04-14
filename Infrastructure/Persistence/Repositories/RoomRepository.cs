@@ -16,8 +16,8 @@ public sealed class RoomRepository(AppDbContext db, DialogueMapper dialogueMappe
     public RoomId GetNextId() =>
         throw new NotSupportedException("Use typed id creation (DialogueId/GroupId).");
 
-    public Room GetById(RoomId id) =>
-        FindById(id) ?? throw new EntityNotFoundException(typeof(Room), id);
+    public IRoom GetById(RoomId id) =>
+        FindById(id) ?? throw new EntityNotFoundException(typeof(IRoom), id);
 
     public GroupId GetNextGroupId() => new(Guid.NewGuid());
     public DialogueId GetNextDialogueId() => new(Guid.NewGuid());
@@ -28,7 +28,7 @@ public sealed class RoomRepository(AppDbContext db, DialogueMapper dialogueMappe
     private IIncludableQueryable<GroupEntity, ICollection<GroupUserEntity>> GetGroupBaseScope() =>
         db.Groups.Include(x => x.Users);
 
-    public Room? FindById(RoomId id)
+    public IRoom? FindById(RoomId id)
     {
         switch (id)
         {
@@ -49,10 +49,10 @@ public sealed class RoomRepository(AppDbContext db, DialogueMapper dialogueMappe
         }
     }
 
-    public IEnumerable<Room> GetAllById(IEnumerable<RoomId> ids) =>
+    public IEnumerable<IRoom> GetAllById(IEnumerable<RoomId> ids) =>
         ids.Select(FindById).Where(x => x is not null)!;
 
-    public void Add(Room aggregate)
+    public void Add(IRoom aggregate)
     {
         switch (aggregate)
         {
@@ -69,7 +69,7 @@ public sealed class RoomRepository(AppDbContext db, DialogueMapper dialogueMappe
         db.SaveChanges();
     }
 
-    public void Delete(Room aggregate)
+    public void Delete(IRoom aggregate)
     {
         switch (aggregate)
         {
@@ -88,7 +88,7 @@ public sealed class RoomRepository(AppDbContext db, DialogueMapper dialogueMappe
         db.SaveChanges();
     }
 
-    public void Save(Room aggregate)
+    public void Save(IRoom aggregate)
     {
         switch (aggregate)
         {

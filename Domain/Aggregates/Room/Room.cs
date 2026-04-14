@@ -10,37 +10,18 @@ namespace Domain.Aggregates.Room;
 /// <summary>
 /// Комната, в которой её члены могут переписываться и звонить
 /// </summary>
-public abstract class Room : IChat
+public abstract class Room<T> : IRoom
+    where T : RoomId
 {
-    /// <summary>
-    /// Идентификатор комнаты
-    /// </summary>
-    public RoomId Id { get; }
-
-    /// <summary>
-    /// Список пользователей комнаты
-    /// </summary>
-    protected List<UserId> users;
-
-    /// <summary>
-    /// Список пользователей комнаты
-    /// </summary>
-    public IReadOnlyCollection<UserId> Users => users;
-
-    /// <summary>
-    /// Идентификатор активного звонка комнаты
-    /// </summary>
-    public CallId? ActiveCallId { get; set; }
-
+    public T Id { get; }
+    RoomId IRoom.Id => Id;
     public IChatId ChatId => Id;
 
-    /// <summary>
-    /// Конструктор комнаты
-    /// </summary>
-    /// <param name="id">идентификатор комнаты</param>
-    /// <param name="users">список идентификаторов пользователей</param>
-    /// <param name="activeCallId">идентификатор активного звонка</param>
-    protected Room(RoomId id, List<UserId> users, CallId? activeCallId)
+    protected List<UserId> users;
+    public IReadOnlyCollection<UserId> Users => users;
+    public CallId? ActiveCallId { get; set; }
+
+    protected Room(T id, List<UserId> users, CallId? activeCallId)
     {
         Result validationResult = ValidateBaseProps(id, users);
         if (validationResult.IsFailure)
@@ -50,22 +31,11 @@ public abstract class Room : IChat
         ActiveCallId = activeCallId;
     }
 
-    /// <summary>
-    /// Валидация базовых свойств
-    /// </summary>
-    /// <param name="id">идентификатор комнаты</param>
-    /// <returns>результат валидации</returns>
-    protected static Result ValidateBaseProps(RoomId id, List<UserId> users)
+    protected static Result ValidateBaseProps(RoomId id, List<UserId> users) => new List<Func<Result>>
     {
-        Result validationResult = new List<Func<Result>>()
-        {
-            () => new NotNullSpecification("идентификатор комнаты").Validate(id),
-            () => new NotEmptyCollectionSpecification("список пользователей").Validate(users)
-        }.GetResultOrFirstFailure();
-        if (validationResult.IsFailure)
-            return Result.Failure(validationResult.Error);
-        return Result.Success();
-    }
+        () => new NotNullSpecification("идентификатор комнаты").Validate(id),
+        () => new NotEmptyCollectionSpecification("список пользователей").Validate(users)
+    }.GetResultOrFirstFailure();
 
     /// <summary>
     /// Создать звонок в комнате.

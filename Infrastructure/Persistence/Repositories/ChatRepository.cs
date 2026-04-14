@@ -3,6 +3,7 @@ using ApplicationLayer.Users.GetInfo;
 using Domain.Aggregates.Chat;
 using Domain.Aggregates.Dialogue;
 using Domain.Aggregates.Group;
+using Domain.Aggregates.Room;
 using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
 using Domain.Aggregates.VoiceChannel;
@@ -50,7 +51,7 @@ public sealed class ChatRepository(
         {
             case TextChannel textChannel: textRepo.Add(textChannel); break;
             case VoiceChannel voiceChannel: voiceRepo.Add(voiceChannel); break;
-            case Domain.Aggregates.Room.Room room: roomRepo.Add(room); break;
+            case IRoom room: roomRepo.Add(room); break;
             default: throw new NotSupportedException($"Unsupported chat type: {aggregate.GetType().Name}");
         }
     }
@@ -61,7 +62,7 @@ public sealed class ChatRepository(
         {
             case TextChannel textChannel: textRepo.Delete(textChannel); break;
             case VoiceChannel voiceChannel: voiceRepo.Delete(voiceChannel); break;
-            case Domain.Aggregates.Room.Room room: roomRepo.Delete(room); break;
+            case IRoom room: roomRepo.Delete(room); break;
             default: throw new NotSupportedException($"Unsupported chat type: {aggregate.GetType().Name}");
         }
     }
@@ -72,7 +73,7 @@ public sealed class ChatRepository(
         {
             case TextChannel textChannel: textRepo.Save(textChannel); break;
             case VoiceChannel voiceChannel: voiceRepo.Save(voiceChannel); break;
-            case Domain.Aggregates.Room.Room room: roomRepo.Save(room); break;
+            case IRoom room: roomRepo.Save(room); break;
             default: throw new NotSupportedException($"Unsupported chat type: {aggregate.GetType().Name}");
         }
     }

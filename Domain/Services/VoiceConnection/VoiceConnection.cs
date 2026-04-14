@@ -19,7 +19,7 @@ public class VoiceConnection
     /// <summary>
     /// Комната, к звонку которой выполняется подключение. Должна быть не null, если VoiceChat является звонком(Call).
     /// </summary>
-    public Room? Room { get; }
+    public IRoom? Room { get; }
 
     /// <summary>
     /// Тип голосового подключения
@@ -40,7 +40,7 @@ public class VoiceConnection
     /// <exception cref="InvalidOperationException">Ошибки создания контекста</exception>
     public VoiceConnection(
         IVoiceChat? voiceChat,
-        Room? room,
+        IRoom? room,
         Server? server)
     {
         Type = VoiceConnectionType.CALL;

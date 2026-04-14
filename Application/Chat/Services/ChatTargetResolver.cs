@@ -16,7 +16,7 @@ public sealed class ChatTargetResolver(
 ) : IChatTargetResolver
 {
     private sealed class AnyChatId(Guid id) : GuidIdentity(id), IChatId;
-    
+
     public async Task<Result<IChat>> Resolve(
         User actor,
         Guid chatIdOrUserId,
@@ -43,12 +43,13 @@ public sealed class ChatTargetResolver(
             if (existing is not null)
                 return Result<IChat>.Success(existing);
         }
+
         if (!createDialogueIfMissing)
             return Result<IChat>.Failure("Чат не найден.");
         Result<Dialogue> createDialogue = Dialogue.Create(
             roomRepository.GetNextDialogueId(),
-            actor,
-            otherUser,
+            actor.Id,
+            otherUser.Id,
             null);
         if (createDialogue.IsFailure)
             return Result<IChat>.Failure(createDialogue.Error);

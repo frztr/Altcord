@@ -15,7 +15,7 @@ public sealed class DialogueMapperTests
     {
         User userOne = User.Create(new UserId(Guid.NewGuid()), "u1").Value;
         User userTwo = User.Create(new UserId(Guid.NewGuid()), "u2").Value;
-        Dialogue dialogue = Dialogue.Create(new DialogueId(Guid.NewGuid()), userOne, userTwo, null).Value;
+        Dialogue dialogue = Dialogue.Create(new DialogueId(Guid.NewGuid()), userOne.Id, userTwo.Id, null).Value;
         DialogueEntity entity = _mapper.ToEntity(dialogue);
         Assert.Equal(dialogue.Id.Value, entity.Id);
         Assert.Equal(dialogue.ActiveCallId, entity.ActiveCallId);
@@ -51,7 +51,8 @@ public sealed class DialogueMapperTests
         DialogueId dialogueId = new DialogueId(Guid.NewGuid());
         User domainUserOne = User.Create(newUserOne, "u1").Value;
         User domainUserTwo = User.Create(newUserTwo, "u2").Value;
-        Dialogue domain = Dialogue.Create(dialogueId, domainUserOne, domainUserTwo, new CallId(Guid.NewGuid())).Value;
+        Dialogue domain = Dialogue.Create(dialogueId, domainUserOne.Id, domainUserTwo.Id, new CallId(Guid.NewGuid()))
+            .Value;
         DialogueEntity tracked = new DialogueEntity
         {
             Id = dialogueId.Value,

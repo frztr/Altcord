@@ -29,7 +29,7 @@ public sealed class ChatAuthServiceTests(
         UserId peerId = new(Guid.NewGuid());
         User actor = User.Create(actorId, "actor").Value;
         User peer = User.Create(peerId, "peer").Value;
-        Dialogue dialogue = Dialogue.Create(new DialogueId(Guid.NewGuid()), actor, peer, null).Value;
+        Dialogue dialogue = Dialogue.Create(new DialogueId(Guid.NewGuid()), actor.Id, peer.Id, null).Value;
         UserRepoMock.Setup(x => x.GetById(actorId)).Returns(actor);
         ChatRepoMock.Setup(x => x.GetById(It.IsAny<IChatId>())).Returns(dialogue);
         Result result = await ChatAuthService.Authorize(dialogue, actorId, CancellationToken.None);
@@ -45,7 +45,7 @@ public sealed class ChatAuthServiceTests(
         User actor = User.Create(actorId, "actor").Value;
         User member1 = User.Create(m1, "m1").Value;
         User member2 = User.Create(m2, "m2").Value;
-        Dialogue dialogue = Dialogue.Create(new DialogueId(Guid.NewGuid()), member1, member2, null).Value;
+        Dialogue dialogue = Dialogue.Create(new DialogueId(Guid.NewGuid()), member1.Id, member2.Id, null).Value;
         UserRepoMock.Setup(x => x.GetById(actorId)).Returns(actor);
         ChatRepoMock.Setup(x => x.GetById(It.IsAny<IChatId>())).Returns(dialogue);
         Result result = await ChatAuthService.Authorize(dialogue, actorId, CancellationToken.None);
@@ -74,7 +74,7 @@ public sealed class ChatAuthServiceTests(
         Assert.True(result.IsFailure);
         Assert.Equal("Пользователь actor не имеет доступа к данному каналу.", result.Error);
     }
-    
+
     [Fact]
     public async Task AuthorizeReturnsSuccessForServerOwnerInPrivateChannelEvenIfNotAllowed()
     {
@@ -94,7 +94,7 @@ public sealed class ChatAuthServiceTests(
         Result result = await ChatAuthService.Authorize(channel, ownerId, CancellationToken.None);
         Assert.True(result.IsSuccess);
     }
-    
+
     [Fact]
     public async Task AuthorizeReturnsFailureForServerMemberInPrivateChannelWhenNotAllowed()
     {

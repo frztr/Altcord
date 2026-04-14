@@ -21,7 +21,7 @@ public sealed class ChatRecipientsResolver(
     {
         switch (chat)
         {
-            case Room room:
+            case IRoom room:
             {
                 IReadOnlyCollection<UserId> candidates = room.Users.Distinct().ToList();
                 if (candidates.Count == 0)

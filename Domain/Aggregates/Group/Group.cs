@@ -10,18 +10,8 @@ namespace Domain.Aggregates.Group;
 /// <summary>
 /// Группа пользователей. Реализация комнаты для нескольких человек.
 /// </summary>
-public class Group : Room.Room
+public class Group(GroupId id, List<UserId> users, CallId? activeCallId) : Room<GroupId>(id, users, activeCallId)
 {
-    /// <summary>
-    /// Конструктор группы
-    /// </summary>
-    /// <param name="id">идентификатор комнаты</param>
-    /// <param name="users">список пользователей группы</param>
-    /// <param name="activeCallId">активный звонок группы</param>
-    private Group(RoomId id, List<UserId> users, CallId? activeCallId) : base(id, users, activeCallId)
-    {
-    }
-
     /// <summary>
     /// Создание группы
     /// </summary>
@@ -29,7 +19,7 @@ public class Group : Room.Room
     /// <param name="users">список пользователей</param>
     /// <param name="activeCall">активный звонок</param>
     /// <returns>результат создания группы</returns>
-    public static Result<Group> Create(RoomId id, List<UserId> users, CallId? activeCall)
+    public static Result<Group> Create(GroupId id, List<UserId> users, CallId? activeCall)
     {
         Result baseValidationResult = ValidateBaseProps(id, users);
         if (baseValidationResult.IsFailure)

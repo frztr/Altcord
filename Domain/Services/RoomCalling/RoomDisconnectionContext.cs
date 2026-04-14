@@ -13,7 +13,7 @@ public class RoomDisconnectionContext
     /// <summary>
     /// Комната, от которой будет выполняться отключение
     /// </summary>
-    public Room Room { get; }
+    public IRoom Room { get; }
 
     /// <summary>
     /// Активный звонок комнаты
@@ -38,7 +38,7 @@ public class RoomDisconnectionContext
     /// <param name="client"><see cref="Client"/></param>
     /// <param name="lastClient"><see cref="LastClient"/></param>
     /// <exception cref="InvalidDataException">Ошибки создания контекста</exception>
-    public RoomDisconnectionContext(Room room, Call activeCall, Client client, Client? lastClient)
+    public RoomDisconnectionContext(IRoom room, Call activeCall, Client client, Client? lastClient)
     {
         ArgumentNullException.ThrowIfNull(room);
         ArgumentNullException.ThrowIfNull(activeCall);

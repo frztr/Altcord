@@ -12,7 +12,7 @@ public class RoomConnectionContext
     /// <summary>
     /// Комната, к которой будет выполняться подключение
     /// </summary>
-    public Room Room { get; }
+    public IRoom Room { get; }
 
     /// <summary>
     /// Активный звонок комнаты.
@@ -37,7 +37,7 @@ public class RoomConnectionContext
     /// <param name="client"><see cref="Client"/></param>
     /// <param name="oldClient"><see cref="OldClient"/></param>
     /// <exception cref="InvalidOperationException">Ошибки создания контекста</exception>
-    public RoomConnectionContext(Room room, Call? activeCall, Client client,
+    public RoomConnectionContext(IRoom room, Call? activeCall, Client client,
         Client? oldClient = null)
     {
         ArgumentNullException.ThrowIfNull(room, nameof(room));
