@@ -1,10 +1,12 @@
 using Domain.Aggregates.Client;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
+using Domain.Aggregates.VoiceChannel;
 using Domain.Events.Server;
 using Domain.Events.User;
 using Domain.Repositories;
 using Domain.Services.ChannelManagement;
+using Domain.Services.VoiceChannelConnection;
 using Domain.Utils;
 
 namespace Domain.Services.ServerManagement;
@@ -18,6 +20,7 @@ public class ServerManagementService(
     IServerRepository serverRepository,
     IServerMembershipService serverMembershipService,
     ChannelManagementService channelManagementService,
+    VoiceChannelConnectionService voiceChannelConnectionService,
     IDomainEventSink domainEventSink
 )
 {
@@ -119,5 +122,35 @@ public class ServerManagementService(
             )
         );
         return Result.Success();
+    }
+
+    public Result<LeaveServerResult> LeaveServer(ServerLeaveContext ctx)
+    {
+        ArgumentNullException.ThrowIfNull(ctx);
+        Result leaveResult = ctx.LeavingUser.LeaveServer(ctx.Server);
+        if (leaveResult.IsFailure)
+            return Result<LeaveServerResult>.Failure(leaveResult.Error);
+        List<Client> disconnectedClients = [];
+        foreach (VoiceChannel channel in ctx.VoiceChannels)
+        {
+            HashSet<ClientId> clientIdsInChannel = channel.Clients
+                .Select(x => x.ClientId)
+                .ToHashSet();
+            List<Client> clientsInChannel = ctx.ActiveClients
+                .Where(c => clientIdsInChannel.Contains(c.Id))
+                .ToList();
+            foreach (Client client in clientsInChannel)
+            {
+                Result disconnectResult = voiceChannelConnectionService.Disconnect(
+                    new VoiceChannelDisconnectionContext(ctx.Server, channel, client));
+                if (disconnectResult.IsFailure)
+                    return Result<LeaveServerResult>.Failure(disconnectResult.Error);
+                disconnectedClients.Add(client);
+            }
+        }
+
+        domainEventSink.Enqueue(new UserLeftServerEvent(ctx.LeavingUser.Id, ctx.Server.Id));
+        return Result<LeaveServerResult>.Success(
+            new LeaveServerResult(ctx.LeavingUser, ctx.Server, disconnectedClients));
     }
 }

@@ -3,6 +3,7 @@ using ApplicationLayer.Server.Create;
 using ApplicationLayer.Server.Delete;
 using ApplicationLayer.Server.Get;
 using ApplicationLayer.Server.JoinByLink;
+using ApplicationLayer.Server.Leave;
 using Domain.Utils;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -65,6 +66,17 @@ public sealed class ServersController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> JoinByLink([FromBody] JoinByLinkRequest body, CancellationToken ct)
     {
         Result result = await mediator.Send(new JoinServerByLinkCommand(body.InviteLinkId), ct);
+        if (result.IsSuccess)
+            return Ok();
+        return BadRequest(new { error = result.Error });
+    }
+
+    public sealed record LeaveServerRequest(Guid ServerId);
+
+    [HttpPost("leave")]
+    public async Task<IActionResult> Leave([FromBody] LeaveServerRequest body, CancellationToken ct)
+    {
+        Result result = await mediator.Send(new LeaveServerCommand(body.ServerId), ct);
         if (result.IsSuccess)
             return Ok();
         return BadRequest(new { error = result.Error });

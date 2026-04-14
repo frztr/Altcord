@@ -146,6 +146,7 @@ builder.Services.AddScoped<ISubscriber<UserJoinedServerEvent>, UserJoinedServerE
 builder.Services.AddSingleton(Channel.CreateUnbounded<ChatMessageDeletedNotification>());
 builder.Services.AddHostedService<ChatMessageDeletedDispatchWorker>();
 builder.Services.AddScoped<ISubscriber<MessageDeletedEvent>, MessageDeletedEventSubscriber>();
+builder.Services.AddScoped<ISubscriber<UserLeftServerEvent>, UserLeftServerEventSubscriber>();
 
 const string corsPolicy = "cors";
 string rawOrigins = builder.Configuration["CORS_ALLOW_ORIGINS"] ?? string.Empty;

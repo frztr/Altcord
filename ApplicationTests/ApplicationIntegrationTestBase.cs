@@ -64,6 +64,7 @@ public abstract class ApplicationIntegrationTestBase(PostgresFixture postgresFix
         services.AddScoped<ISubscriber<UserJoinedServerEvent>, UserJoinedServerEventSubscriber>();
         services.AddSingleton(Channel.CreateUnbounded<ChatMessageDeletedNotification>());
         services.AddScoped<ISubscriber<MessageDeletedEvent>, MessageDeletedEventSubscriber>();
+        services.AddScoped<ISubscriber<UserLeftServerEvent>, UserLeftServerEventSubscriber>();
     }
 
     private sealed class TestFileUrlSigner : IFileUrlSigner

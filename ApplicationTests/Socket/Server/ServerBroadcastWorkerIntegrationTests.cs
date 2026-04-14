@@ -4,6 +4,7 @@ using ApplicationLayer.Socket.Abstractions;
 using ApplicationLayer.Socket.Server.BroadcastJob;
 using ApplicationLayer.Socket.Server.Channel;
 using ApplicationLayer.Socket.Server.MemberJoined;
+using ApplicationLayer.Socket.Server.MemberLeaved;
 using Domain.Aggregates.Client;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.TextChannel;
@@ -33,6 +34,7 @@ public sealed class ServerBroadcastWorkerIntegrationTests(PostgresFixture postgr
     private IServiceScopeFactory ScopeFactory => GetService<IServiceScopeFactory>();
     private IServerMembershipUserIdBatchReader BatchReader => GetService<IServerMembershipUserIdBatchReader>();
     private AppDbContext Db => GetService<AppDbContext>();
+
     protected override void ConfigureServices(IServiceCollection services, PostgresFixture fixture)
     {
         services.AddPostgresAppDbContextForTests(fixture.ConnectionString);
@@ -43,7 +45,7 @@ public sealed class ServerBroadcastWorkerIntegrationTests(PostgresFixture postgr
         services.AddSingleton<CapturingSocketPushGateway>();
         services.AddSingleton<ISocketPushGateway>(sp => sp.GetRequiredService<CapturingSocketPushGateway>());
     }
-    
+
     [Fact]
     public async Task ChannelCreatedBroadcastDeliversToAllServerMembers()
     {
@@ -81,6 +83,7 @@ public sealed class ServerBroadcastWorkerIntegrationTests(PostgresFixture postgr
             await worker.StopAsync(CancellationToken.None);
         }
     }
+
     [Fact]
     public async Task ChannelDeletedBroadcastDeliversToAllServerMembers()
     {
@@ -114,6 +117,7 @@ public sealed class ServerBroadcastWorkerIntegrationTests(PostgresFixture postgr
             await worker.StopAsync(CancellationToken.None);
         }
     }
+
     [Fact]
     public async Task UserJoinedBroadcastExcludesJoinedUserAndDeliversToOtherMembers()
     {
@@ -147,11 +151,13 @@ public sealed class ServerBroadcastWorkerIntegrationTests(PostgresFixture postgr
             await worker.StopAsync(CancellationToken.None);
         }
     }
+
     private ServerBroadcastWorker CreateWorker() =>
         new(
             BroadcastChannel,
             ScopeFactory,
             NullLogger<ServerBroadcastWorker>.Instance);
+
     private async Task<(IReadOnlyCollection<string> Connections, object? Payload)> AssertEventuallyCall(
         string expectedMethod,
         int timeoutMs = 5000)
@@ -165,12 +171,14 @@ public sealed class ServerBroadcastWorkerIntegrationTests(PostgresFixture postgr
             await Task.Delay(50);
             waited += 50;
         }
+
         string methods = Gateway.Calls.Count == 0
             ? "<none>"
             : string.Join(", ", Gateway.Calls.Select(c => c.Method));
         throw new Xunit.Sdk.XunitException(
             $"No socket call with method '{expectedMethod}' within {timeoutMs}ms. Captured methods: {methods}");
     }
+
     private async Task AssertMembershipCount(ServerId serverId, int expectedCount)
     {
         IReadOnlyList<UserId> page = await BatchReader.GetMemberUserIdsPageAsync(
@@ -180,6 +188,7 @@ public sealed class ServerBroadcastWorkerIntegrationTests(PostgresFixture postgr
             cancellationToken: CancellationToken.None);
         Assert.Equal(expectedCount, page.Count);
     }
+
     private async Task SeedMemberships(ServerId serverId, params UserId[] users)
     {
         foreach (UserId userId in users)
@@ -197,9 +206,44 @@ public sealed class ServerBroadcastWorkerIntegrationTests(PostgresFixture postgr
             });
             Db.Users.Add(userEntity);
         }
+
         await Db.SaveChangesAsync();
         Db.ChangeTracker.Clear();
     }
+
+    [Fact]
+    public async Task UserLeavedBroadcastExcludesLeavedUserAndDeliversToOtherMembers()
+    {
+        Gateway.Calls.Clear();
+        ServerId serverId = new(Guid.NewGuid());
+        UserId leavedUser = new(Guid.NewGuid());
+        UserId otherUser = new(Guid.NewGuid());
+        await SeedMemberships(serverId, leavedUser, otherUser);
+        await AssertMembershipCount(serverId, expectedCount: 2);
+        SocketSessionService.Bind("conn-leaved", new ClientId(Guid.NewGuid()), leavedUser);
+        SocketSessionService.Bind("conn-other", new ClientId(Guid.NewGuid()), otherUser);
+        using var worker = CreateWorker();
+        await worker.StartAsync(CancellationToken.None);
+        try
+        {
+            await BroadcastChannel.Writer.WriteAsync(
+                new UserLeftServerBroadcastJob(
+                    serverId,
+                    leavedUser),
+                CancellationToken.None);
+            var (connections, payload) = await AssertEventuallyCall("server.member.left");
+            Assert.DoesNotContain("conn-leaved", connections);
+            Assert.Contains("conn-other", connections);
+            ServerMemberLeavedSocketDto dto = Assert.IsType<ServerMemberLeavedSocketDto>(payload);
+            Assert.Equal(serverId.Value, dto.ServerId);
+            Assert.Equal(leavedUser.Value, dto.UserId);
+        }
+        finally
+        {
+            await worker.StopAsync(CancellationToken.None);
+        }
+    }
+
     protected override async ValueTask OnDisposingAsync()
     {
         Db.Users.RemoveRange(await Db.Users.ToListAsync());

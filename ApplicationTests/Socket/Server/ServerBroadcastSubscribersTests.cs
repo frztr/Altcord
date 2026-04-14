@@ -27,6 +27,9 @@ public sealed class ServerBroadcastSubscribersTests(PostgresFixture postgresFixt
     private ISubscriber<UserJoinedServerEvent> UserJoinedServerEventSubscriber =>
         GetService<ISubscriber<UserJoinedServerEvent>>();
 
+    private ISubscriber<UserLeftServerEvent> UserLeftServerEventSubscriber =>
+        GetService<ISubscriber<UserLeftServerEvent>>();
+
     private IUserRepository UserRepository => GetService<IUserRepository>();
 
     [Fact]
@@ -75,5 +78,19 @@ public sealed class ServerBroadcastSubscribersTests(PostgresFixture postgresFixt
         UserJoinedServerBroadcastJob joined = Assert.IsType<UserJoinedServerBroadcastJob>(job);
         Assert.Equal(serverId, joined.ServerId);
         Assert.Equal(new SimpleUserDto(userId.Value, "alice"), joined.JoinedUser);
+    }
+
+    [Fact]
+    public async Task UserLeftSubscriberWritesUserLeftJobWithSimpleUserDto()
+    {
+        UserId userId = new(Guid.NewGuid());
+        ServerId serverId = new(Guid.NewGuid());
+        User user = User.Create(userId, "bob").Value;
+        UserRepository.Add(user);
+        await UserLeftServerEventSubscriber.Handle(new UserLeftServerEvent(userId, serverId));
+        Assert.True(Channel.Reader.TryRead(out ServerBroadcastJob? job));
+        UserLeftServerBroadcastJob left = Assert.IsType<UserLeftServerBroadcastJob>(job);
+        Assert.Equal(serverId, left.ServerId);
+        Assert.Equal(userId, left.LeftUser);
     }
 }

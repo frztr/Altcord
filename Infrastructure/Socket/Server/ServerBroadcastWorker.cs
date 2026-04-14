@@ -3,6 +3,7 @@ using ApplicationLayer.Socket.Abstractions;
 using ApplicationLayer.Socket.Server.BroadcastJob;
 using ApplicationLayer.Socket.Server.Channel;
 using ApplicationLayer.Socket.Server.MemberJoined;
+using ApplicationLayer.Socket.Server.MemberLeaved;
 using Domain.Aggregates.Server;
 using Domain.Aggregates.User;
 using Domain.Repositories;
@@ -22,6 +23,7 @@ public sealed class ServerBroadcastWorker(
     private const string HubTextChannelCreated = "channel.created";
     private const string HubTextChannelDeleted = "channel.deleted";
     private const string HubMemberJoined = "server.member.joined";
+    private const string HubMemberLeaved = "server.member.left";
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -97,6 +99,17 @@ public sealed class ServerBroadcastWorker(
                     pushGateway,
                     ct);
                 return;
+            case UserLeftServerBroadcastJob j:
+                await BroadcastToServerMembersAsync(
+                    j.ServerId,
+                    excludeUserId: j.LeftUser,
+                    HubMemberLeaved,
+                    new ServerMemberLeavedSocketDto(j.ServerId.Value, j.LeftUser.Value),
+                    batchReader,
+                    socketSession,
+                    pushGateway,
+                    ct);
+                return;
             default:
                 throw new InvalidOperationException($"Unknown broadcast job: {job.GetType().FullName}");
         }
@@ -108,6 +121,7 @@ public sealed class ServerBroadcastWorker(
             ChannelCreatedBroadcastJob j => j.ServerId,
             ChannelDeletedBroadcastJob j => j.ServerId,
             UserJoinedServerBroadcastJob j => j.ServerId,
+            UserLeftServerBroadcastJob j => j.ServerId,
             _ => throw new InvalidOperationException($"Unknown broadcast job: {job.GetType().FullName}")
         };
 
