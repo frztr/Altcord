@@ -55,6 +55,9 @@ export function mapChatMessageCreatedPayload(raw: unknown): ServerMessageHistory
   const messageId = typeof messageIdRaw === "string" ? messageIdRaw : null
   const kind = readString(o, "kind", "Kind") ?? "text"
   const text = readString(o, "text", "Text")
+  const author = readString(o, "userName", "UserName")
+    ?? readString(o, "author", "Author")
+    ?? readString(o, "name", "Name")
 
   const dateRaw =
     o.dateTimeSent ??
@@ -77,6 +80,7 @@ export function mapChatMessageCreatedPayload(raw: unknown): ServerMessageHistory
     fromUserId,
     kind,
     text: text ?? null,
+    author,
     attachments: normalizeAttachments(o.attachments ?? o.Attachments),
   }
   if (dateTimeSent) {

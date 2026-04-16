@@ -27,6 +27,17 @@ type UseConversationMessagesParams = {
   selfName: string
 }
 
+const GUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+function normalizeDisplayName(name: string | null | undefined): string | null {
+  if (typeof name !== "string") return null
+  const trimmed = name.trim()
+  if (!trimmed) return null
+  if (GUID_PATTERN.test(trimmed)) return null
+  return trimmed
+}
+
 export function useConversationMessages({ channelId, selfName }: UseConversationMessagesParams) {
   const HISTORY_PAGE_SIZE = 50
 
@@ -47,23 +58,36 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
   const buildUsersById = useCallback(() => {
     const ws = useWorkspaceStore.getState()
     const usersById = new Map<string, string>()
+    const self = useAuthStore.getState().user
 
     const currentChat = ws.chats.find((c) => c.chatId === channelId)
     for (const user of currentChat?.users ?? []) {
-      usersById.set(user.id.trim().toLowerCase(), user.name)
+      const safeName = normalizeDisplayName(user.name)
+      if (safeName) usersById.set(user.id.trim().toLowerCase(), safeName)
     }
 
     const serverId = Object.entries(ws.channelsByServerId).find(([, channels]) =>
       channels.some((channel) => channel.id === channelId),
     )?.[0]
+    if (self) {
+      const safeSelfName = normalizeDisplayName(self.username ?? selfName)
+      if (safeSelfName) {
+        usersById.set(self.id.trim().toLowerCase(), safeSelfName)
+      }
+    }
+    for (const friend of ws.friends ?? []) {
+      const safeFriendName = normalizeDisplayName(friend.name)
+      if (safeFriendName) usersById.set(friend.id.trim().toLowerCase(), safeFriendName)
+    }
     if (!serverId) return usersById
 
     for (const member of ws.serverInfoById[serverId]?.members ?? []) {
-      usersById.set(member.id.trim().toLowerCase(), member.name)
+      const safeMemberName = normalizeDisplayName(member.name)
+      if (safeMemberName) usersById.set(member.id.trim().toLowerCase(), safeMemberName)
     }
 
     return usersById
-  }, [channelId])
+  }, [channelId, selfName])
 
   const normalizeHistory = useCallback((history: Awaited<ReturnType<typeof fetchMessageHistory>>) => {
     const selfId = (useAuthStore.getState().user?.id ?? "").trim().toLowerCase()
@@ -71,7 +95,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
 
     const mapped = history.map((item) => {
       const fromId = item.fromUserId.trim().toLowerCase()
-      let author = usersById.get(fromId)
+      let author = usersById.get(fromId) ?? normalizeDisplayName(item.author) ?? undefined
       if (!author && fromId === selfId) author = selfName
       return mapHistoryMessage(item, author)
     })
@@ -136,7 +160,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
     const usersById = buildUsersById()
 
     const fromId = item.fromUserId.trim().toLowerCase()
-    let author = usersById.get(fromId)
+    let author = usersById.get(fromId) ?? normalizeDisplayName(item.author) ?? undefined
     if (!author && fromId === selfId) author = selfName
     const mapped = mapHistoryMessage(item, author)
 

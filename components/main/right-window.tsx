@@ -49,7 +49,7 @@ export default function RightWindow() {
     const chat = chats.find((c) => c.chatId === selectedDmChatId)
     const title = chat
       ? getChatDisplayLabel(chat, selfUserId)
-      : `Чат ${selectedDmChatId.slice(0, 8)}`
+      : ""
     return (
       <TextConversationPanel
         key={`dm-${selectedDmChatId}`}

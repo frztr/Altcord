@@ -18,6 +18,9 @@ export type ChatMessageJson = {
   dateTimeSent?: string
   kind: string
   text: string | null
+  author?: string | null
+  userName?: string | null
+  fromUserName?: string | null
   attachments: { type: "image" | "file" | "audio"; src: string; size: number }[]
 }
 
@@ -63,6 +66,7 @@ function mapChatMessage(dto: ChatMessageJson): ServerMessageHistoryItem {
     kind,
     id: dto.id,
     fromUserId: dto.fromUserId,
+    author: dto.author ?? dto.userName ?? dto.fromUserName ?? undefined,
     text,
     attachments,
     dateTimeSent: dto.dateTimeSent,
