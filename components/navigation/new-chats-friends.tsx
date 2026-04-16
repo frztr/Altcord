@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
-import { useWorkspaceStore } from "../../hooks/workspace/workspace-store"
+import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 
 export default function NewChatsFriends() {
   const [isNewChatOpen, setIsNewChatOpen] = useState(false)

@@ -12,7 +12,7 @@ import ServerRail from "@/components/navigation/server-rail"
 import CreateServerDialog from "@/components/server/create-server-dialog"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
-import { useWorkspaceStore } from "../../hooks/workspace/workspace-store"
+import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 
 export default function LeftWindow() {
   const { selectedServerId, setSelectedServerId, setSelectedDmChat, setMainView, menuValue, setMenuValue } =
