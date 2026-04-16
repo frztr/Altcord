@@ -56,14 +56,18 @@ export function mapChatMessageCreatedPayload(raw: unknown): ServerMessageHistory
   const kind = readString(o, "kind", "Kind") ?? "text"
   const text = readString(o, "text", "Text")
 
-  const dateRaw = o.dateTimeSent ?? o.DateTimeSent
-  let dateTimeSent: string
+  const dateRaw =
+    o.dateTimeSent ??
+    o.DateTimeSent ??
+    o.dateTime ??
+    o.DateTime ??
+    o.sentAt ??
+    o.SentAt
+  let dateTimeSent: string | undefined
   if (typeof dateRaw === "string") {
     dateTimeSent = dateRaw
   } else if (dateRaw instanceof Date) {
     dateTimeSent = dateRaw.toISOString()
-  } else {
-    dateTimeSent = new Date().toISOString()
   }
 
   if (!chatId || !fromUserId || !messageId) return null
@@ -71,10 +75,12 @@ export function mapChatMessageCreatedPayload(raw: unknown): ServerMessageHistory
   const dto: ChatMessageJson = {
     id: messageId,
     fromUserId,
-    dateTimeSent,
     kind,
     text: text ?? null,
     attachments: normalizeAttachments(o.attachments ?? o.Attachments),
+  }
+  if (dateTimeSent) {
+    dto.dateTimeSent = dateTimeSent
   }
 
   return mapChatMessageToServerItem(dto)

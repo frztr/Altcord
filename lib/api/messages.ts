@@ -15,7 +15,7 @@ export type ServerMessageHistoryItem = {
 export type ChatMessageJson = {
   id: string
   fromUserId: string
-  dateTimeSent: string
+  dateTimeSent?: string
   kind: string
   text: string | null
   attachments: { type: "image" | "file" | "audio"; src: string; size: number }[]

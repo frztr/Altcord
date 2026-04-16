@@ -41,6 +41,7 @@ export default function TextConversationPanel({
     handleReachTop,
     handleSend,
     setListContainer,
+    removeMessageLocally,
   } = useConversationMessages({ channelId, selfName })
 
   const [showUploadOverlay, setShowUploadOverlay] = useState(false)
@@ -120,11 +121,12 @@ export default function TextConversationPanel({
     if (message.fromUserId.trim().toLowerCase() !== selfId.trim().toLowerCase()) return
     try {
       await deleteMessage(message.id)
+      removeMessageLocally(message.id)
     } catch (e) {
       const base = e instanceof Error ? e.message : "Не удалось удалить сообщение"
       alert(base)
     }
-  }, [selfId])
+  }, [removeMessageLocally, selfId])
 
   const submitForward = useCallback(async () => {
     if (!forwardMessage || !forwardTarget) return

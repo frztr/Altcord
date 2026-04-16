@@ -150,7 +150,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
           if (!m.id.startsWith("local-")) continue
           const p = parseMessagePayload(m.text)
           if (p.cleanText === parsedIncoming.cleanText) {
-            next[i] = { ...mapped, id: m.id }
+            next[i] = mapped
             return next
           }
         }
@@ -278,6 +278,10 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
     listContainerRef.current = el
   }, [])
 
+  const removeMessageLocally = useCallback((messageId: string) => {
+    setMessages((prev) => prev.filter((m) => m.id !== messageId))
+  }, [])
+
   return {
     visibleMessages: messages,
     restoreScrollDelta,
@@ -286,5 +290,6 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
     handleReachTop,
     handleSend,
     setListContainer,
+    removeMessageLocally,
   }
 }
