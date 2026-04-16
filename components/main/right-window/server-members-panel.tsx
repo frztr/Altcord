@@ -25,7 +25,7 @@ export default function ServerMembersPanel({
                 </div>
                 <div className="min-w-0 flex-1 truncate">
                     <span className="font-medium">{m.name}</span>
-                    {isSelf ? <span className="text-xs text-muted-foreground">You</span> : null}
+                    
                 </div>
             </div>
         )
