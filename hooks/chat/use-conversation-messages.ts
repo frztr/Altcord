@@ -8,7 +8,11 @@ import { useChatMessageDeleted } from "@/hooks/realtime/use-chat-message-deleted
 import { fetchMessageHistory, sendMessage } from "@/lib/api/messages"
 import { useWorkspaceStore } from "../workspace/workspace-store"
 
-import { formatTime, mapHistoryMessage, parseMessagePayload } from "@/hooks/chat/message-utils"
+import {
+  formatTime,
+  mapHistoryMessage,
+  parseMessagePayload,
+} from "@/hooks/chat/message-utils"
 import { fileIsAudio, fileIsImage } from "@/lib/chat/attachment-utils"
 import {
   extractChatIdFromMessageCreatedPayload,

@@ -50,6 +50,10 @@ export default function RightWindow() {
     const title = chat
       ? getChatDisplayLabel(chat, selfUserId)
       : ""
+    const groupMembers =
+      chat && (chat.chatType ?? "").trim().toLowerCase() === "group"
+        ? chat.users
+        : []
     return (
       <TextConversationPanel
         key={`dm-${selectedDmChatId}`}
@@ -57,6 +61,7 @@ export default function RightWindow() {
         channelId={selectedDmChatId}
         selfName={selfName}
         className={panelShell}
+        groupMembers={groupMembers}
       />
     )
   }

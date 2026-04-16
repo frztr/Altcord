@@ -20,18 +20,23 @@ import { useAuthStore } from "@/hooks/auth/auth-state"
 import { cn } from "@/lib/utils"
 import ServerMembersPanel from "./server-members-panel"
 
+import type { ServerMemberDto, SimpleUserDto } from "@/lib/api/dto"
 type TextConversationPanelProps = {
   title: string
   channelId: string
   selfName: string
   className: string
+  groupMembers?: SimpleUserDto[]
 }
+
+
 
 export default function TextConversationPanel({
   title,
   channelId,
   selfName,
   className,
+  groupMembers = [],
 }: TextConversationPanelProps) {
   const {
     visibleMessages,
@@ -59,6 +64,14 @@ export default function TextConversationPanel({
   const setServerMembers = useWorkspaceStore((s) => s.setServerMembers)
 
   const members = selectedServerId ? (serverInfoById[selectedServerId]?.members ?? []) : []
+  const groupChatMembers: ServerMemberDto[] = groupMembers.map((member) => ({
+    id: member.id,
+    name: member.name,
+    avatar: null,
+    isOnline: false,
+  }))
+  const sideMembers = selectedServerId ? members : groupChatMembers
+  const sideTitle = selectedServerId ? "Участники сервера" : "Участники группы"
 
   useEffect(() => {
     if (!selectedServerId) return
@@ -199,8 +212,7 @@ export default function TextConversationPanel({
       <div
         className={cn(
           "grid min-h-0 flex-1 grid-cols-1",
-        
-          selectedServerId && "lg:grid-cols-[minmax(0,1fr)_280px]",
+          sideMembers.length > 0 && "lg:grid-cols-[minmax(0,1fr)_280px]",
         )}
       >
         <div className="flex min-h-0 flex-col">
@@ -258,9 +270,9 @@ export default function TextConversationPanel({
             dropEventId={dropEventId}
           />
         </div>
-        {selectedServerId ? (
+        {sideMembers.length > 0 ? (
           <aside className="hidden border-l border-border bg-muted/20 p-3 lg:block">
-            <ServerMembersPanel title="Участники сервера" members={members} selfUserId={selfUserId} />
+            <ServerMembersPanel title={sideTitle} members={sideMembers} selfUserId={selfUserId} />
           </aside>
         ) : null}
       </div>

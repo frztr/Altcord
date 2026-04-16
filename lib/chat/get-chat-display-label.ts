@@ -7,7 +7,13 @@ export function getChatDisplayLabel(chat: SimpleChatDto, selfUserId: string): st
   const groupTitle = chat.title?.trim()
 
   if (chatType === "group") {
-    return groupTitle || getLocalGroupTitle(chat.chatId) || `Группа ${chat.chatId.slice(0, 8)}`
+    const names = chat.users
+      .filter((u) => u.id.trim().toLowerCase() !== normalizedSelfUserId)
+      .map((u) => u.name.trim())
+      .filter(Boolean)
+      .slice(0, 4)
+      .join(", ")
+    return names || groupTitle || getLocalGroupTitle(chat.chatId) || `${chat.chatId.slice(0, 8)}`
   }
 
   const names = chat.users
