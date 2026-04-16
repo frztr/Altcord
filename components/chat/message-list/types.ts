@@ -8,6 +8,7 @@ export type UiMessage = {
   kind?: "text" | "image" | "file" | "audio"
   attachments?: UiAttachment[]
   id: string
+  fromUserId?: string
   author: string
   text: string
   time: string

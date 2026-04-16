@@ -4,6 +4,7 @@ import { useEffect } from "react"
 
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
+import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
 import { useWorkspaceStore } from "../../hooks/workspace/workspace-store"
 import { HomePlaceholder, PickChannelPlaceholder } from "./right-window/placeholders"
 import FriendsView from "./right-window/friends-view"
@@ -38,7 +39,6 @@ export default function RightWindow() {
   const chats = useWorkspaceStore((s) => s.chats)
   const loadError = useWorkspaceStore((s) => s.loadError)
   const selfUserId = useAuthStore((s) => s.user?.id ?? "")
-  const normalizedSelfUserId = selfUserId.trim().toLowerCase()
   const selfName = useAuthStore((s) => s.user?.username ?? "Вы")
 
   if (mainView === "friends" && !selectedServerId && !selectedDmChatId) {
@@ -47,12 +47,9 @@ export default function RightWindow() {
 
   if (selectedDmChatId) {
     const chat = chats.find((c) => c.chatId === selectedDmChatId)
-    const title =
-      chat?.users
-        .filter((u) => u.id.trim().toLowerCase() !== normalizedSelfUserId)
-        .map((u) => u.name)
-        .join(", ") ||
-      `Чат ${selectedDmChatId.slice(0, 8)}`
+    const title = chat
+      ? getChatDisplayLabel(chat, selfUserId)
+      : `Чат ${selectedDmChatId.slice(0, 8)}`
     return (
       <TextConversationPanel
         key={`dm-${selectedDmChatId}`}

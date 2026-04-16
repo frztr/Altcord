@@ -9,6 +9,7 @@ type MessageListProps = {
   messages: UiMessage[]
   onForward?: (message: UiMessage) => void
   onReply?: (message: UiMessage) => void
+  onDelete?: (message: UiMessage) => void
   onReachTop?: (meta: { prevScrollHeight: number; prevScrollTop: number }) => void
   onContainerReady?: (el: HTMLDivElement | null) => void
   restoreScrollDelta?: number | null
@@ -27,6 +28,7 @@ export default function MessageList({
   messages,
   onForward,
   onReply,
+  onDelete,
   onReachTop,
   onContainerReady,
   restoreScrollDelta,
@@ -133,7 +135,12 @@ export default function MessageList({
                 onPreviewImage={setPreviewImageSrc}
               />
 
-              <MessageActionsMenu message={message} onForward={onForward} onReply={onReply} />
+              <MessageActionsMenu
+                message={message}
+                onForward={onForward}
+                onReply={onReply}
+                onDelete={onDelete}
+              />
             </article>
           )
         })}

@@ -23,6 +23,7 @@ export const endpoints = {
     get: (id: string) => `/servers/get/${id}`,
     createInviteLink: "/servers/createInviteLink",
     joinByLink: "/servers/joinByLink",
+    leave: "/servers/leave",
   },
   voiceChannels: {
     create: "/voiceChannels/create",
@@ -38,7 +39,6 @@ export const endpoints = {
     delete: "/chat/deleteMessage",
   },
   chats: {
-    // TODO(groups): replace with real route from backend.
-    createGroup: "/chat/createGroup",
+    createGroup: "/group/create",
   },
 } as const

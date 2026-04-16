@@ -33,7 +33,18 @@ function normalizeAttachments(
   return out
 }
 
-/** Maps SignalR `chat.message.created` payload to the same shape as GET /chat/history. */
+
+export function mapChatMessageDeletedPayload(raw: unknown): { chatId: string; messageId: string } | null {
+  if (!raw || typeof raw !== "object") return null
+  const o = raw as Record<string, unknown>
+
+  const chatId = unwrapGuid(o.chatId ?? o.ChatId)
+  const messageId = unwrapGuid(o.messageId ?? o.MessageId)
+  
+  if (!chatId || !messageId) return null
+  return { chatId, messageId }
+}
+
 export function mapChatMessageCreatedPayload(raw: unknown): ServerMessageHistoryItem | null {
   if (!raw || typeof raw !== "object") return null
   const o = raw as Record<string, unknown>

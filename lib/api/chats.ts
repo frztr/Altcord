@@ -16,10 +16,10 @@ export async function createGroupChat(
   const res = await apiRequest(endpoints.chats.createGroup, {
     method: "POST",
     body: JSON.stringify({
-      title: trimmedTitle,
-      userIds: payload.userIds
+      userIds: payload.userIds,
     }),
   })
+
   if (!res.ok) throw new Error(await readApiErrorMessage(res))
   return res.json() as Promise<CreatedGroupChatDto>
 }

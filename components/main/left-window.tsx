@@ -47,8 +47,6 @@ export default function LeftWindow() {
       resetNavigation()
       logout()
       router.replace("/auth/login")
-    } else {
-      console.log(`Selected action: ${value}`)
     }
     setTimeout(() => setMenuValue(""), 0)
   }

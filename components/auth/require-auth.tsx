@@ -9,6 +9,7 @@ type RequireAuthProps = {
   children: ReactNode
 }
 
+
 export function RequireAuth({ children }: RequireAuthProps) {
   const router = useRouter()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)

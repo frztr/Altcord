@@ -35,13 +35,13 @@ function emitChatMessageCreated(payload: unknown) {
     try {
       cb(payload)
     } catch {
-        console.error("Error in chat message created listener")
+      console.error("Error in chat message created listener")
     }
   }
 }
 
 function refreshFriendsAndWorkspace() {
-  void refreshUserWorkspace().catch(() => {})
+  void refreshUserWorkspace().catch(() => { })
 }
 
 function socketChannelTypeToKind(channelType: string): "text" | "voice" {
@@ -177,7 +177,7 @@ export function connectRealtime(accessToken: string) {
     .start()
     .then(() => {
       if (myGen !== connectGeneration) {
-        void next.stop().catch(() => {})
+        void next.stop().catch(() => { })
       }
     })
     .catch((err: unknown) => {
@@ -186,6 +186,18 @@ export function connectRealtime(accessToken: string) {
       if (msg.includes("stopped during negotiation")) return
       console.error("[SignalR]", err)
     })
+
+  next.on("chat.message.deleted", (payload: unknown) => {
+    emitChatMessageDeleted(payload)
+  })
+
+  next.on("server.member.left", () => {
+    refreshFriendsAndWorkspace()
+  })
+
+  next.on("group.created", () => {
+    refreshFriendsAndWorkspace()
+  })
 }
 
 export function disconnectRealtime() {
@@ -193,5 +205,22 @@ export function disconnectRealtime() {
   if (!connection) return
   const c = connection
   connection = null
-  void c.stop().catch(() => {})
+  void c.stop().catch(() => { })
+}
+
+const chatMessageDeletedListeners = new Set<(payload: unknown) => void>()
+
+export function subscribeChatMessageDeleted(handler: (payload: unknown) => void): () => void {
+  chatMessageDeletedListeners.add(handler)
+  return () => chatMessageDeletedListeners.delete(handler)
+}
+
+function emitChatMessageDeleted(payload: unknown) {
+  for (const cb of chatMessageDeletedListeners) {
+    try {
+      cb(payload)
+    } catch {
+      console.error("Error in chat message deleted listener")
+    }
+  }
 }

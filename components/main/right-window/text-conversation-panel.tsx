@@ -12,7 +12,7 @@ import UploadOverlay from "./text-conversation-panel/upload-overlay"
 import { useConversationMessages } from "@/hooks/chat/use-conversation-messages"
 import { useForwardOptions } from "@/hooks/chat/use-forward-options"
 import { buildForwardPayloadWithAuthor, buildReplyPayload, formatTime } from "@/hooks/chat/message-utils"
-import { sendMessage } from "@/lib/api/messages"
+import { sendMessage, deleteMessage } from "@/lib/api/messages"
 import { fetchServerInfo } from "@/lib/api/servers"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
@@ -112,6 +112,20 @@ export default function TextConversationPanel({
     setReplyMessage(message)
   }, [])
 
+  const selfId = useAuthStore((s) => s.user?.id ?? "")
+
+  const handleDelete = useCallback(async (message: UiMessage) => {
+    if (!message.id) return
+    if (!message.fromUserId) return
+    if (message.fromUserId.trim().toLowerCase() !== selfId.trim().toLowerCase()) return
+    try {
+      await deleteMessage(message.id)
+    } catch (e) {
+      const base = e instanceof Error ? e.message : "Не удалось удалить сообщение"
+      alert(base)
+    }
+  }, [selfId])
+
   const submitForward = useCallback(async () => {
     if (!forwardMessage || !forwardTarget) return
     const selected = [...forwardOptions.serverOptions, ...forwardOptions.userOptions]
@@ -183,7 +197,7 @@ export default function TextConversationPanel({
       <div
         className={cn(
           "grid min-h-0 flex-1 grid-cols-1",
-          // Только на сервере нужна колонка под участников; в ЛС иначе остаётся пустая .
+        
           selectedServerId && "lg:grid-cols-[minmax(0,1fr)_280px]",
         )}
       >
@@ -192,6 +206,7 @@ export default function TextConversationPanel({
             messages={visibleMessages}
             onReply={(m) => void handleReply(m)}
             onForward={(m) => void handleForward(m)}
+            onDelete={(m) => void handleDelete(m)}
             onReachTop={handleReachTop}
             onContainerReady={setListContainer}
             restoreScrollDelta={restoreScrollDelta}
@@ -224,12 +239,12 @@ export default function TextConversationPanel({
               const payload = buildReplyPayload(
                 hasFiles && !trimmed
                   ? null
-                  : replyMessage//пока думаю
+                  : replyMessage
                     ? {
-                      id: replyMessage.id,
-                      author: replyMessage.author,
-                      text: replyMessage.text,
-                    }
+                        id: replyMessage.id,
+                        author: replyMessage.author,
+                        text: replyMessage.text,
+                      }
                     : null,
                 t,
               )

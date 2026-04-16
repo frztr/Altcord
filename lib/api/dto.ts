@@ -56,14 +56,12 @@ export type CreateGroupChatRequestDto = {
 }
 
 export type CreatedGroupChatDto = {
-  chatId: string
-  chatType: "group"
-  users: SimpleUserDto[]
-  title?: string | null
+  groupId: string
+  members: SimpleUserDto[]
 }
 
 export type ServerMemberDto = {
-  id:string
+  id: string
   name: string
   avatar?: string | null
   isOnline: boolean

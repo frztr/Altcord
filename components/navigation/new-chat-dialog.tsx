@@ -23,6 +23,8 @@ import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import type { SimpleChatDto, SimpleUserDto } from "@/lib/api/dto"
 import { createGroupChat } from "@/lib/api/chats"
+import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
+import { setLocalGroupTitle } from "@/lib/chat/local-group-titles"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
 
 type NewChatDialogProps = {
@@ -33,14 +35,6 @@ type NewChatDialogProps = {
 }
 
 type ChatMode = "dialogue" | "group"
-
-function chatLabel(chat: SimpleChatDto, normalizedSelfUserId: string): string {
-  const names = chat.users
-    .filter((u) => u.id.trim().toLowerCase() !== normalizedSelfUserId)
-    .map((u) => u.name)
-    .join(", ")
-  return names || chat.chatId.slice(0, 8)
-}
 
 export default function NewChatDialog({
   open,
@@ -55,7 +49,6 @@ export default function NewChatDialog({
   const [groupBusy, setGroupBusy] = useState(false)
   const [groupError, setGroupError] = useState("")
   const selfUserId = useAuthStore((s) => s.user?.id ?? "")
-  const normalizedSelfUserId = selfUserId.trim().toLowerCase()
   const setSelectedDmChat = useNavStore((s) => s.setSelectedDmChat)
 
   const handleOpen = (o: boolean) => {
@@ -90,8 +83,9 @@ export default function NewChatDialog({
         title: groupTitle,
         userIds: groupParticipantIds,
       })
+      setLocalGroupTitle(created.groupId, groupTitle)
       await refreshUserWorkspace()
-      setSelectedDmChat(created.chatId)
+      setSelectedDmChat(created.groupId)
       onOpenChange(false)
     } catch (e) {
       setGroupError(e instanceof Error ? e.message : "Не удалось создать группу")
@@ -116,7 +110,7 @@ export default function NewChatDialog({
           </SelectTrigger>
           <SelectContent position="popper" className="min-w-44">
             <SelectItem value="dialogue">Открыть существующий чат</SelectItem>
-            <SelectItem value="group">Создать группу (каркас)</SelectItem>
+              <SelectItem value="group">Создать группу</SelectItem>
           </SelectContent>
         </Select>
 
@@ -129,7 +123,7 @@ export default function NewChatDialog({
               <SelectContent position="popper" className="min-w-44">
                 {chats.map((chat) => (
                   <SelectItem key={chat.chatId} value={chat.chatId}>
-                    {chatLabel(chat, normalizedSelfUserId)}
+                    {getChatDisplayLabel(chat, selfUserId)}
                   </SelectItem>
                 ))}
               </SelectContent>

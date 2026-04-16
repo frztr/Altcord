@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react"
 import UserPresenceBar from "@/components/layout/user-presence-bar"
 import CreateChannelDialog from "@/components/server/create-channel-dialog"
 import { Button } from "@/components/ui/button"
-import { deleteServer, createServerInviteLink } from "@/lib/api/servers"
+import { deleteServer, createServerInviteLink, leaveServer } from "@/lib/api/servers"
 import { deleteTextChannel, deleteVoiceChannel } from "@/lib/api/channels"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { useWorkspaceStore, type ChannelRow } from "@/hooks/workspace/workspace-store"
@@ -23,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+
 
 type ChannelSidebarProps = {
   serverId: string
@@ -49,6 +50,7 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
   const [deleteServerOpen, setDeleteServerOpen] = useState(false)
   const [inviteBusyId, setInviteBusyId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [leaveServerOpen, setLeaveServerOpen] = useState(false)
 
   const textChannels = channels.filter((c) => c.kind === "text")
   const voiceChannels = channels.filter((c) => c.kind === "voice")
@@ -89,10 +91,7 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
     setInviteBusyId(friendId)
     try {
       const invite = await createServerInviteLink(serverId)
-      const text =
-        `привет ${friendName}\n` +
-        `приглашаю тебя на сервер "${serverName}"\n` +
-        `inviteLinkId: ${invite.inviteLinkId}`
+      const text = `приглашение на сервер "${serverName}" ${invite.inviteLinkId}`
 
       let chat = findChatWithFriendUser(chats, selfUserId, friendId, friendName)
       if (!chat) {
@@ -119,6 +118,22 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
     }
   }
 
+  const handleLeaveServer = async () => {
+    setBusy(true)
+    try {
+      await leaveServer(serverId)
+      removeServer(serverId)
+      setSelectedServerId(null)
+      setSelectedChannel(null, null)
+      await refreshUserWorkspace()
+      setLeaveServerOpen(false)
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Ошибка выхода с сервера")
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <aside className="flex h-full w-64 min-h-0 flex-col border-r border-border bg-card">
       <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-3">
@@ -132,6 +147,15 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
             onClick={() => setInviteOpen(true)}
           >
             +
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            disabled={busy}
+            onClick={() => setLeaveServerOpen(true)}
+          >
+            Выйти
           </Button>
           <Button
             type="button"
@@ -230,6 +254,36 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
               onClick={() => void handleDeleteServer()}
             >
               {busy ? "Удаление…" : "Удалить сервер"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={leaveServerOpen} onOpenChange={setLeaveServerOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Выйти с сервера?</DialogTitle>
+            <DialogDescription>
+              Вы уверены, что хотите выйти с сервера «{serverName}»? Вы будете удалены из всех каналов и не сможете вернуться без приглашения.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => setLeaveServerOpen(false)}
+            >
+              Отмена
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={busy}
+              onClick={() => void handleLeaveServer()}
+              aria-label="Выйти с сервера"
+            >
+              {busy ? "Выход из сервера…" : "Выйти с сервера"}
             </Button>
           </DialogFooter>
         </DialogContent>

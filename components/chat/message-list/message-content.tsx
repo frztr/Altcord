@@ -3,16 +3,6 @@ import { isAudioAttachmentUrl } from "@/lib/chat/attachment-utils"
 import { AudioAttachmentPlayer } from "./audio-attachment-player"
 import type { UiMessage } from "./types"
 
-function getTrackNameFromSrc(src: string): string {
-  try {
-    const clean = src.split("?")[0]
-    const raw = clean.split("/").pop() || "audio"
-    return decodeURIComponent(raw)
-  } catch {
-    return "audio"
-  }
-}
-
 type MessageContentProps = {
   message: UiMessage
   showAuthorHeader: boolean
@@ -93,7 +83,6 @@ export function MessageContent({
                 <AudioAttachmentPlayer
                   key={`${message.id}-audio-${idx}`}
                   src={attachment.src}
-                  trackName={getTrackNameFromSrc(attachment.src)}
                 />
               ))}
             </div>
@@ -109,7 +98,6 @@ export function MessageContent({
                   <AudioAttachmentPlayer
                     key={`${message.id}-file-audio-${idx}`}
                     src={attachment.src}
-                    trackName={getTrackNameFromSrc(attachment.src)}
                   />
                 ) : (
                   <a

@@ -108,6 +108,7 @@ export function mapHistoryMessage(
   const fromName = (authorOverride ?? item.author)?.trim()
   const idTail = item.fromUserId.replace(/-/g, "").slice(0, 8)
   return {
+    fromUserId: item.fromUserId,
     kind: item.kind,
     attachments: item.attachments ?? [],
     id: item.id,

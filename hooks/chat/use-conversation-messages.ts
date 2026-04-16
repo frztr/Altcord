@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import type { UiMessage } from "@/components/chat/message-list"
 import { readStoredMessages, writeStoredMessages } from "@/components/main/right-window/message-storage"
 import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useChatMessageCreated } from "@/hooks/realtime/use-chat-message-created"
+import { useChatMessageDeleted } from "@/hooks/realtime/use-chat-message-deleted"
 import { fetchMessageHistory, sendMessage } from "@/lib/api/messages"
 import { useWorkspaceStore } from "../workspace/workspace-store"
 
@@ -11,8 +13,10 @@ import { fileIsAudio, fileIsImage } from "@/lib/chat/attachment-utils"
 import {
   extractChatIdFromMessageCreatedPayload,
   mapChatMessageCreatedPayload,
+  mapChatMessageDeletedPayload,
 } from "@/lib/realtime/map-chat-message-created"
-import { subscribeChatMessageCreated } from "@/lib/realtime/signalr-client"
+
+
 
 import { randomUUID } from "@/lib/random-id"
 
@@ -40,13 +44,30 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
   const hasMoreServerHistoryRef = useRef(true)
   const topLoadFailedRef = useRef(false)
 
+  const buildUsersById = useCallback(() => {
+    const ws = useWorkspaceStore.getState()
+    const usersById = new Map<string, string>()
+
+    const currentChat = ws.chats.find((c) => c.chatId === channelId)
+    for (const user of currentChat?.users ?? []) {
+      usersById.set(user.id.trim().toLowerCase(), user.name)
+    }
+
+    const serverId = Object.entries(ws.channelsByServerId).find(([, channels]) =>
+      channels.some((channel) => channel.id === channelId),
+    )?.[0]
+    if (!serverId) return usersById
+
+    for (const member of ws.serverInfoById[serverId]?.members ?? []) {
+      usersById.set(member.id.trim().toLowerCase(), member.name)
+    }
+
+    return usersById
+  }, [channelId])
+
   const normalizeHistory = useCallback((history: Awaited<ReturnType<typeof fetchMessageHistory>>) => {
     const selfId = (useAuthStore.getState().user?.id ?? "").trim().toLowerCase()
-    const chats = useWorkspaceStore.getState().chats
-    const currentChat = chats.find((c) => c.chatId === channelId)
-    const usersById = new Map(
-      (currentChat?.users ?? []).map((u) => [u.id.trim().toLowerCase(), u.name]),
-    )
+    const usersById = buildUsersById()
 
     const mapped = history.map((item) => {
       const fromId = item.fromUserId.trim().toLowerCase()
@@ -57,7 +78,16 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
 
     // Backend can return newest-first; UI expects oldest-first.
     return mapped.slice().reverse()
-  }, [channelId, selfName])
+  }, [buildUsersById, selfName])
+
+  const handleRealtimeMessageDeleted = useCallback((payload: unknown) => {
+    const parsed = mapChatMessageDeletedPayload(payload)
+    if (!parsed) return
+    if (parsed.chatId.toLowerCase() !== channelId.trim().toLowerCase()) return
+    setMessages((prev) => prev.filter((m) => m.id !== parsed.messageId))
+  }, [channelId])
+
+  useChatMessageDeleted(handleRealtimeMessageDeleted)
 
   useEffect(() => {
     setMessages(readStoredMessages(channelId).slice(-HISTORY_PAGE_SIZE))
@@ -95,47 +125,43 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
     writeStoredMessages(channelId, messages)
   }, [channelId, messages])
 
-  useEffect(() => {
-    return subscribeChatMessageCreated((payload) => {
-      const eventChatId = extractChatIdFromMessageCreatedPayload(payload)
-      if (!eventChatId || eventChatId.toLowerCase() !== channelId.trim().toLowerCase()) return
+  const handleRealtimeMessageCreated = useCallback((payload: unknown) => {
+    const eventChatId = extractChatIdFromMessageCreatedPayload(payload)
+    if (!eventChatId || eventChatId.toLowerCase() !== channelId.trim().toLowerCase()) return
 
-      const item = mapChatMessageCreatedPayload(payload)
-      if (!item) return
+    const item = mapChatMessageCreatedPayload(payload)
+    if (!item) return
 
-      const selfId = (useAuthStore.getState().user?.id ?? "").trim().toLowerCase()
-      const chats = useWorkspaceStore.getState().chats
-      const currentChat = chats.find((c) => c.chatId === channelId)
-      const usersById = new Map(
-        (currentChat?.users ?? []).map((u) => [u.id.trim().toLowerCase(), u.name]),
-      )
+    const selfId = (useAuthStore.getState().user?.id ?? "").trim().toLowerCase()
+    const usersById = buildUsersById()
 
-      const fromId = item.fromUserId.trim().toLowerCase()
-      let author = usersById.get(fromId)
-      if (!author && fromId === selfId) author = selfName
-      const mapped = mapHistoryMessage(item, author)
+    const fromId = item.fromUserId.trim().toLowerCase()
+    let author = usersById.get(fromId)
+    if (!author && fromId === selfId) author = selfName
+    const mapped = mapHistoryMessage(item, author)
 
-      setMessages((prev) => {
-        if (prev.some((m) => m.id === item.id)) return prev
-        const next = [...prev]
-        if (fromId === selfId) {
-          const parsedIncoming = parseMessagePayload(item.text)
-          for (let i = next.length - 1; i >= 0; i--) {
-            const m = next[i]
-            if (!m.id.startsWith("local-")) continue
-            const p = parseMessagePayload(m.text)
-            if (p.cleanText === parsedIncoming.cleanText) {
-              next.splice(i, 1)
-              break
-            }
+    setMessages((prev) => {
+      if (prev.some((m) => m.id === item.id)) return prev
+      const next = [...prev]
+      if (fromId === selfId) {
+        const parsedIncoming = parseMessagePayload(item.text)
+        for (let i = next.length - 1; i >= 0; i--) {
+          const m = next[i]
+          if (!m.id.startsWith("local-")) continue
+          const p = parseMessagePayload(m.text)
+          if (p.cleanText === parsedIncoming.cleanText) {
+            next[i] = { ...mapped, id: m.id }
+            return next
           }
         }
-        next.push(mapped)
-        return next
-      })
-      setAutoScrollToBottom(true)
+      }
+      next.push(mapped)
+      return next
     })
-  }, [channelId, selfName])
+    setAutoScrollToBottom(true)
+  }, [buildUsersById, channelId, selfName])
+
+  useChatMessageCreated(handleRealtimeMessageCreated)
 
   useEffect(() => {
     const meta = pendingTopMetaRef.current
@@ -192,17 +218,18 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
     setAutoScrollToBottom(true)
     const localId = `local-${randomUUID()}`
     const now = new Date()
+    const selfId = (useAuthStore.getState().user?.id ?? "").trim()
     const fileAttachments =
       files.length > 0
         ? files.map((file) => ({
-            type: fileIsImage(file)
-              ? ("image" as const)
-              : fileIsAudio(file)
-                ? ("audio" as const)
-                : ("file" as const),
-            src: URL.createObjectURL(file),
-            size: file.size,
-          }))
+          type: fileIsImage(file)
+            ? ("image" as const)
+            : fileIsAudio(file)
+              ? ("audio" as const)
+              : ("file" as const),
+          src: URL.createObjectURL(file),
+          size: file.size,
+        }))
         : []
     const optimisticKind: UiMessage["kind"] =
       fileAttachments.length > 0
@@ -219,6 +246,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
         const prepared = parseMessagePayload(text.trim())
         return {
           id: localId,
+          fromUserId: selfId,
           kind: optimisticKind,
           attachments: fileAttachments,
           author: selfName,

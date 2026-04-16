@@ -8,6 +8,7 @@ import ChatsPanel from "./new-chats-friends/chats-panel"
 import { Button } from "@/components/ui/button"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
+import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
 import { useWorkspaceStore } from "../../hooks/workspace/workspace-store"
 
 export default function NewChatsFriends() {
@@ -21,19 +22,14 @@ export default function NewChatsFriends() {
   const selectedDmChatId = useNavStore((s) => s.selectedDmChatId)
   const mainView = useNavStore((s) => s.mainView)
   const selfUserId = useAuthStore((s) => s.user?.id ?? "")
-  const normalizedSelfUserId = selfUserId.trim().toLowerCase()
 
   const chatItems = useMemo<SidebarItem[]>(
     () =>
       chats.map((c) => ({
         id: c.chatId,
-        label:
-          c.users
-            .filter((u) => u.id.trim().toLowerCase() !== normalizedSelfUserId)
-            .map((u) => u.name)
-            .join(", ") || c.chatId.slice(0, 8),
+        label: getChatDisplayLabel(c, selfUserId),
       })),
-    [chats, normalizedSelfUserId],
+    [chats, selfUserId],
   )
 
   return (

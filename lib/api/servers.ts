@@ -47,3 +47,10 @@ export async function fetchServerInfo(serverId: string): Promise<ServerInfoDto> 
   return res.json() as Promise<ServerInfoDto>
 }
 
+export async function leaveServer(serverId: string): Promise<void> {
+  const res = await apiRequest(endpoints.servers.leave, {
+    method: "POST",
+    body: JSON.stringify({ serverId }),
+  })
+  if (!res.ok) throw new Error(await readApiErrorMessage(res))
+}
