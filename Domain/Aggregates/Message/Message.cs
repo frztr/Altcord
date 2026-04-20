@@ -1,8 +1,6 @@
 using Domain.Aggregates.Chat;
 using Domain.Aggregates.User;
 using Domain.Entities;
-using Domain.Events;
-using Domain.Events.Message;
 using Domain.Specifications;
 using Domain.Utils;
 
@@ -35,7 +33,7 @@ public abstract class Message
     /// <summary>
     /// Дата и время отправки
     /// </summary>
-    public DateTime? DateTimeSent { get; private set; }
+    public DateTime DateTimeSent { get; private set; }
 
     /// <summary>
     /// Идентификатор отправителя
@@ -58,12 +56,14 @@ public abstract class Message
     /// <param name="id"><see cref="Id">Идентификатор сообщения</see></param>
     /// <param name="chatId"><see cref="ChatId">Идентификатор чата</see></param>
     /// <param name="from"><see cref="From">Идентификатор отправителя</see></param>
-    protected Message(MessageId id, IChatId chatId, UserId from, bool isDeleted)
+    /// <param name="dateTimeSent">дата и время отправки</param>
+    /// <param name="isDeleted">удалено ли сообщение</param>
+    protected Message(MessageId id, IChatId chatId, UserId from, DateTime dateTimeSent, bool isDeleted = false)
     {
         Id = id;
         ChatId = chatId;
         From = from;
-        DateTimeSent = DateTime.UtcNow;
+        DateTimeSent = dateTimeSent;
         IsDeleted = isDeleted;
     }
 

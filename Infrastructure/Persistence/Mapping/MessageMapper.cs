@@ -12,7 +12,7 @@ public sealed class MessageMapper : IEntityMapper<Message, MessageEntity>
         {
             Id = domain.Id,
             FromUserId = domain.From,
-            DateTimeSent = domain.DateTimeSent ?? DateTime.UtcNow,
+            DateTimeSent = domain.DateTimeSent,
             IsDeleted = domain.IsDeleted,
             ChatRef = new ChatRefEntity { ChatId = chatId, ChatKind = chatKind }
         };
@@ -43,14 +43,16 @@ public sealed class MessageMapper : IEntityMapper<Message, MessageEntity>
         return entity.Kind switch
         {
             MessageKindEntity.Text =>
-                TextMessage.Create(entity.Id, chatId, entity.FromUserId, entity.Text ?? string.Empty, entity.IsDeleted)
+                TextMessage.Create(entity.Id, chatId, entity.FromUserId, entity.Text ?? string.Empty,
+                        entity.DateTimeSent,
+                        entity.IsDeleted)
                     .UnwrapOrThrow("TextMessage"),
             MessageKindEntity.Image =>
-                ImageMessage.Create(entity.Id, chatId, entity.FromUserId,
+                ImageMessage.Create(entity.Id, chatId, entity.FromUserId, entity.DateTimeSent,
                         entity.Attachments.Select(ToAttachmentDomain).ToList(), entity.IsDeleted)
                     .UnwrapOrThrow("ImageMessage"),
             MessageKindEntity.File =>
-                FileMessage.Create(entity.Id, chatId, entity.FromUserId,
+                FileMessage.Create(entity.Id, chatId, entity.FromUserId, entity.DateTimeSent,
                         entity.Attachments.Select(ToAttachmentDomain).ToList(), entity.IsDeleted)
                     .UnwrapOrThrow("FileMessage"),
             _ => throw new NotSupportedException($"Unsupported message kind: {entity.Kind}")

@@ -19,6 +19,7 @@ public sealed class MessageMapperTests
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
             "hello",
+            DateTime.UtcNow,
             true
         ).Value;
         MessageEntity entity = _mapper.ToEntity(message);
@@ -74,6 +75,7 @@ public sealed class MessageMapperTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
+            DateTime.UtcNow,
             [attachment],
             true
         ).Value;
@@ -106,6 +108,7 @@ public sealed class MessageMapperTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
+            DateTime.UtcNow,
             [imageAttachment],
             true
         ).Value;
@@ -132,6 +135,7 @@ public sealed class MessageMapperTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
+            DateTime.UtcNow,
             [fileAttachment],
             true
         ).Value;
@@ -161,5 +165,5 @@ public sealed class MessageMapperTests
     }
 
     private sealed class FakeUnsupportedMessage(MessageId id, IChatId chatId, UserId from, bool isDeleted = false)
-        : Message(id, chatId, from, isDeleted);
+        : Message(id, chatId, from, DateTime.UtcNow, isDeleted);
 }

@@ -22,8 +22,9 @@ public class TextMessage : Message
     /// <param name="chatId">Идентификатор чата</param>
     /// <param name="from">Идентификатор отправителя</param>
     /// <param name="text"><see cref="Text">Текст сообщения</see></param>
+    /// <param name="dateTimeSent">дата и время отправки сообщения</param>
     /// <param name="isDeleted">удалено ли сообщение</param>
-    private TextMessage(MessageId id, IChatId chatId, UserId from, string text, bool isDeleted) : base(id, chatId, from, isDeleted)
+    private TextMessage(MessageId id, IChatId chatId, UserId from, string text, DateTime dateTimeSent, bool isDeleted) : base(id, chatId, from, dateTimeSent, isDeleted)
     {
         Text = text;
     }
@@ -65,6 +66,7 @@ public class TextMessage : Message
     /// <param name="chatId">Идентификатор чата</param>
     /// <param name="from">Идентификатор отправителя</param>
     /// <param name="text">Текст сообщения</param>
+    /// <param name="dateTimeSent">Дата и время отправки сообщения</param>
     /// <param name="isDeleted">удалено ли сообщение</param>
     /// <returns>Результат создания текстового сообщения</returns>
     public static Result<TextMessage> Create(
@@ -72,6 +74,7 @@ public class TextMessage : Message
         IChatId chatId,
         UserId from,
         string text,
+        DateTime dateTimeSent,
         bool isDeleted = false
     )
     {
@@ -83,7 +86,7 @@ public class TextMessage : Message
         if (result.IsFailure)
             return Result<TextMessage>.Failure(result.Error);
 
-        var textMessage = new TextMessage(id, chatId, from, text, isDeleted);
+        var textMessage = new TextMessage(id, chatId, from, text, dateTimeSent, isDeleted);
         return Result<TextMessage>.Success(textMessage);
     }
 }

@@ -14,6 +14,7 @@ public class AttachmentMessageTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
+            DateTime.UtcNow,
             [
                 MessageAttachment.Create(MessageAttachmentType.IMAGE, "src.jpg", 10).Value,
                 MessageAttachment.Create(MessageAttachmentType.FILE, "file.txt", 1).Value
@@ -31,6 +32,7 @@ public class AttachmentMessageTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
+            DateTime.UtcNow,
             attachments).Value;
         Assert.Equal(attachments, imageMessage.Attachments);
     }
@@ -42,6 +44,7 @@ public class AttachmentMessageTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
+            DateTime.UtcNow,
             new List<MessageAttachment>()
         );
         Assert.True(result.IsFailure);

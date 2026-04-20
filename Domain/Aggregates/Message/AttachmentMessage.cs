@@ -22,9 +22,11 @@ public abstract class AttachmentMessage : Message
     /// <param name="chatId">Идентификатор чата</param>
     /// <param name="from">Идентификатор сообщения</param>
     /// <param name="attachments">Идентификатор сообщения</param>
+    /// <param name="dateTimeSent">дата и время отправки сообщения</param>
+    /// <param name="isDeleted">удалено ли сообщение</param>
     protected AttachmentMessage(MessageId id, IChatId chatId, UserId from, List<MessageAttachment> attachments,
-        bool isDeleted) : base(
-        id, chatId, from, isDeleted)
+        DateTime dateTimeSent, bool isDeleted) : base(
+        id, chatId, from, dateTimeSent, isDeleted)
     {
         Attachments = attachments;
     }

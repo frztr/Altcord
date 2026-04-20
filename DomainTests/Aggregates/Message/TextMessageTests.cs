@@ -4,6 +4,8 @@ using Domain.Aggregates.User;
 using Domain.Aggregates.VoiceChannel;
 using Domain.Utils;
 
+namespace DomainTests.Aggregates.Message;
+
 public class TextMessageTests
 {
     [Fact]
@@ -13,7 +15,8 @@ public class TextMessageTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
-            ""
+            "",
+            DateTime.UtcNow
         );
         Assert.True(result.IsFailure);
         Assert.Equal("Текст сообщения не может быть пустым.", result.Error);
@@ -26,7 +29,8 @@ public class TextMessageTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
-            "Текст"
+            "Текст",
+            DateTime.UtcNow
         ).Value;
         Result result = message.SetText("");
         Assert.True(result.IsFailure);
@@ -41,7 +45,8 @@ public class TextMessageTests
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
             String.Join("", Enumerable.Repeat(new Random().Next(50, 60), 1001)
-                .Select(x => (char)x).ToList())
+                .Select(x => (char)x).ToList()),
+            DateTime.UtcNow
         );
 
         Assert.True(result.IsFailure);
@@ -55,7 +60,8 @@ public class TextMessageTests
             new MessageId(Guid.NewGuid()),
             new VoiceChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
-            "text"
+            "text",
+            DateTime.UtcNow
         );
         Assert.True(result.IsSuccess);
         Assert.Equal("text", result.Value.Text);

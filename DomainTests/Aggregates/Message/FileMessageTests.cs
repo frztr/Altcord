@@ -3,6 +3,8 @@ using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
 using Domain.Utils;
 
+namespace DomainTests.Aggregates.Message;
+
 public class FileMessageTests
 {
     [Fact]
@@ -12,6 +14,7 @@ public class FileMessageTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
+            DateTime.UtcNow,
             Enumerable.Repeat(MessageAttachment.Create(
                 MessageAttachmentType.FILE,
                 "image.src",
@@ -29,6 +32,7 @@ public class FileMessageTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
+            DateTime.UtcNow,
             Enumerable.Repeat(MessageAttachment.Create(
                 MessageAttachmentType.IMAGE,
                 "image.jpg",

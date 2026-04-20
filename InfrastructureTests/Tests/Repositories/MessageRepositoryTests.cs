@@ -7,6 +7,7 @@ using Domain.Repositories;
 using Testing.Fixtures;
 
 namespace InfrastructureTests.Tests.Repositories;
+
 public sealed class MessageRepositoryTests(PostgresFixture postgresFixture) : RepositoryTestBase(postgresFixture)
 {
     private ITextChannelRepository TextChannelRepository => Get<ITextChannelRepository>();
@@ -21,7 +22,7 @@ public sealed class MessageRepositoryTests(PostgresFixture postgresFixture) : Re
         TextChannel channel = TextChannel.Create(channelId, "ch", server.Id).Value;
         TextChannelRepository.Add(channel);
         MessageId msgId = MessageRepository.GetNextId();
-        Message message = TextMessage.Create(msgId, channelId, author.Id, "hello").Value;
+        Message message = TextMessage.Create(msgId, channelId, author.Id, "hello", DateTime.UtcNow).Value;
         MessageRepository.Add(message);
         TextMessage? loaded = MessageRepository.FindById(msgId) as TextMessage;
         Assert.NotNull(loaded);
@@ -51,8 +52,10 @@ public sealed class MessageRepositoryTests(PostgresFixture postgresFixture) : Re
         Server server = SeedServer(author.Id);
         TextChannelId channelId = TextChannelRepository.GetNextId();
         TextChannelRepository.Add(TextChannel.Create(channelId, "ch", server.Id).Value);
-        TextMessage m1 = TextMessage.Create(MessageRepository.GetNextId(), channelId, author.Id, "a").Value;
-        TextMessage m2 = TextMessage.Create(MessageRepository.GetNextId(), channelId, author.Id, "b").Value;
+        TextMessage m1 = TextMessage.Create(MessageRepository.GetNextId(), channelId, author.Id, "a", DateTime.UtcNow)
+            .Value;
+        TextMessage m2 = TextMessage.Create(MessageRepository.GetNextId(), channelId, author.Id, "b", DateTime.UtcNow)
+            .Value;
         MessageRepository.Add(m1);
         MessageRepository.Add(m2);
         List<string> texts = MessageRepository.GetAllById(new[] { m1.Id, m2.Id }).OfType<TextMessage>()
@@ -68,7 +71,8 @@ public sealed class MessageRepositoryTests(PostgresFixture postgresFixture) : Re
         Server server = SeedServer(author.Id);
         TextChannelId channelId = TextChannelRepository.GetNextId();
         TextChannelRepository.Add(TextChannel.Create(channelId, "ch", server.Id).Value);
-        TextMessage msg = TextMessage.Create(MessageRepository.GetNextId(), channelId, author.Id, "old").Value;
+        TextMessage msg = TextMessage
+            .Create(MessageRepository.GetNextId(), channelId, author.Id, "old", DateTime.UtcNow).Value;
         MessageRepository.Add(msg);
         Assert.True(msg.SetText("new").IsSuccess);
         MessageRepository.Save(msg);
@@ -83,7 +87,8 @@ public sealed class MessageRepositoryTests(PostgresFixture postgresFixture) : Re
         TextChannelId channelId = TextChannelRepository.GetNextId();
         TextChannelRepository.Add(TextChannel.Create(channelId, "ch", server.Id).Value);
         Assert.Throws<EntityNotFoundException>(() =>
-            MessageRepository.Save(TextMessage.Create(new MessageId(Guid.NewGuid()), channelId, author.Id, "x").Value));
+            MessageRepository.Save(TextMessage
+                .Create(new MessageId(Guid.NewGuid()), channelId, author.Id, "x", DateTime.UtcNow).Value));
     }
 
     [Fact]
@@ -93,7 +98,8 @@ public sealed class MessageRepositoryTests(PostgresFixture postgresFixture) : Re
         Server server = SeedServer(author.Id);
         TextChannelId channelId = TextChannelRepository.GetNextId();
         TextChannelRepository.Add(TextChannel.Create(channelId, "ch", server.Id).Value);
-        TextMessage msg = TextMessage.Create(MessageRepository.GetNextId(), channelId, author.Id, "d").Value;
+        TextMessage msg = TextMessage.Create(MessageRepository.GetNextId(), channelId, author.Id, "d", DateTime.UtcNow)
+            .Value;
         MessageRepository.Add(msg);
         Assert.NotNull(MessageRepository.FindById(msg.Id));
         MessageRepository.Delete(msg);
@@ -107,6 +113,7 @@ public sealed class MessageRepositoryTests(PostgresFixture postgresFixture) : Re
         Server server = SeedServer(author.Id);
         TextChannelId channelId = TextChannelRepository.GetNextId();
         TextChannelRepository.Add(TextChannel.Create(channelId, "ch", server.Id).Value);
-        MessageRepository.Delete(TextMessage.Create(new MessageId(Guid.NewGuid()), channelId, author.Id, "x").Value);
+        MessageRepository.Delete(TextMessage
+            .Create(new MessageId(Guid.NewGuid()), channelId, author.Id, "x", DateTime.UtcNow).Value);
     }
 }

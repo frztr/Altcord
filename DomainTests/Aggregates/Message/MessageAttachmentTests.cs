@@ -1,7 +1,7 @@
 using Domain.Aggregates.Message;
 using Domain.Utils;
 
-namespace Test;
+namespace DomainTests.Aggregates.Message;
 
 public class MessageAttachmentTests
 {

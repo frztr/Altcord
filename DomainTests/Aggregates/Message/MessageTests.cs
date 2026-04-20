@@ -1,12 +1,10 @@
-using Domain;
 using Domain.Aggregates.Message;
 using Domain.Aggregates.TextChannel;
 using Domain.Aggregates.User;
 using Domain.Aggregates.VoiceChannel;
 using Domain.Utils;
-using Microsoft.Extensions.DependencyInjection;
 
-namespace Test;
+namespace DomainTests.Aggregates.Message;
 
 public class MessageTests
 {
@@ -17,7 +15,8 @@ public class MessageTests
             null,
             new VoiceChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
-            "Текст"
+            "Текст",
+            DateTime.UtcNow
         );
         Assert.True(result.IsFailure);
         Assert.Equal("Идентификатор сообщения не может быть пустым.", result.Error);
@@ -30,7 +29,8 @@ public class MessageTests
             new MessageId(Guid.NewGuid()),
             null,
             new UserId(Guid.NewGuid()),
-            "Текст"
+            "Текст",
+            DateTime.UtcNow
         );
         Assert.True(result.IsFailure);
         Assert.Equal("Идентификатор чата не может быть пустым.", result.Error);
@@ -43,7 +43,8 @@ public class MessageTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             null,
-            "Текст"
+            "Текст",
+            DateTime.UtcNow
         );
         Assert.True(result.IsFailure);
         Assert.Equal("Идентификатор отправителя не может быть пустым.", result.Error);
@@ -56,7 +57,8 @@ public class MessageTests
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
-            "Текст"
+            "Текст",
+            DateTime.UtcNow
         ).Value;
         message.MarkAsDeleted();
         Result result = message.MarkAsDeleted();
@@ -67,11 +69,12 @@ public class MessageTests
     [Fact]
     public void MessageMarkDeletedSuccess()
     {
-        Message message = TextMessage.Create(
+        Domain.Aggregates.Message.Message message = TextMessage.Create(
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),
             new UserId(Guid.NewGuid()),
-            "Текст"
+            "Текст",
+            DateTime.UtcNow
         ).Value;
         message.MarkAsDeleted();
         Assert.True(message.IsDeleted);
@@ -86,7 +89,8 @@ public class MessageTests
             new MessageId(Guid.NewGuid()),
             chatId,
             userId,
-            "text"
+            "text",
+            DateTime.UtcNow
         ).Value;
         Assert.True(message.DateTimeSent <= DateTime.UtcNow);
         Assert.Equal(message.ChatId, chatId);
@@ -102,7 +106,8 @@ public class MessageTests
             new MessageId(Guid.NewGuid()),
             chatId,
             userId,
-            "text"
+            "text",
+            DateTime.UtcNow
         ).Value;
         message.SetText("new_text");
         Assert.Equal("new_text", message.Text);

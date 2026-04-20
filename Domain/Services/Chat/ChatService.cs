@@ -34,7 +34,8 @@ public class ChatService(IMessageRepository messageRepository, IDomainEventSink 
                 messageRepository.GetNextId(),
                 chat.ChatId,
                 from,
-                text
+                text,
+                DateTime.UtcNow
             );
 
             messageResults.Add(createTextResult);
@@ -59,6 +60,7 @@ public class ChatService(IMessageRepository messageRepository, IDomainEventSink 
                     messageRepository.GetNextId(),
                     chat.ChatId,
                     from,
+                    DateTime.UtcNow,
                     firstImages
                 );
 
@@ -79,6 +81,7 @@ public class ChatService(IMessageRepository messageRepository, IDomainEventSink 
                     messageRepository.GetNextId(),
                     chat.ChatId,
                     from,
+                    DateTime.UtcNow,
                     firstFiles
                 );
 
@@ -102,7 +105,6 @@ public class ChatService(IMessageRepository messageRepository, IDomainEventSink 
 
     private ChatMessageSentEvent ToSentEvent(Message message)
     {
-        DateTime sentAt = message.DateTimeSent ?? DateTime.UtcNow;
 
         return message switch
         {
@@ -110,7 +112,7 @@ public class ChatService(IMessageRepository messageRepository, IDomainEventSink 
                 message.ChatId,
                 message.From,
                 MessageId: m.Id.Value,
-                DateTimeSent: sentAt,
+                DateTimeSent: message.DateTimeSent,
                 Kind: "text",
                 Text: m.Text,
                 Attachments: []),
@@ -119,7 +121,7 @@ public class ChatService(IMessageRepository messageRepository, IDomainEventSink 
                 message.ChatId,
                 message.From,
                 MessageId: m.Id.Value,
-                DateTimeSent: sentAt,
+                DateTimeSent: message.DateTimeSent,
                 Kind: "image",
                 Text: null,
                 Attachments: MapAttachments(m.Attachments)),
@@ -128,7 +130,7 @@ public class ChatService(IMessageRepository messageRepository, IDomainEventSink 
                 message.ChatId,
                 message.From,
                 MessageId: m.Id.Value,
-                DateTimeSent: sentAt,
+                DateTimeSent: message.DateTimeSent,
                 Kind: "file",
                 Text: null,
                 Attachments: MapAttachments(m.Attachments)),
