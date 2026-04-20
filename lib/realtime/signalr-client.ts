@@ -3,6 +3,7 @@ import * as signalR from "@microsoft/signalr"
 import { getApiBaseUrl } from "@/lib/config"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import { notifySuccess } from "@/lib/notify"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
 
 import { unwrapGuid } from "./ids"
@@ -54,6 +55,14 @@ function readServerDeletedPayload(raw: unknown): string | null {
   if (!raw || typeof raw !== "object") return null
   const o = raw as Record<string, unknown>
   return unwrapGuid(o.serverId ?? o.ServerId)
+}
+
+function readUserDisplayName(raw: unknown): string | null {
+  if (!raw || typeof raw !== "object") return null
+  const o = raw as Record<string, unknown>
+  const candidate = o.userName ?? o.UserName ?? o.name ?? o.Name ?? o.fromUserName ?? o.FromUserName
+  if (typeof candidate === "string" && candidate.trim().length > 0) return candidate.trim()
+  return null
 }
 
 function readChannelCreatedPayload(raw: unknown): {
@@ -123,7 +132,14 @@ export function connectRealtime(accessToken: string) {
 
   const friendRefresh = () => refreshFriendsAndWorkspace()
   next.on("friends.request.received", friendRefresh)
-  next.on("friends.request.accepted", friendRefresh)
+  next.on("friends.request.accepted", (payload: unknown) => {
+    friendRefresh()
+    const who = readUserDisplayName(payload)
+    notifySuccess(
+      who ? `${who} принял(а) вашу заявку в друзья` : "Вашу заявку в друзья приняли",
+      "Дружба",
+    )
+  })
   next.on("friends.request.declined", friendRefresh)
   next.on("friends.request.cancelled", friendRefresh)
   next.on("friends.request.canceled", friendRefresh)

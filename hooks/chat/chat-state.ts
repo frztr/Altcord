@@ -1,24 +1,8 @@
 import { create } from "zustand"
 
-export type Friend = {
-    id: string
-    name: string
-}
+import type { ChatState, Friend } from "@/app/custom/chat-store-type"
 
-type ChatState = {
-    friends: Friend[]
-    isAddFriendOpen: boolean
-    isNewChatOpen: boolean
-    actionValue: string
-
-    setActionValue: (value: string) => void
-    setFriends: (friends: Friend[]) => void
-    openAddFriend: () => void
-    closeAddFriend: () => void
-    openNewChat: () => void
-    closeNewChat: () => void
-    handleActionChange: (value: string) => void
-}
+export type { ChatState, Friend } from "@/app/custom/chat-store-type"
 
 export const useChatStore = create<ChatState>((set) => ({
     actionValue: "",

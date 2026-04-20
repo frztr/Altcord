@@ -37,6 +37,7 @@ export default function MessageList({
   const containerRef = useRef<HTMLDivElement | null>(null)
   const [highlightedId, setHighlightedId] = useState<string | null>(null)
   const [previewImageSrc, setPreviewImageSrc] = useState<string | null>(null)
+  const [previewImageFailed, setPreviewImageFailed] = useState(false)
   const orderedMessages = useMemo(
     () =>
       messages.filter((message) => {
@@ -68,6 +69,7 @@ export default function MessageList({
 
   useEffect(() => {
     if (!previewImageSrc) return
+    setPreviewImageFailed(false)
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPreviewImageSrc(null)
     }
@@ -147,18 +149,30 @@ export default function MessageList({
       </div>
       {previewImageSrc ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/55 p-4 backdrop-blur-md"
           onClick={() => setPreviewImageSrc(null)}
         >
-          <Image
-            src={previewImageSrc}
-            alt="preview"
-            width={1200}
-            height={900}
-            unoptimized
-            className="max-h-[90vh] max-w-[90vw] rounded-md object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
+          {previewImageFailed ? (
+            <div
+              className="h-[70vh] w-[min(90vw,900px)] rounded-xl"
+              style={{
+                background:
+                  "radial-gradient(circle,rgba(0, 0, 0, 1) 0%, rgba(77, 77, 77, 1) 100%)",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            />
+          ) : (
+            <Image
+              src={previewImageSrc}
+              alt="preview"
+              width={1200}
+              height={900}
+              unoptimized
+              onError={() => setPreviewImageFailed(true)}
+              className="max-h-[90vh] max-w-[90vw] rounded-md object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+          )}
         </div>
       ) : null}
     </div>

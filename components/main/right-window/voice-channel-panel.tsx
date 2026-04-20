@@ -10,6 +10,7 @@ import {
   voiceChannelConnect,
   voiceDisconnect,
 } from "@/lib/api/voice"
+import { notifyError } from "@/lib/notify"
 
 type VoiceChannelPanelProps = {
   className: string
@@ -26,7 +27,7 @@ export default function VoiceChannelPanel({ className, header, channelId }: Voic
     try {
       await fn()
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Ошибка")
+      notifyError(e instanceof Error ? e.message : "Ошибка")
     } finally {
       setBusy(false)
     }

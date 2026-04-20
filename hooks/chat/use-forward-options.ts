@@ -1,19 +1,10 @@
 import { useMemo } from "react"
 
+import type { ForwardOptions } from "@/app/custom/forward-option-type"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useWorkspaceStore } from "../workspace/workspace-store"
 
-export type ForwardOption = {
-  key: string
-  chatId: string
-  label: string
-  group: "server" | "user"
-}
-
-export type ForwardOptions = {
-  serverOptions: ForwardOption[]
-  userOptions: ForwardOption[]
-}
+export type { ForwardOption, ForwardOptions } from "@/app/custom/forward-option-type"
 
 export function useForwardOptions(): ForwardOptions {
   const selfUserId = useAuthStore((s) => s.user?.id ?? "")

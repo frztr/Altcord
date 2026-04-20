@@ -1,5 +1,8 @@
 import { getApiBaseUrl } from "../config"
 import { useAuthStore } from "@/hooks/auth/auth-state"
+import type { ApiRequestOptions, FormPayload } from "@/app/custom/api-client-type"
+
+export type { ApiRequestOptions, FormPayload, FormPayloadValue } from "@/app/custom/api-client-type"
 
 function baseUrl(): string {
   return getApiBaseUrl().replace(/\/$/, "")
@@ -29,22 +32,6 @@ export async function readApiErrorMessage(response: Response): Promise<string> {
   }
   return text
 }
-
-export type ApiRequestOptions = RequestInit & {
-  auth?: boolean
-  token?: string | null
-}
-
-export type FormPayloadValue =
-  | string
-  | number
-  | boolean
-  | Blob
-  | File
-  | null
-  | undefined
-
-export type FormPayload = Record<string, FormPayloadValue>
 
 export function toFormData(payload: FormPayload): FormData {
   const form = new FormData()

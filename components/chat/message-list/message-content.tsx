@@ -1,6 +1,13 @@
 import Image from "next/image"
+import { useState } from "react"
 import { isAudioAttachmentUrl } from "@/lib/chat/attachment-utils"
 import { AudioAttachmentPlayer } from "./audio-attachment-player"
+import { Button } from "@/components/ui/button"
+import { joinServerByLink } from "@/lib/api/servers"
+import { notifyError, notifySuccess } from "@/lib/notify"
+import { useNavStore } from "@/hooks/nav/nav-state"
+import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import { refreshUserWorkspace } from "@/lib/workspace-sync"
 import type { UiMessage } from "./types"
 
 type MessageContentProps = {
@@ -10,18 +17,64 @@ type MessageContentProps = {
   onPreviewImage: (src: string) => void
 }
 
+function parseServerInviteText(text: string): { serverName: string; inviteLinkId: string } | null {
+  const trimmed = text.trim()
+  const match = trimmed.match(/^приглашение на сервер\s+"([^"]+)"\s+([a-f0-9-]{36})$/i)
+  if (!match) return null
+  return { serverName: match[1], inviteLinkId: match[2] }
+}
+
 export function MessageContent({
   message,
   showAuthorHeader,
   scrollToMessage,
   onPreviewImage,
 }: MessageContentProps) {
+  const [joiningInvite, setJoiningInvite] = useState(false)
+  const invite = parseServerInviteText(message.text)
+  const hasInviteCard = message.kind === "text" && !!invite
+
+  const acceptInvite = async () => {
+    if (!invite || joiningInvite) return
+    setJoiningInvite(true)
+    try {
+      const beforeIds = new Set(useWorkspaceStore.getState().servers.map((s) => s.id))
+      await joinServerByLink(invite.inviteLinkId)
+      await refreshUserWorkspace()
+      const afterServers = useWorkspaceStore.getState().servers
+      const joined = afterServers.find((s) => !beforeIds.has(s.id))
+      if (joined) {
+        useNavStore.getState().setSelectedServerId(joined.id)
+      }
+      notifySuccess(`Вы вступили на сервер «${invite.serverName}»`)
+    } catch (e) {
+      notifyError(e instanceof Error ? e.message : "Не удалось принять приглашение")
+    } finally {
+      setJoiningInvite(false)
+    }
+  }
+
+  const timestampTitle = (() => {
+    if (!message.sentAt) return undefined
+    const parsed = new Date(message.sentAt)
+    if (Number.isNaN(parsed.getTime())) return undefined
+    return parsed.toLocaleString(undefined, {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+  })()
+
   return (
     <div className="min-w-0 flex-1">
       {showAuthorHeader ? (
         <div className="mb-0.5 flex min-w-0 items-center gap-2">
           <span className="truncate text-sm font-medium leading-5">{message.author}</span>
-          <span className="shrink-0 text-xs text-muted-foreground">{message.time}</span>
+          <span className="shrink-0 text-xs text-muted-foreground" title={timestampTitle}>
+            {message.time}
+          </span>
           {message.edited ? (
             <span className="shrink-0 text-[10px] text-muted-foreground/80">(изменено)</span>
           ) : null}
@@ -55,21 +108,11 @@ export function MessageContent({
                 </p>
               ) : null}
               {message.attachments?.map((attachment, idx) => (
-                <button
+                <ImageAttachment
                   key={`${message.id}-img-${idx}`}
-                  type="button"
-                  className="block cursor-pointer"
-                  onClick={() => onPreviewImage(attachment.src)}
-                >
-                  <Image
-                    src={attachment.src}
-                    alt="image"
-                    width={720}
-                    height={720}
-                    unoptimized
-                    className="max-h-80 max-w-md rounded-md border border-border object-cover cursor-pointer"
-                  />
-                </button>
+                  src={attachment.src}
+                  onPreviewImage={onPreviewImage}
+                />
               ))}
             </div>
           ) : message.kind === "audio" && (message.attachments?.length ?? 0) > 0 ? (
@@ -113,11 +156,67 @@ export function MessageContent({
               )}
             </div>
           ) : (
-            <p className="text-[15px] leading-relaxed whitespace-pre-wrap break-words text-foreground/90">
-              {message.text}
-            </p>
+            hasInviteCard ? (
+              <div className="inline-block w-full max-w-[22rem] rounded-md border border-border/70 bg-muted/25 p-3">
+                <p className="mt-1 text-sm font-medium">Вас пригласили на сервер «{invite?.serverName}»</p>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="mt-2"
+                  disabled={joiningInvite}
+                  onClick={() => void acceptInvite()}
+                >
+                  {joiningInvite ? "Подключение..." : "Принять приглашение"}
+                </Button>
+              </div>
+            ) : (
+              <p className="text-[15px] leading-relaxed whitespace-pre-wrap break-words text-foreground/90">
+                {message.text}
+              </p>
+            )
           )}
       </div>
     </div>
+  )
+}
+
+function ImageAttachment({
+  src,
+  onPreviewImage,
+}: {
+  src: string
+  onPreviewImage: (src: string) => void
+}) {
+  const [failed, setFailed] = useState(false)
+
+  return (
+    <button
+      type="button"
+      className={failed ? "block cursor-default" : "block cursor-pointer"}
+      onClick={() => {
+        if (!failed) onPreviewImage(src)
+      }}
+      aria-label={failed ? "Изображение недоступно" : "Открыть изображение"}
+    >
+      {failed ? (
+        <div
+          className="h-64 w-70 max-w-md rounded-md border "
+          style={{
+            background:
+              "radial-gradient(circle,rgba(0, 0, 0, 0.35) 0%, rgba(77, 77, 77, 0.28) 100%)",
+          }}
+        />
+      ) : (
+        <Image
+          src={src}
+          alt="image"
+          width={720}
+          height={720}
+          unoptimized
+          onError={() => setFailed(true)}
+          className="h-64 w-full max-w-md rounded-md object-contain"
+        />
+      )}
+    </button>
   )
 }

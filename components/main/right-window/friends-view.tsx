@@ -26,6 +26,7 @@ import {
 import { sendMessage } from "@/lib/api/messages"
 import { searchUsers } from "@/lib/api/users"
 import { findChatWithFriendUser } from "@/lib/chat/find-chat-with-friend"
+import { notifyError, notifySuccess } from "@/lib/notify"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
 
 type FriendsViewProps = {
@@ -59,6 +60,18 @@ export default function FriendsView({ className }: FriendsViewProps) {
   const setMainView = useNavStore((s) => s.setMainView)
 
   const normSelf = selfUserId.trim().toLowerCase()
+  const existingFriendIds = useMemo(
+    () => new Set(friends.map((f) => f.id.trim().toLowerCase())),
+    [friends],
+  )
+  const incomingIds = useMemo(
+    () => new Set(incoming.map((u) => u.id.trim().toLowerCase())),
+    [incoming],
+  )
+  const outgoingIds = useMemo(
+    () => new Set(outgoing.map((u) => u.id.trim().toLowerCase())),
+    [outgoing],
+  )
 
   const filteredFriends = useMemo(() => {
     const q = searchValue.trim().toLowerCase()
@@ -74,13 +87,18 @@ export default function FriendsView({ className }: FriendsViewProps) {
     add: 0,
   }
 
-  const run = async (id: string, fn: () => Promise<void>) => {
+  const run = async (
+    id: string,
+    fn: () => Promise<void>,
+    successMessage?: string,
+  ) => {
     setBusyId(id)
     try {
       await fn()
       await refreshUserWorkspace()
+      if (successMessage) notifySuccess(successMessage)
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Ошибка")
+      notifyError(e instanceof Error ? e.message : "Ошибка")
     } finally {
       setBusyId(null)
     }
@@ -104,7 +122,7 @@ export default function FriendsView({ className }: FriendsViewProps) {
           friendName,
         )
       } catch (e) {
-        alert(e instanceof Error ? e.message : "Не удалось открыть чат")
+        notifyError(e instanceof Error ? e.message : "Не удалось открыть чат")
         return
       } finally {
         setOpeningChatId(null)
@@ -112,7 +130,7 @@ export default function FriendsView({ className }: FriendsViewProps) {
     }
 
     if (!chat) {
-      alert("Не удалось найти диалог с пользователем")
+      notifyError("Не удалось найти диалог с пользователем")
       return
     }
     setMainView("chat")
@@ -130,7 +148,13 @@ export default function FriendsView({ className }: FriendsViewProps) {
     try {
       const res = await searchUsers(q)
       const filtered = (res.items ?? []).filter(
-        (u) => u.id.trim().toLowerCase() !== normSelf,
+        (u) => {
+          const id = u.id.trim().toLowerCase()
+          if (!id || id === normSelf) return false
+          if (existingFriendIds.has(id)) return false
+          if (incomingIds.has(id) || outgoingIds.has(id)) return false
+          return true
+        },
       )
       setLookupResults(filtered)
       if (filtered.length === 0) setLookupError("Ничего не найдено")
@@ -150,8 +174,9 @@ export default function FriendsView({ className }: FriendsViewProps) {
       await removeFriend(id)
       await refreshUserWorkspace()
       setRemoveFriendTarget(null)
+      notifySuccess("Пользователь удален из друзей")
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Ошибка")
+      notifyError(e instanceof Error ? e.message : "Ошибка")
     } finally {
       setBusyId(null)
     }
@@ -163,8 +188,9 @@ export default function FriendsView({ className }: FriendsViewProps) {
       await sendFriendRequest(userId)
       setLookupResults((prev) => prev.filter((u) => u.id !== userId))
       await refreshUserWorkspace()
+      notifySuccess("Заявка в друзья отправлена")
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Ошибка")
+      notifyError(e instanceof Error ? e.message : "Ошибка")
     } finally {
       setBusyId(null)
     }
@@ -270,7 +296,7 @@ export default function FriendsView({ className }: FriendsViewProps) {
                             type="button"
                             size="xs"
                             disabled={busyId === u.id}
-                            onClick={() => void run(u.id, () => acceptInvite(u.id))}
+                            onClick={() => void run(u.id, () => acceptInvite(u.id), "Заявка принята")}
                           >
                             Принять
                           </Button>

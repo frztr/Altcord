@@ -1,18 +1,9 @@
 import { create } from "zustand"
-
-import type {
-  FriendRequestsDto,
-  ServerMemberDto,
-  ServerInfoDto,
-  SimpleChatDto,
-  SimpleUserDto,
-  UserInfoDto,
-  UserServerDto,
-} from "@/lib/api/dto"
+import type { ChannelRow, WorkspaceState } from "@/app/custom/workspace-type"
 
 const CHANNELS_LS_KEY = "altcord.channels.v1"
 
-export type ChannelRow = { id: string; name: string; kind: "text" | "voice" }
+export type { ChannelRow, WorkspaceState } from "@/app/custom/workspace-type"
 
 function readChannelsFromStorage(): Record<string, ChannelRow[]> {
   if (typeof window === "undefined") return {}
@@ -44,30 +35,6 @@ function mergeChannelLists(
     byId.set(c.id, c)
   }
   return [...byId.values()]
-}
-
-type WorkspaceState = {
-  servers: UserServerDto[]
-  friends: SimpleUserDto[]
-  chats: SimpleChatDto[]
-  incomingFriendRequests: SimpleUserDto[]
-  outgoingFriendRequests: SimpleUserDto[]
-  channelsByServerId: Record<string, ChannelRow[]>
-  loadError: string | null
-  serverInfoById: Record<string, ServerInfoDto>
-
-  setServerMembers: (serverId: string, members: ServerMemberDto[]) => void
-  clearServerMembers: (serverId: string) => void
-  hydrateFromUserInfo: (info: UserInfoDto) => void
-  setFriendRequests: (dto: FriendRequestsDto) => void
-  mergeStoredChannels: () => void
-  addServer: (server: UserServerDto) => void
-  removeServer: (serverId: string) => void
-  addChannel: (serverId: string, channel: ChannelRow) => void
-  removeChannel: (serverId: string, channelId: string) => void
-  setLoadError: (message: string | null) => void
-  clearLoadError: () => void
-  reset: () => void
 }
 
 export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
@@ -127,6 +94,17 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       merged[sid] = mergeChannelLists(merged[sid], stored[sid])
     }
     set({ channelsByServerId: merged })
+  },
+
+  syncServerChannels: (serverId, channels) => {
+    set((s) => {
+      const nextMap = {
+        ...s.channelsByServerId,
+        [serverId]: mergeChannelLists(channels, s.channelsByServerId[serverId]),
+      }
+      writeChannelsToStorage(nextMap)
+      return { channelsByServerId: nextMap }
+    })
   },
 
   addServer: (server) =>

@@ -1,11 +1,6 @@
 import type { AuthPayload, AuthResult } from "@/app/custom/auth-type"
+import type { AuthTokensResponse } from "@/app/custom/api-dto-type"
 import { getApiBaseUrl } from "./config"
-
-type AuthTokensResponse = {
-  accessToken: string
-  refreshToken: string
-  expiresAtUtc: string
-}
 
 function authUrl(path: "login" | "signup"): string {
   const base = getApiBaseUrl().replace(/\/$/, "")
