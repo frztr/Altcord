@@ -1,20 +1,8 @@
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
+import type { AuthState, User } from "@/app/custom/auth-store-type"
 
-type User = {
-    id: string
-    username: string
-}
-
-type AuthState = {
-    user: User | null
-    isAuthenticated: boolean
-    token: string | null
-    hasHydrated: boolean
-    login: (user: User, token: string) => void
-    logout: () => void
-    setUser: (partialUser: Partial<User>) => void
-}
+export type { AuthState, User } from "@/app/custom/auth-store-type"
 
 export const useAuthStore = create<AuthState>()(
     persist(

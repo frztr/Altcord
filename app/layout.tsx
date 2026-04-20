@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import { ThemeProvider } from "@/components/theme-provider"
+import NotificationCenter from "@/components/ui/notification-center"
 import "./globals.css"
 import "plyr-react/plyr.css"
 import Script from "next/script"
@@ -39,6 +40,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
+          <NotificationCenter />
         </ThemeProvider>
       </body>
     </html>

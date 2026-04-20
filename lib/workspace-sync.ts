@@ -1,5 +1,6 @@
 import { fetchFriendRequests } from "@/lib/api/friends"
 import { fetchUserInfo } from "@/lib/api/users"
+import { fetchServerChannels } from "@/lib/api/servers"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { useWorkspaceStore } from "../hooks/workspace/workspace-store"
@@ -26,6 +27,21 @@ export async function refreshUserWorkspace(): Promise<void> {
     const info = infoRes.value
     ws.hydrateFromUserInfo(info)
     ws.mergeStoredChannels()
+
+    // Загружаем каналы с backend для всех серверов:
+    // это нужно новым участникам, у которых нет локального кеша каналов.
+    const channelsRes = await Promise.allSettled(
+      (info.servers ?? []).map((server) =>
+        fetchServerChannels(server.id).then((result) => ({ serverId: server.id, result })),
+      ),
+    )
+    for (const item of channelsRes) {
+      if (item.status !== "fulfilled") continue
+      const { serverId, result } = item.value
+      if (!result.found) continue
+      ws.syncServerChannels(serverId, result.channels)
+    }
+
     useAuthStore.getState().setUser({ id: info.id, username: info.name })
 
     const nav = useNavStore.getState()

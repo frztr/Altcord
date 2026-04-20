@@ -3,8 +3,6 @@
 import type { ReactNode } from "react"
 import { Plus } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-
 type Server = {
   id: string
   label: string
@@ -30,47 +28,54 @@ export default function ServerRail({
 }: ServerRailProps) {
   return (
     <aside className="flex h-full w-16 shrink-0 flex-col border-r border-border bg-muted">
-      <div className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto overflow-x-hidden px-2 py-3">
+      <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto overflow-x-hidden px-2 py-3">
         <button
           type="button"
           onClick={onBack}
-          className="shrink-0 text-xs text-muted-foreground hover:text-foreground"
+          className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-background text-foreground transition hover:bg-accent"
+          aria-label="Домой"
         >
-          Домой
+          <span className="relative block h-5 w-5 text-50px fonts font-black leading-none">
+            <span className="absolute left-0 top-0 z-0">A</span>
+            <span className="absolute left-[8px] top-[3.5px] z-10">C</span>
+          </span>
         </button>
 
-        {servers.map((server) => {
-          const isActive = server.id === selectedServerId
-          return (
-            <button
-              key={server.id}
-              type="button"
-              onClick={() => onSelectServer(server.id)}
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-sm font-semibold transition ${
-                isActive
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-background text-foreground hover:bg-accent"
-              }`}
-            >
-              {server.icon ?? server.label}
-            </button>
-          )
-        })}
-      </div>
+        <div className="mt-1 h-px w-full bg-border" />
 
-      <div className="flex shrink-0 flex-col items-center gap-2 border-t border-border px-2 py-2">
         {onAddServer ? (
-          <Button
+          <button
             type="button"
-            variant="outline"
-            size="icon"
-            className="rounded-2xl"
+            className="mt-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-background text-foreground transition hover:bg-accent"
             onClick={onAddServer}
             aria-label="Создать сервер"
           >
             <Plus className="size-4" />
-          </Button>
+          </button>
         ) : null}
+
+        <div className="mt-2 flex w-full flex-col items-center gap-2">
+          {servers.map((server) => {
+            const isActive = server.id === selectedServerId
+            return (
+              <button
+                key={server.id}
+                type="button"
+                onClick={() => onSelectServer(server.id)}
+                className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-sm font-semibold transition ${
+                  isActive
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-background text-foreground hover:bg-accent"
+                }`}
+              >
+                {server.icon ?? server.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="flex shrink-0 flex-col items-center gap-2 border-t border-border px-2 py-2">
         {footer ? <div className="flex justify-center">{footer}</div> : null}
       </div>
     </aside>

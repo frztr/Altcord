@@ -18,6 +18,7 @@ import { useNavStore } from "@/hooks/nav/nav-state"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { cn } from "@/lib/utils"
+import { notifyError } from "@/lib/notify"
 import ServerMembersPanel from "./server-members-panel"
 
 import type { ServerMemberDto, SimpleUserDto } from "@/lib/api/dto"
@@ -137,7 +138,7 @@ export default function TextConversationPanel({
       removeMessageLocally(message.id)
     } catch (e) {
       const base = e instanceof Error ? e.message : "Не удалось удалить сообщение"
-      alert(base)
+      notifyError(base)
     }
   }, [removeMessageLocally, selfId])
 
@@ -152,7 +153,7 @@ export default function TextConversationPanel({
         : undefined
     const targetChatId = selected?.chatId ?? fallbackChatId
     if (!targetChatId) {
-      alert("Не удалось определить канал/чат для пересылки")
+      notifyError("Не удалось определить канал или чат для пересылки")
       return
     }
     setForwarding(true)
@@ -177,7 +178,7 @@ export default function TextConversationPanel({
       setForwardTarget("")
     } catch (e) {
       const base = e instanceof Error ? e.message : "Не удалось переслать"
-      alert(`${base}\nЦель: ${targetChatId}`)
+      notifyError(`${base}. Цель: ${targetChatId}`)
     } finally {
       setForwarding(false)
     }

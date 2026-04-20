@@ -1,34 +1,19 @@
 import { apiRequest, readApiErrorMessage } from "@/lib/api/client"
 import { endpoints } from "@/lib/api/endpoints"
 import { isAudioAttachmentUrl } from "@/lib/chat/attachment-utils"
+import type {
+  ChatMessageJson,
+  MessageAttachment,
+  SendMessageOptions,
+  ServerMessageHistoryItem,
+} from "@/app/custom/api-message-type"
 
-export type ServerMessageHistoryItem = {
-  id: string
-  fromUserId: string
-  author?: string
-  text: string
-  dateTimeSent?: string
-  kind: "text" | "image" | "file" | "audio"
-  attachments?: MessageAttachment[]
-}
-
-export type ChatMessageJson = {
-  id: string
-  fromUserId: string
-  dateTimeSent?: string
-  kind: string
-  text: string | null
-  author?: string | null
-  userName?: string | null
-  fromUserName?: string | null
-  attachments: { type: "image" | "file" | "audio"; src: string; size: number }[]
-}
-
-export type MessageAttachment = {
-  type: "image" | "file" | "audio"
-  src: string
-  size: number
-}
+export type {
+  ChatMessageJson,
+  MessageAttachment,
+  SendMessageOptions,
+  ServerMessageHistoryItem,
+} from "@/app/custom/api-message-type"
 
 const MINIO_FALLBACK_BASE =
   process.env.NEXT_PUBLIC_MINIO_PUBLIC_BASE_URL?.trim() || "http://localhost:9000/attachments"
@@ -75,10 +60,6 @@ function mapChatMessage(dto: ChatMessageJson): ServerMessageHistoryItem {
 
 export function mapChatMessageToServerItem(dto: ChatMessageJson): ServerMessageHistoryItem {
   return mapChatMessage(dto)
-}
-
-export type SendMessageOptions = {
-  exactText?: boolean
 }
 
 export async function sendMessage(

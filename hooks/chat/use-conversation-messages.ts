@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
+import type { ReachTopMeta, UseConversationMessagesParams } from "@/app/custom/conversation-type"
 import type { UiMessage } from "@/components/chat/message-list"
 import { readStoredMessages, writeStoredMessages } from "@/components/main/right-window/message-storage"
 import { useAuthStore } from "@/hooks/auth/auth-state"
@@ -14,6 +15,7 @@ import {
   parseMessagePayload,
 } from "@/hooks/chat/message-utils"
 import { fileIsAudio, fileIsImage } from "@/lib/chat/attachment-utils"
+import { notifyError } from "@/lib/notify"
 import {
   extractChatIdFromMessageCreatedPayload,
   mapChatMessageCreatedPayload,
@@ -24,12 +26,7 @@ import {
 
 import { randomUUID } from "@/lib/random-id"
 
-type ReachTopMeta = { prevScrollHeight: number; prevScrollTop: number }
-
-type UseConversationMessagesParams = {
-  channelId: string
-  selfName: string
-}
+export type { ReachTopMeta, UseConversationMessagesParams } from "@/app/custom/conversation-type"
 
 const GUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -296,7 +293,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
       // Серверный id подтянется при следующем открытии чата / скролле истории / SignalR.
     } catch (e) {
       setMessages((m) => m.filter((x) => x.id !== localId))
-      alert(e instanceof Error ? e.message : "Не удалось отправить")
+      notifyError(e instanceof Error ? e.message : "Не удалось отправить")
     } finally {
       setSending(false)
     }

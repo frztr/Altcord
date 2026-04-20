@@ -2,7 +2,37 @@ import type { UiMessage } from "@/components/chat/message-list"
 import type { ServerMessageHistoryItem } from "@/lib/api/messages"
 
 export function formatTime(d: Date): string {
-  return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+  const clock = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+  const now = new Date()
+  const messageDayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const diffDays = Math.round((todayStart.getTime() - messageDayStart.getTime()) / 86_400_000)
+
+  if (diffDays <= 0) {
+    return clock
+  }
+  if (diffDays === 1) {
+    return `Yesterday at ${clock}`
+  }
+  const day = String(d.getDate()).padStart(2, "0")
+  const month = String(d.getMonth() + 1).padStart(2, "0")
+  const year = d.getFullYear()
+  const date = `${day}.${month}.${year}`
+  return `${date} ${clock}`
+}
+
+function normalizeIsoDateForParsing(value: string): string {
+  const trimmed = value.trim()
+  if (!trimmed) return trimmed
+
+  return trimmed.replace(/\.(\d{3})\d+(?=Z|[+-]\d{2}:?\d{2}$|$)/, ".$1")
+}
+
+export function formatServerTime(raw: string | null | undefined): string {
+  if (typeof raw !== "string" || raw.trim().length === 0) return ""
+  const parsed = Date.parse(normalizeIsoDateForParsing(raw))
+  if (Number.isNaN(parsed)) return ""
+  return formatTime(new Date(parsed))
 }
 
 const REPLY_META_PREFIX = "[reply-meta]"
@@ -114,7 +144,7 @@ export function mapHistoryMessage(
     id: item.id,
     author: fromName || idTail || "…",
     text: parsed.cleanText,
-    time: item.dateTimeSent ? formatTime(new Date(item.dateTimeSent)) : "",
+    time: formatServerTime(item.dateTimeSent),
     sentAt: item.dateTimeSent ?? undefined,
     forwarded: parsed.forwarded,
     forwardedFromAuthor: parsed.forwardedFromAuthor,
