@@ -294,12 +294,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
-                    b.Property<Guid?>("ServerEntityId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("ServerEntityId");
 
                     b.ToTable("users", (string)null);
                 });
@@ -528,13 +523,6 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Infrastructure.Persistence.Entities.UserEntity", b =>
-                {
-                    b.HasOne("Infrastructure.Persistence.Entities.ServerEntity", null)
-                        .WithMany("Users")
-                        .HasForeignKey("ServerEntityId");
-                });
-
             modelBuilder.Entity("Infrastructure.Persistence.Entities.UserFriendEntity", b =>
                 {
                     b.HasOne("Infrastructure.Persistence.Entities.UserEntity", null)
@@ -619,8 +607,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Infrastructure.Persistence.Entities.ServerEntity", b =>
                 {
                     b.Navigation("TextChannels");
-
-                    b.Navigation("Users");
 
                     b.Navigation("VoiceChannels");
                 });
