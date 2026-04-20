@@ -5,6 +5,7 @@ import type { ReactNode } from "react"
 export type SidebarItem = {
   id: string
   label: string
+  isGroup?: boolean
   meta?: string
   badge?: number
 }

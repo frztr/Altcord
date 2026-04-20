@@ -8,7 +8,6 @@ export function getChatDisplayLabel(chat: SimpleChatDto, selfUserId: string): st
 
   if (chatType === "group") {
     const names = chat.users
-      .filter((u) => u.id.trim().toLowerCase() !== normalizedSelfUserId)
       .map((u) => u.name.trim())
       .filter(Boolean)
       .slice(0, 4)

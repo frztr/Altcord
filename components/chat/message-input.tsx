@@ -106,6 +106,28 @@ export default function MessageInput({
           ref={textInputRef}
           value={value}
           onChange={(e) => setValue(e.target.value)}
+          onPaste={(e) => {
+            const clipboard = e.clipboardData
+            if (!clipboard) return
+
+            const fileItems = Array.from(clipboard.items ?? [])
+              .filter((item) => item.kind === "file")
+              .map((item) => item.getAsFile())
+              .filter((file): file is File => file instanceof File)
+
+            if (fileItems.length === 0) {
+              addFiles(clipboard.files)
+              return
+            }
+
+            // Если вставляем файл(ы), не вставляем в input лишний текст-мета.
+            e.preventDefault()
+            const dt = new DataTransfer()
+            for (const file of fileItems) {
+              dt.items.add(file)
+            }
+            addFiles(dt.files)
+          }}
           placeholder={
             files.length > 0 ? "Подпись к файлу (необязательно)…" : placeholder
           }

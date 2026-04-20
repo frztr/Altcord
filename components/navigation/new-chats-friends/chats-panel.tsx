@@ -1,5 +1,6 @@
 "use client"
 
+import { Users } from "lucide-react"
 import type { SidebarItem } from "@/components/navigation/sidebar-list"
 import { cn } from "@/lib/utils"
 
@@ -42,6 +43,7 @@ export default function ChatsPanel({
                 {initials}
               </span>
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {item.isGroup ? <Users className="size-3.5 shrink-0 text-muted-foreground" /> : null}
             </button>
           </li>
         )

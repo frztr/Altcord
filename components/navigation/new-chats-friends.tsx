@@ -28,6 +28,7 @@ export default function NewChatsFriends() {
       chats.map((c) => ({
         id: c.chatId,
         label: getChatDisplayLabel(c, selfUserId),
+        isGroup: (c.chatType ?? "").trim().toLowerCase() === "group",
       })),
     [chats, selfUserId],
   )
