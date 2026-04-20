@@ -50,8 +50,7 @@ public sealed class DeleteVoiceChannelCommandIntegrationTests(PostgresFixture po
         voiceChannel.ActiveClients.Add(new VoiceChannelClientEntity
         {
             VoiceChannelId = voiceChannelGuid,
-            ClientId = clientId,
-            UserId = memberId
+            ClientId = clientId
         });
         Db.Users.Add(owner);
         Db.Users.Add(member);

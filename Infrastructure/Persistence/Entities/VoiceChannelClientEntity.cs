@@ -7,7 +7,7 @@ public class VoiceChannelClientEntity
 {
     public Guid VoiceChannelId { get; set; }
     public ClientId ClientId { get; set; } = null!;
-    public UserId UserId { get; set; } = null!;
-    
+
+    public ClientEntity Client { get; set; } = null!;
     public VoiceChannelEntity VoiceChannel { get; set; } = null!;
 }
