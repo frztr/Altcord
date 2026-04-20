@@ -15,8 +15,12 @@ using Domain.Events.Message;
 using Domain.Events.Server;
 using Domain.Events.TextChannel;
 using Domain.Events.User;
+using Domain.Repositories;
+using Domain.Services.GroupManagement;
+using Domain.Services.RoomCalling;
 using Infrastructure.Background;
 using Infrastructure.Persistence;
+using Infrastructure.Persistence.Repositories;
 using Infrastructure.Socket;
 using Infrastructure.Socket.Server;
 using MediatR;
@@ -65,6 +69,10 @@ public abstract class ApplicationIntegrationTestBase(PostgresFixture postgresFix
         services.AddSingleton(Channel.CreateUnbounded<ChatMessageDeletedNotification>());
         services.AddScoped<ISubscriber<MessageDeletedEvent>, MessageDeletedEventSubscriber>();
         services.AddScoped<ISubscriber<UserLeftServerEvent>, UserLeftServerEventSubscriber>();
+        services.AddScoped<RoomCallingService>();
+        services.AddScoped<GroupManagementService>();
+        services.AddScoped<RoomDisconnectionContextFactory>();
+        services.AddScoped<ICallRepository, CallRepository>();
     }
 
     private sealed class TestFileUrlSigner : IFileUrlSigner

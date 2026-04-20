@@ -1,4 +1,5 @@
 using ApplicationLayer.Group.Create;
+using ApplicationLayer.Group.Leave;
 using Domain.Utils;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -23,6 +24,19 @@ public sealed class GroupController(IMediator mediator) : ControllerBase
             ct);
         if (result.IsSuccess)
             return Ok(result.Value);
+        return BadRequest(new { error = result.Error });
+    }
+    
+    public sealed record LeaveGroupRequest(Guid GroupId);
+    
+    [HttpPost("leave")]
+    public async Task<IActionResult> Leave([FromBody] LeaveGroupRequest body, CancellationToken ct)
+    {
+        if (body is null)
+            return BadRequest(new { error = "Body is required." });
+        Result result = await mediator.Send(new LeaveGroupCommand(body.GroupId), ct);
+        if (result.IsSuccess)
+            return Ok();
         return BadRequest(new { error = result.Error });
     }
 }

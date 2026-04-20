@@ -65,6 +65,9 @@ public sealed class DomainEventSubscriberDispatcher(IServiceProvider services)
             case GroupCreatedEvent ev:
                 await InvokeHandlers(ev);
                 break;
+            case GroupMemberLeftEvent ev:
+                await InvokeHandlers(ev);
+                break;
             default:
                 throw new InvalidOperationException(
                     $"No dispatch branch for domain event type {e.GetType().FullName}.");

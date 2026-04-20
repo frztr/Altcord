@@ -5,6 +5,7 @@ using Domain.Services.ChannelAuth;
 using Domain.Services.ChannelManagement;
 using Domain.Services.Chat;
 using Domain.Services.Friendship;
+using Domain.Services.GroupManagement;
 using Domain.Services.RoomCalling;
 using Domain.Services.ServerAuth;
 using Domain.Services.ServerManagement;
@@ -47,7 +48,9 @@ public class TestFixture : TestBedFixture
         .AddScoped<FriendshipService>()
         .AddScoped<ServerManagementService>()
         .AddScoped<Mock<IDomainEventSink>>(_ => new Mock<IDomainEventSink>())
-        .AddScoped<IDomainEventSink>(sp => sp.GetRequiredService<Mock<IDomainEventSink>>().Object);
+        .AddScoped<IDomainEventSink>(sp => sp.GetRequiredService<Mock<IDomainEventSink>>().Object)
+        .AddScoped<RoomCallingService>()
+        .AddScoped<GroupManagementService>();
 
     protected override ValueTask DisposeAsyncCore() => new();
 
