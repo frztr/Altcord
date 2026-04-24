@@ -69,13 +69,17 @@ export default function MessageList({
 
   useEffect(() => {
     if (!previewImageSrc) return
-    setPreviewImageFailed(false)
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPreviewImageSrc(null)
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [previewImageSrc])
+
+  const handlePreviewImage = useCallback((src: string) => {
+    setPreviewImageFailed(false)
+    setPreviewImageSrc(src)
+  }, [])
 
   const handleScroll = useCallback(() => {
     const el = containerRef.current
@@ -134,7 +138,7 @@ export default function MessageList({
                 message={message}
                 showAuthorHeader={showAuthorHeader}
                 scrollToMessage={scrollToMessage}
-                onPreviewImage={setPreviewImageSrc}
+                onPreviewImage={handlePreviewImage}
               />
 
               <MessageActionsMenu

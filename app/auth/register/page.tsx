@@ -10,9 +10,9 @@ import { register as registerRequest } from "@/lib/auth-service"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
 
 const registerFields: AuthField[] = [
-  { name: "username", label: "Login", type: "text", placeholder: "your_login", autoComplete: "username" },
-  { name: "password", label: "Password", type: "password", autoComplete: "new-password" },
-  { name: "confirmPassword", label: "Confirm password", type: "password", autoComplete: "new-password" },
+  { name: "username", label: "Логин", type: "text", placeholder: "Введите логин", autoComplete: "username" },
+  { name: "password", label: "Пароль", type: "password", autoComplete: "new-password" },
+  { name: "confirmPassword", label: "Подтверждение пароля", type: "password", autoComplete: "new-password" },
 ]
 
 export default function RegisterPage() {
@@ -43,7 +43,7 @@ export default function RegisterPage() {
 
             const token = result.data.token?.trim()
             if (!token) {
-              return { success: false, message: "Сервер не вернул access token" }
+              return { success: false, message: "Сервер не вернул токен доступа" }
             }
             const user = result.data.user ?? { id: values.username, username: values.username }
             login(user, token)
