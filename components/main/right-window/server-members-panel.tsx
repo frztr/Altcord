@@ -3,13 +3,11 @@ import type { ServerMemberDto } from "@/lib/api/dto"
 type ServerMembersPanelProps = {
     title?: string
     members: ServerMemberDto[]
-    selfUserId?: string
 }
 
 export default function ServerMembersPanel({
     title,
     members,
-    selfUserId,
 }: ServerMembersPanelProps) {
     const online = members.filter((m) => m.isOnline)
     const offline = members.filter((m) => !m.isOnline)

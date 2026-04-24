@@ -62,7 +62,6 @@ export default function TextConversationPanel({
   const [dropEventId, setDropEventId] = useState(0)
   const forwardOptions = useForwardOptions()
   const selectedServerId = useNavStore((s) => s.selectedServerId)
-  const selfUserId = useAuthStore((s) => s.user?.id ?? "")
   const serverInfoById = useWorkspaceStore((s) => s.serverInfoById)
   const setServerMembers = useWorkspaceStore((s) => s.setServerMembers)
 
@@ -276,7 +275,7 @@ export default function TextConversationPanel({
         </div>
         {sideMembers.length > 0 ? (
           <aside className="hidden border-l border-border bg-muted/20 p-3 lg:block">
-            <ServerMembersPanel title={sideTitle} members={sideMembers} selfUserId={selfUserId} />
+            <ServerMembersPanel title={sideTitle} members={sideMembers} />
           </aside>
         ) : null}
       </div>
