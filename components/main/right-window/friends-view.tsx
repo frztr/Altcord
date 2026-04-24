@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { type ReactNode, useMemo, useState } from "react"
 import { UserMinus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -31,11 +31,12 @@ import { refreshUserWorkspace } from "@/lib/workspace-sync"
 
 type FriendsViewProps = {
   className: string
+  mobileBackAction?: ReactNode
 }
 
 type Tab = "all" | "pending" | "add"
 
-export default function FriendsView({ className }: FriendsViewProps) {
+export default function FriendsView({ className, mobileBackAction }: FriendsViewProps) {
   const [tab, setTab] = useState<Tab>("all")
   const [searchValue, setSearchValue] = useState("")
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -200,6 +201,7 @@ export default function FriendsView({ className }: FriendsViewProps) {
     <section className={className}>
       <header className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-2 text-sm">
+          {mobileBackAction}
           <span className="font-semibold">Друзья</span>
           <Button
             type="button"
@@ -223,7 +225,8 @@ export default function FriendsView({ className }: FriendsViewProps) {
             variant={tab === "add" ? "secondary" : "ghost"}
             onClick={() => setTab("add")}
           >
-            Добавить в друзья
+            <span className="sm:hidden">+</span>
+            <span className="hidden sm:inline">Добавить в друзья</span>
           </Button>
         </div>
       </header>

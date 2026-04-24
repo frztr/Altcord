@@ -52,7 +52,7 @@ export default function LeftWindow() {
   }
 
   return (
-    <section className="flex h-[calc(100svh-2rem)] w-[320px] overflow-hidden rounded-xl border border-border bg-card text-card-foreground">
+    <section className="flex h-[100svh] w-full overflow-hidden border-0 bg-card text-card-foreground sm:h-[calc(100svh-2rem)] sm:w-[320px] sm:rounded-xl sm:border sm:border-border">
       <ServerRail
         servers={serverItems}
         selectedServerId={selectedServerId}

@@ -9,7 +9,7 @@ on:
       - 'client-*'
 jobs:
   test:
-    if: false
+    if: true
     name: Test
     runs-on: ubuntu-latest
     steps:

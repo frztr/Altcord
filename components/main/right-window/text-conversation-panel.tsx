@@ -2,7 +2,7 @@
 
 import { randomUUID } from "@/lib/random-id"
 
-import { type DragEvent, useCallback, useEffect, useState } from "react"
+import { type DragEvent, type ReactNode, useCallback, useEffect, useState } from "react"
 
 import MessageInput from "@/components/chat/message-input"
 import MessageList, { type UiMessage } from "@/components/chat/message-list"
@@ -28,6 +28,7 @@ type TextConversationPanelProps = {
   selfName: string
   className: string
   groupMembers?: SimpleUserDto[]
+  mobileBackAction?: ReactNode
 }
 
 
@@ -38,6 +39,7 @@ export default function TextConversationPanel({
   selfName,
   className,
   groupMembers = [],
+  mobileBackAction,
 }: TextConversationPanelProps) {
   const {
     visibleMessages,
@@ -81,7 +83,7 @@ export default function TextConversationPanel({
         setServerMembers(selectedServerId, info.members)
       })
       .catch(() => {
-        console.error("Failed to fetch server info")
+        console.error("Не удалось загрузить данные сервера")
       })
   }, [selectedServerId, setServerMembers])
 
@@ -207,7 +209,8 @@ export default function TextConversationPanel({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
       ></div>
-      <div className="border-b border-border px-4 py-3 text-sm font-medium">
+      <div className="flex items-center gap-2 border-b border-border px-4 py-3 text-sm font-medium">
+        {mobileBackAction}
         {title}
       </div>
       <div

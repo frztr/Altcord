@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -16,9 +16,15 @@ type VoiceChannelPanelProps = {
   className: string
   header: string
   channelId: string
+  mobileBackAction?: ReactNode
 }
 
-export default function VoiceChannelPanel({ className, header, channelId }: VoiceChannelPanelProps) {
+export default function VoiceChannelPanel({
+  className,
+  header,
+  channelId,
+  mobileBackAction,
+}: VoiceChannelPanelProps) {
   const [callId, setCallId] = useState("")
   const [busy, setBusy] = useState(false)
 
@@ -35,7 +41,8 @@ export default function VoiceChannelPanel({ className, header, channelId }: Voic
 
   return (
     <section className={className}>
-      <div className="border-b border-border px-4 py-3 text-sm font-medium">
+      <div className="flex items-center gap-2 border-b border-border px-4 py-3 text-sm font-medium">
+        {mobileBackAction}
         {header}
       </div>
       <div className="flex flex-1 flex-col gap-4 p-4">
@@ -60,13 +67,13 @@ export default function VoiceChannelPanel({ className, header, channelId }: Voic
           </Button>
         </div>
         <div className="space-y-2 rounded-lg border border-border p-3">
-          <Label htmlFor="call-id">Call id (для /call/join)</Label>
+          <Label htmlFor="call-id">Идентификатор звонка (для входа)</Label>
           <div className="flex flex-wrap gap-2">
             <Input
               id="call-id"
               value={callId}
               onChange={(e) => setCallId(e.target.value)}
-              placeholder="id звонка"
+              placeholder="Введите идентификатор звонка"
               className="max-w-xs flex-1"
             />
             <Button

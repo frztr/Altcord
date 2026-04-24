@@ -1,7 +1,9 @@
 "use client"
 
 import { useEffect } from "react"
+import { ChevronLeft } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
@@ -12,15 +14,21 @@ import TextConversationPanel from "./right-window/text-conversation-panel"
 import VoiceChannelPanel from "./right-window/voice-channel-panel"
 
 const panelShell =
-  "flex h-[calc(100svh-2rem)] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground"
+  "flex h-[100svh] min-w-0 flex-1 flex-col overflow-hidden border-0 bg-card text-card-foreground sm:h-[calc(100svh-2rem)] sm:rounded-xl sm:border sm:border-border"
 
-export default function RightWindow() {
+export default function RightWindow({
+  onMobileBack,
+}: {
+  onMobileBack?: () => void
+}) {
   const mainView = useNavStore((s) => s.mainView)
   const selectedServerId = useNavStore((s) => s.selectedServerId)
   const selectedChannelId = useNavStore((s) => s.selectedChannelId)
   const selectedChannelKind = useNavStore((s) => s.selectedChannelKind)
   const selectedDmChatId = useNavStore((s) => s.selectedDmChatId)
   const setSelectedDmChat = useNavStore((s) => s.setSelectedDmChat)
+  const setSelectedChannel = useNavStore((s) => s.setSelectedChannel)
+  const setMainView = useNavStore((s) => s.setMainView)
 
   useEffect(() => {
     if (!selectedDmChatId) return
@@ -40,9 +48,31 @@ export default function RightWindow() {
   const loadError = useWorkspaceStore((s) => s.loadError)
   const selfUserId = useAuthStore((s) => s.user?.id ?? "")
   const selfName = useAuthStore((s) => s.user?.username ?? "Вы")
+  const backButton = (
+    <Button
+      type="button"
+      size="icon-xs"
+      variant="ghost"
+      className="sm:hidden"
+      aria-label="Назад"
+      onClick={() => {
+        if (selectedDmChatId) {
+          setSelectedDmChat(null)
+          setMainView("chat")
+        } else if (selectedChannelId && selectedChannelKind) {
+          setSelectedChannel(null, null)
+        } else if (mainView === "friends") {
+          setMainView("chat")
+        }
+        onMobileBack?.()
+      }}
+    >
+      <ChevronLeft className="size-4" />
+    </Button>
+  )
 
   if (mainView === "friends" && !selectedServerId && !selectedDmChatId) {
-    return <FriendsView className={panelShell} />
+    return <FriendsView className={panelShell} mobileBackAction={backButton} />
   }
 
   if (selectedDmChatId) {
@@ -62,6 +92,7 @@ export default function RightWindow() {
         selfName={selfName}
         className={panelShell}
         groupMembers={groupMembers}
+        mobileBackAction={backButton}
       />
     )
   }
@@ -93,6 +124,7 @@ export default function RightWindow() {
         className={panelShell}
         header={header}
         channelId={selectedChannelId}
+        mobileBackAction={backButton}
       />
     )
   }
@@ -104,6 +136,7 @@ export default function RightWindow() {
       channelId={selectedChannelId}
       selfName={selfName}
       className={panelShell}
+      mobileBackAction={backButton}
     />
   )
 }

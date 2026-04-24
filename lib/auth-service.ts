@@ -8,10 +8,25 @@ function authUrl(path: "login" | "signup"): string {
 }
 
 function errorMessageFromBody(data: unknown, fallback: string): string {
+  const normalize = (message: string): string => {
+    const lower = message.trim().toLowerCase()
+    if (!lower) return fallback
+    if (
+      lower.includes("invalid login or password") ||
+      lower.includes("invalid username or password")
+    ) {
+      return "Неверный логин или пароль."
+    }
+    if (lower.includes("user already exists")) {
+      return "Пользователь с таким логином уже существует."
+    }
+    return message
+  }
+
   if (data && typeof data === "object") {
     const o = data as { error?: unknown; message?: unknown }
-    if (typeof o.error === "string") return o.error
-    if (typeof o.message === "string") return o.message
+    if (typeof o.error === "string") return normalize(o.error)
+    if (typeof o.message === "string") return normalize(o.message)
   }
   return fallback
 }

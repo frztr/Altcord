@@ -55,10 +55,10 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
     try {
       const result = await onSubmit(values)
       if (!result.success) {
-        setError(result.message ?? "Request failed")
+        setError(result.message ?? "Ошибка запроса")
       }
     } catch {
-      setError("Network error. Please try again.")
+      setError("Ошибка сети. Попробуйте еще раз.")
     } finally {
       setIsLoading(false)
     }
@@ -88,7 +88,7 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
                   variant="outline"
                   size="icon"
                   onClick={() => togglePasswordVisibility(field.name)}
-                  aria-label={isVisible ? "Hide password" : "Show password"}
+                  aria-label={isVisible ? "Скрыть пароль" : "Показать пароль"}
                 >
                   {isVisible ? <EyeOff /> : <Eye />}
                 </Button>
