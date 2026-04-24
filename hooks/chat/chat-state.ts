@@ -1,6 +1,6 @@
 import { create } from "zustand"
 
-import type { ChatState, Friend } from "@/app/custom/chat-store-type"
+import type { ChatState } from "@/app/custom/chat-store-type"
 
 export type { ChatState, Friend } from "@/app/custom/chat-store-type"
 

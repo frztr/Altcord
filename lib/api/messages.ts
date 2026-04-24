@@ -3,7 +3,6 @@ import { endpoints } from "@/lib/api/endpoints"
 import { isAudioAttachmentUrl } from "@/lib/chat/attachment-utils"
 import type {
   ChatMessageJson,
-  MessageAttachment,
   SendMessageOptions,
   ServerMessageHistoryItem,
 } from "@/app/custom/api-message-type"

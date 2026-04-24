@@ -16,7 +16,6 @@ export default function ServerMembersPanel({
 
     const renderRow = (m: ServerMemberDto) => {
         const initials = (m.name || "??").slice(0, 2).toUpperCase()
-        const isSelf = selfUserId && m.id === selfUserId
 
         return (
             <div key={m.id} className="flex items-center gap-2">
