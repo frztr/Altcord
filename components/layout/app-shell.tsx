@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import LeftWindow from "@/components/main/left-window"
 import RightWindow from "@/components/main/right-window"
@@ -13,22 +13,19 @@ export default function AppShell() {
   const selectedChannelId = useNavStore((s) => s.selectedChannelId)
   const selectedChannelKind = useNavStore((s) => s.selectedChannelKind)
   const selectedDmChatId = useNavStore((s) => s.selectedDmChatId)
-
-  useEffect(() => {
-    if (mainView === "friends" || selectedDmChatId || (selectedChannelId && selectedChannelKind)) {
-      setMobilePane("right")
-    }
-  }, [mainView, selectedChannelId, selectedChannelKind, selectedDmChatId])
+  const shouldShowRightPane =
+    mainView === "friends" || Boolean(selectedDmChatId) || Boolean(selectedChannelId && selectedChannelKind)
+  const currentMobilePane = shouldShowRightPane ? "right" : mobilePane
 
   return (
     <div className="relative flex min-h-svh items-start gap-0 p-0 sm:gap-4 sm:p-4">
       <UserDataBootstrap />
 
-      <div className={`${mobilePane === "left" ? "flex" : "hidden"} w-full sm:flex sm:w-auto`}>
+      <div className={`${currentMobilePane === "left" ? "flex" : "hidden"} w-full sm:flex sm:w-auto`}>
         <LeftWindow />
       </div>
 
-      <div className={`${mobilePane === "right" ? "flex" : "hidden"} min-h-0 min-w-0 w-full flex-1 sm:flex`}>
+      <div className={`${currentMobilePane === "right" ? "flex" : "hidden"} min-h-0 min-w-0 w-full flex-1 sm:flex`}>
         <RightWindow onMobileBack={() => setMobilePane("left")} />
       </div>
     </div>
