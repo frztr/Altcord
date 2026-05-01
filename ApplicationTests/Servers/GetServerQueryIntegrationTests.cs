@@ -56,7 +56,6 @@ public sealed class GetServerQueryIntegrationTests(PostgresFixture postgresFixtu
         {
             VoiceChannelId = voicePublicId,
             ClientId = publicClientId,
-            UserId = clientUserId
         });
         var voicePrivateAllowed = new VoiceChannelEntity
         {
@@ -70,7 +69,6 @@ public sealed class GetServerQueryIntegrationTests(PostgresFixture postgresFixtu
         {
             VoiceChannelId = voicePrivateAllowedId,
             ClientId = privateAllowedClientId,
-            UserId = clientUserId
         });
         var voicePrivateDenied = new VoiceChannelEntity
         {
@@ -84,7 +82,6 @@ public sealed class GetServerQueryIntegrationTests(PostgresFixture postgresFixtu
         {
             VoiceChannelId = voicePrivateDeniedId,
             ClientId = privateDeniedClientId,
-            UserId = clientUserId
         });
         Db.Users.Add(owner);
         Db.Users.Add(clientUser);
@@ -168,8 +165,7 @@ public sealed class GetServerQueryIntegrationTests(PostgresFixture postgresFixtu
         voicePrivateDenied.ActiveClients.Add(new VoiceChannelClientEntity
         {
             VoiceChannelId = voicePrivateDeniedId,
-            ClientId = privateDeniedClientId,
-            UserId = clientUserId
+            ClientId = privateDeniedClientId
         });
         Db.Users.Add(owner);
         Db.Users.Add(actor);

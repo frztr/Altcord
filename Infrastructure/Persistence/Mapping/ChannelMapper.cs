@@ -45,7 +45,7 @@ public class ChannelMapper
     {
         var allowed = entity.AllowedUsers.Select(x => x.UserId).ToList();
         var activeClients = entity.ActiveClients
-            .Select(x => Client.Create(x.ClientId, x.UserId).UnwrapOrThrow("VoiceChannelClient->Client"))
+            .Select(x => Client.Create(x.ClientId, x.Client.UserId).UnwrapOrThrow("VoiceChannelClient->Client"))
             .ToList();
         return VoiceChannel.Create(
             new VoiceChannelId(entity.Id),
@@ -82,8 +82,7 @@ public class ChannelMapper
             .Select(c => new VoiceChannelClientEntity
             {
                 VoiceChannelId = domain.Id.Value,
-                ClientId = c.ClientId,
-                UserId = c.UserId
+                ClientId = c.ClientId
             }).ToList();
     }
 }

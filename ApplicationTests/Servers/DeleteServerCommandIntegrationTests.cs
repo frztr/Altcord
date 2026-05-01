@@ -116,13 +116,11 @@ public sealed class DeleteServerCommandIntegrationTests(PostgresFixture postgres
         {
             VoiceChannelId = voiceChannelId,
             ClientId = clientAId,
-            UserId = memberAId
         });
         voiceChannel.ActiveClients.Add(new VoiceChannelClientEntity
         {
             VoiceChannelId = voiceChannelId,
             ClientId = clientBId,
-            UserId = memberBId
         });
         var ownerUser = new UserEntity { Id = ownerId, Name = "owner", Avatar = string.Empty };
         ownerUser.Servers.Add(new UserServerMembershipEntity { UserId = ownerId, ServerId = serverId });

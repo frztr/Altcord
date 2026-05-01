@@ -55,12 +55,17 @@ internal static class ModelBuilderExtensions
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
-
+        req.HasOne<UserEntity>()
+            .WithMany()
+            .HasForeignKey(x => x.OtherUserId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
         var membership = mb.Entity<UserServerMembershipEntity>();
         membership.ToTable("user_server_memberships");
         membership.HasKey(x => new { x.UserId, x.ServerId });
         membership.Property(x => x.UserId).HasConversion(IdConverter(g => new UserId(g)));
         membership.Property(x => x.ServerId).HasConversion(IdConverter(g => new ServerId(g)));
+        membership.HasIndex(x => new { x.ServerId, x.UserId });
         membership.HasOne<UserEntity>()
             .WithMany(u => u.Servers)
             .HasForeignKey(m => m.UserId)
@@ -76,6 +81,11 @@ internal static class ModelBuilderExtensions
         server.Property(x => x.Id).HasConversion(IdConverter(g => new ServerId(g))).ValueGeneratedNever();
         server.Property(x => x.OwnerUserId).HasConversion(IdConverter(g => new UserId(g)));
         server.Property(x => x.Name).HasMaxLength(128).IsRequired();
+        server.HasOne<UserEntity>()
+            .WithMany()
+            .HasForeignKey(x => x.OwnerUserId)
+            .OnDelete(DeleteBehavior.NoAction)
+            .IsRequired();
     }
 
     internal static void ConfigureChannel(this ModelBuilder mb)
@@ -110,6 +120,11 @@ internal static class ModelBuilderExtensions
             .HasForeignKey(x => x.TextChannelId)
             .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
+        tAllowed.HasOne<UserEntity>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
 
         var vAllowed = mb.Entity<VoiceChannelAllowedUserEntity>();
         vAllowed.ToTable("voice_channel_allowed_users");
@@ -120,15 +135,24 @@ internal static class ModelBuilderExtensions
             .HasForeignKey(x => x.VoiceChannelId)
             .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
+        vAllowed.HasOne<UserEntity>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
 
         var vClients = mb.Entity<VoiceChannelClientEntity>();
         vClients.ToTable("voice_channel_clients");
         vClients.HasKey(x => new { x.VoiceChannelId, x.ClientId });
-        vClients.Property(x => x.ClientId).HasConversion(IdConverter(g => new ClientId(g)));
-        vClients.Property(x => x.UserId).HasConversion(IdConverter(g => new UserId(g)));
+        vClients.HasIndex(x => x.ClientId).IsUnique();
         vClients.HasOne(x => x.VoiceChannel)
             .WithMany(x => x.ActiveClients)
             .HasForeignKey(x => x.VoiceChannelId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
+        vClients.HasOne(x => x.Client)
+            .WithMany()
+            .HasForeignKey(x => x.ClientId)
             .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
     }
@@ -140,6 +164,11 @@ internal static class ModelBuilderExtensions
         client.HasKey(x => x.Id);
         client.Property(x => x.Id).HasConversion(IdConverter(g => new ClientId(g))).ValueGeneratedNever();
         client.Property(x => x.UserId).HasConversion(IdConverter(g => new UserId(g)));
+        client.HasOne<UserEntity>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
     }
 
     internal static void ConfigureRoom(this ModelBuilder mb)
@@ -165,7 +194,13 @@ internal static class ModelBuilderExtensions
         dialogueUser.HasOne(x => x.Dialogue)
             .WithMany(x => x.Users)
             .HasForeignKey(x => x.DialogueId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
+        dialogueUser.HasOne<UserEntity>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
         var groupUser = mb.Entity<GroupUserEntity>();
         groupUser.ToTable("group_users");
         groupUser.HasKey(x => new { x.GroupId, x.UserId });
@@ -173,7 +208,13 @@ internal static class ModelBuilderExtensions
         groupUser.HasOne(x => x.Group)
             .WithMany(x => x.Users)
             .HasForeignKey(x => x.GroupId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
+        groupUser.HasOne<UserEntity>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
     }
 
     internal static void ConfigureCall(this ModelBuilder mb)
@@ -183,16 +224,6 @@ internal static class ModelBuilderExtensions
         call.HasKey(x => x.Id);
         call.Property(x => x.Id).HasConversion(IdConverter(g => new CallId(g))).ValueGeneratedNever();
         call.Property(x => x.Status).HasConversion<int>();
-        var callClient = mb.Entity<CallClientEntity>();
-        callClient.ToTable("call_clients");
-        callClient.HasKey(x => new { x.CallId, x.ClientId });
-        callClient.Property(x => x.CallId).HasConversion(IdConverter(g => new CallId(g)));
-        
-        callClient.HasOne<CallEntity>()
-            .WithMany(x => x.Clients)
-            .HasForeignKey(x => x.CallId)
-            .OnDelete(DeleteBehavior.Cascade)
-            .IsRequired();
     }
 
     internal static void ConfigureMessage(this ModelBuilder mb)
@@ -204,6 +235,11 @@ internal static class ModelBuilderExtensions
         message.Property(x => x.FromUserId).HasConversion(IdConverter(g => new UserId(g)));
         message.Property(x => x.Kind).HasConversion<int>();
         message.Property(x => x.Text).HasMaxLength(1000);
+        message.HasOne<UserEntity>()
+            .WithMany()
+            .HasForeignKey(x => x.FromUserId)
+            .OnDelete(DeleteBehavior.NoAction)
+            .IsRequired();
         var attachment = mb.Entity<MessageAttachmentEntity>();
         attachment.ToTable("message_attachments");
         attachment.HasKey(x => x.Id);

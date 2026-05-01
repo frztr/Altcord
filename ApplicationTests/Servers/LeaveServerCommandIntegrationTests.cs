@@ -82,14 +82,12 @@ public sealed class LeaveServerCommandIntegrationTests(PostgresFixture postgresF
         voiceChannel.ActiveClients.Add(new VoiceChannelClientEntity
         {
             VoiceChannelId = voiceChannelId,
-            ClientId = actorClientId,
-            UserId = actorId
+            ClientId = actorClientId
         });
         voiceChannel.ActiveClients.Add(new VoiceChannelClientEntity
         {
             VoiceChannelId = voiceChannelId,
-            ClientId = otherClientId,
-            UserId = otherMemberId
+            ClientId = otherClientId
         });
         Db.Users.AddRange(ownerUser, actorUser, otherUser);
         Db.Clients.AddRange(

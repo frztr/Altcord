@@ -4,7 +4,6 @@ using Domain.Repositories;
 using Infrastructure.Persistence.Entities;
 using Infrastructure.Persistence.Mapping;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Query;
 
 namespace Infrastructure.Persistence.Repositories;
 
@@ -15,10 +14,11 @@ public sealed class VoiceChannelRepository(AppDbContext db, ChannelMapper channe
     public VoiceChannel GetById(VoiceChannelId id) =>
         FindById(id) ?? throw new EntityNotFoundException(typeof(VoiceChannel), id);
 
-    private IIncludableQueryable<VoiceChannelEntity, ICollection<VoiceChannelClientEntity>> GetBaseScope() =>
+    private IQueryable<VoiceChannelEntity> GetBaseScope() =>
         db.VoiceChannels
             .Include(x => x.AllowedUsers)
-            .Include(x => x.ActiveClients);
+            .Include(x => x.ActiveClients)
+            .ThenInclude(x => x.Client);
 
     public VoiceChannel? FindById(VoiceChannelId id)
     {
@@ -44,8 +44,7 @@ public sealed class VoiceChannelRepository(AppDbContext db, ChannelMapper channe
             .Select(c => new VoiceChannelClientEntity
             {
                 VoiceChannelId = aggregate.Id.Value,
-                ClientId = c.ClientId,
-                UserId = c.UserId
+                ClientId = c.ClientId
             });
         db.VoiceChannels.Add(channelMapper.ToEntity(aggregate, allowed, clients));
         db.SaveChanges();
