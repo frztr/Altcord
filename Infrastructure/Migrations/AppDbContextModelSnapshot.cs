@@ -22,6 +22,22 @@ namespace Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.CallClientEntity", b =>
+                {
+                    b.Property<Guid>("CallId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CallId", "ClientId");
+
+                    b.ToTable("call_clients", (string)null);
+                });
+
             modelBuilder.Entity("Infrastructure.Persistence.Entities.CallEntity", b =>
                 {
                     b.Property<Guid>("Id")
