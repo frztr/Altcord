@@ -1,4 +1,5 @@
 using Domain.Aggregates.CallAggregate;
+using Domain.Aggregates.Client;
 using Infrastructure.Persistence.Entities;
 
 namespace Infrastructure.Persistence.Mapping;
@@ -8,7 +9,7 @@ public sealed class CallMapper : IEntityMapper<Call, CallEntity>
     public CallEntity ToEntity(Call domain)
     {
         var (roomId, roomKind) = PersistenceIdResolver.ToRoomRef(domain.RoomId);
-        return new CallEntity
+        var entity = new CallEntity
         {
             Id = domain.Id,
             Status = domain.CallStatus,
@@ -20,17 +21,41 @@ public sealed class CallMapper : IEntityMapper<Call, CallEntity>
                 RoomKind = roomKind
             }
         };
+
+        var voiceChat = (Domain.Entities.VoiceChat.IVoiceChat)domain;
+        entity.Clients = voiceChat.Clients
+            .Select(c => new CallClientEntity
+            {
+                CallId = domain.Id,
+                ClientId = c.ClientId.Value,
+                UserId = c.UserId.Value
+            })
+            .ToList();
+        return entity;
     }
+
     public Call ToDomain(CallEntity entity)
     {
         var roomId = PersistenceIdResolver.ToRoomId(entity.RoomRef.RoomId, entity.RoomRef.RoomKind);
-        return Call.Create(
+        
+
+        var call = Call.Create(
             entity.Id,
             entity.Status,
             roomId,
             entity.DateTimeBegan,
-            entity.DateTimeEnd
+            entity.DateTimeEnd,
+            entity.Clients.Select(cc => Client
+                .Create(
+                    new ClientId(cc.ClientId),
+                    new Domain.Aggregates.User.UserId(cc.UserId),
+                    entity.Id
+                )
+                .UnwrapOrThrow("Client")).ToList()
         ).UnwrapOrThrow("Call");
+
+
+        return call;
     }
 
     public void ApplyToTracked(Call domain, CallEntity tracked)
@@ -40,5 +65,9 @@ public sealed class CallMapper : IEntityMapper<Call, CallEntity>
         tracked.DateTimeBegan = mapped.DateTimeBegan;
         tracked.DateTimeEnd = mapped.DateTimeEnd;
         tracked.RoomRef = mapped.RoomRef;
+        
+        tracked.Clients.Clear();
+        foreach (var c in mapped.Clients)
+            tracked.Clients.Add(c);
     }
 }

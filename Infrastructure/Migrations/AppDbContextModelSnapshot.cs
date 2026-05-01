@@ -22,6 +22,22 @@ namespace Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.CallClientEntity", b =>
+                {
+                    b.Property<Guid>("CallId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CallId", "ClientId");
+
+                    b.ToTable("call_clients", (string)null);
+                });
+
             modelBuilder.Entity("Infrastructure.Persistence.Entities.CallEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -398,6 +414,15 @@ namespace Infrastructure.Migrations
                     b.ToTable("voice_channels", (string)null);
                 });
 
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.CallClientEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Persistence.Entities.CallEntity", null)
+                        .WithMany("Clients")
+                        .HasForeignKey("CallId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Infrastructure.Persistence.Entities.CallEntity", b =>
                 {
                     b.OwnsOne("Infrastructure.Persistence.Entities.RoomRefEntity", "RoomRef", b1 =>
@@ -651,6 +676,11 @@ namespace Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Server");
+                });
+
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.CallEntity", b =>
+                {
+                    b.Navigation("Clients");
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.DialogueEntity", b =>

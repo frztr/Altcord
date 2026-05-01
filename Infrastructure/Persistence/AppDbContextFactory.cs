@@ -30,7 +30,8 @@ public sealed class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbConte
         IConfigurationRoot configuration = builder.Build();
         string? connectionString =
             configuration.GetConnectionString("DefaultConnection") ??
-            configuration["ConnectionStrings:DefaultConnection"];
+            configuration["ConnectionStrings:DefaultConnection"] ??
+            "Host=localhost;Port=5442;Database=altcord;Username=postgres;Password=postgres";
         if (string.IsNullOrWhiteSpace(connectionString))
             throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
         DbContextOptionsBuilder<AppDbContext> optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
