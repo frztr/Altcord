@@ -38,4 +38,19 @@ public sealed class GroupManagementService(
 
         return Result<LeaveGroupResult>.Success(new LeaveGroupResult(shouldDeleteGroup));
     }
+
+    public Result AddUser(GroupAddUserContext groupAddUserContext)
+    {
+        ArgumentNullException.ThrowIfNull(groupAddUserContext);
+        if (!groupAddUserContext.Group.Users.Contains(groupAddUserContext.Actor.Id))
+            return Result.Failure("Только участник группы может добавлять пользователей.");
+        Result addUserResult = groupAddUserContext.Group.AddUser(groupAddUserContext.AddedUser);
+        if (addUserResult.IsFailure)
+            return addUserResult;
+        domainEventSink.Enqueue(new GroupMemberAddedEvent(
+            groupAddUserContext.Group.Id,
+            groupAddUserContext.Actor.Id,
+            groupAddUserContext.AddedUser.Id));
+        return Result.Success();
+    }
 }

@@ -7,10 +7,12 @@ using ApplicationLayer.Server.Delete;
 using ApplicationLayer.Socket.Abstractions;
 using ApplicationLayer.Socket.ChatMessageSentPublishing;
 using ApplicationLayer.Socket.Friends.Request;
+using ApplicationLayer.Socket.Group;
 using ApplicationLayer.Socket.Server.BroadcastJob;
 using ApplicationTests.Socket;
 using Domain;
 using Domain.Events.Chat;
+using Domain.Events.Group;
 using Domain.Events.Message;
 using Domain.Events.Server;
 using Domain.Events.TextChannel;
@@ -73,6 +75,7 @@ public abstract class ApplicationIntegrationTestBase(PostgresFixture postgresFix
         services.AddScoped<GroupManagementService>();
         services.AddScoped<RoomDisconnectionContextFactory>();
         services.AddScoped<ICallRepository, CallRepository>();
+        services.AddScoped<ISubscriber<GroupMemberAddedEvent>, GroupMemberAddedEventSubscriber>();
     }
 
     private sealed class TestFileUrlSigner : IFileUrlSigner

@@ -93,4 +93,24 @@ public sealed class GroupManagementServiceTests(ITestOutputHelper testOutputHelp
         DomainEventSink.Verify(x => x.Enqueue(It.IsAny<GroupMemberLeftEvent>()), Times.Once);
         DomainEventSink.Verify(x => x.Enqueue(It.IsAny<ChatDestroyEvent>()), Times.Never);
     }
+    
+    [Fact]
+    public void AddUserEnqueuesGroupMemberAddedWhenActorIsMember()
+    {
+        DomainEventSink.Invocations.Clear();
+        UserId actorId = new(Guid.NewGuid());
+        UserId memberId = new(Guid.NewGuid());
+        UserId addedUserId = new(Guid.NewGuid());
+        Group group = Group.Create(new GroupId(Guid.NewGuid()), [actorId, memberId], null).Value;
+        User actor = User.Create(actorId, "actor").Value;
+        User addedUser = User.Create(addedUserId, "added").Value;
+        Result result = GroupManagementService.AddUser(
+            new GroupAddUserContext(group, actor, addedUser));
+        Assert.True(result.IsSuccess);
+        Assert.Contains(addedUserId, group.Users);
+        DomainEventSink.Verify(s => s.Enqueue(It.Is<GroupMemberAddedEvent>(e =>
+            e.GroupId.Equals(group.Id) &&
+            e.AddedByUserId.Equals(actorId) &&
+            e.AddedUserId.Equals(addedUserId))), Times.Once);
+    }
 }

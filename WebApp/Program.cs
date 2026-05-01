@@ -158,6 +158,7 @@ builder.Services.AddScoped<ISubscriber<GroupMemberLeftEvent>, GroupMemberLeftEve
 builder.Services.AddScoped<GroupManagementService>();
 builder.Services.AddScoped<ICallRepository, CallRepository>();
 builder.Services.AddScoped<RoomCallingService>();
+builder.Services.AddScoped<ISubscriber<GroupMemberAddedEvent>, GroupMemberAddedEventSubscriber>();
 
 const string corsPolicy = "cors";
 string rawOrigins = builder.Configuration["CORS_ALLOW_ORIGINS"] ?? string.Empty;

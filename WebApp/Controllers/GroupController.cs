@@ -1,3 +1,4 @@
+using ApplicationLayer.Group.AddUser;
 using ApplicationLayer.Group.Create;
 using ApplicationLayer.Group.Leave;
 using Domain.Utils;
@@ -35,6 +36,19 @@ public sealed class GroupController(IMediator mediator) : ControllerBase
         if (body is null)
             return BadRequest(new { error = "Body is required." });
         Result result = await mediator.Send(new LeaveGroupCommand(body.GroupId), ct);
+        if (result.IsSuccess)
+            return Ok();
+        return BadRequest(new { error = result.Error });
+    }
+    
+    public sealed record AddUserRequest(Guid GroupId, Guid UserId);
+    
+    [HttpPost("addUser")]
+    public async Task<IActionResult> AddUser([FromBody] AddUserRequest body, CancellationToken ct)
+    {
+        if (body is null)
+            return BadRequest(new { error = "Body is required." });
+        Result result = await mediator.Send(new AddUserToGroupCommand(body.GroupId, body.UserId), ct);
         if (result.IsSuccess)
             return Ok();
         return BadRequest(new { error = result.Error });
