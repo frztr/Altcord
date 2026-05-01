@@ -30,6 +30,7 @@ public class TestFixture : TestBedFixture
         .AddScoped<Mock<IServerMembershipService>>(_ => new Mock<IServerMembershipService>())
         .AddScoped<Mock<IClientRepository>>(_ => new Mock<IClientRepository>())
         .AddScoped<Mock<IMessageRepository>>(_ => new Mock<IMessageRepository>())
+        .AddScoped<Mock<ICallRepository>>(_ => new Mock<ICallRepository>())
         .AddScoped<IMessageRepository>(sp => sp.GetRequiredService<Mock<IMessageRepository>>().Object)
         .AddScoped<IUserRepository>(sp => sp.GetRequiredService<Mock<IUserRepository>>().Object)
         .AddScoped<IServerRepository>(sp => sp.GetRequiredService<Mock<IServerRepository>>().Object)
@@ -37,6 +38,7 @@ public class TestFixture : TestBedFixture
         .AddScoped<IVoiceChannelRepository>(sp => sp.GetRequiredService<Mock<IVoiceChannelRepository>>().Object)
         .AddScoped<IClientRepository>(sp => sp.GetRequiredService<Mock<IClientRepository>>().Object)
         .AddScoped<IServerMembershipService>(sp => sp.GetRequiredService<Mock<IServerMembershipService>>().Object)
+        .AddScoped<ICallRepository>(sp => sp.GetRequiredService<Mock<ICallRepository>>().Object)
         .AddScoped<VoiceConnectionService>()
         .AddScoped<RoomCallingService>()
         .AddScoped<VoiceChannelConnectionService>()
@@ -50,7 +52,8 @@ public class TestFixture : TestBedFixture
         .AddScoped<Mock<IDomainEventSink>>(_ => new Mock<IDomainEventSink>())
         .AddScoped<IDomainEventSink>(sp => sp.GetRequiredService<Mock<IDomainEventSink>>().Object)
         .AddScoped<RoomCallingService>()
-        .AddScoped<GroupManagementService>();
+        .AddScoped<GroupManagementService>()
+        .AddScoped<RoomDisconnectionContextFactory>();
 
     protected override ValueTask DisposeAsyncCore() => new();
 

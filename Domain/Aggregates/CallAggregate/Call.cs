@@ -138,7 +138,7 @@ public class Call : IVoiceChat
     /// <returns>результат операции</returns>
     public Result End()
     {
-        if(CallStatus != CallStatus.ACTIVE)
+        if (CallStatus != CallStatus.ACTIVE)
             return Result.Failure("Нельзя завершить неактивный звонок.");
         DateTimeEnd = DateTime.UtcNow;
         CallStatus = CallStatus.ENDED;
@@ -159,7 +159,8 @@ public class Call : IVoiceChat
         CallStatus callStatus,
         RoomId roomId,
         DateTime? dateTimeBegan = null,
-        DateTime? dateTimeEnd = null)
+        DateTime? dateTimeEnd = null,
+        List<Client.Client>? activeClients = null)
     {
         Result validationResult = new List<Func<Result>>
         {
@@ -168,7 +169,7 @@ public class Call : IVoiceChat
         }.GetResultOrFirstFailure();
         if (validationResult.IsFailure)
             return Result<Call>.Failure(validationResult.Error);
-        Result<VoiceChat> voiceChatCreateResult = VoiceChat.Create(id);
+        Result<VoiceChat> voiceChatCreateResult = VoiceChat.Create(id, activeClients);
         if (voiceChatCreateResult.IsFailure)
             return Result<Call>.Failure(voiceChatCreateResult.Error);
         Call call = new Call(id, callStatus, roomId, voiceChatCreateResult.Value, dateTimeBegan, dateTimeEnd);

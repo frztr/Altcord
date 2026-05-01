@@ -12,9 +12,6 @@ public sealed class GroupManagementService(
     public Result<LeaveGroupResult> Leave(GroupLeaveContext groupLeaveContext)
     {
         ArgumentNullException.ThrowIfNull(groupLeaveContext);
-        Result removeResult = groupLeaveContext.Group.RemoveUser(groupLeaveContext.Actor);
-        if (removeResult.IsFailure)
-            return Result<LeaveGroupResult>.Failure(removeResult.Error);
 
         RoomDisconnectionContext? callDisconnectionContext = groupLeaveContext.ActiveCallDisconnectionContext;
 
@@ -25,16 +22,18 @@ public sealed class GroupManagementService(
                 return Result<LeaveGroupResult>.Failure(leaveCallResult.Error);
         }
 
+        Result removeResult = groupLeaveContext.Group.RemoveUser(groupLeaveContext.Actor);
+        if (removeResult.IsFailure)
+            return Result<LeaveGroupResult>.Failure(removeResult.Error);
+
+        domainEventSink.Enqueue(new GroupMemberLeftEvent(
+            groupLeaveContext.Group.Id,
+            groupLeaveContext.Actor.Id));
+
         bool shouldDeleteGroup = groupLeaveContext.Group.Users.Count == 0;
         if (shouldDeleteGroup)
         {
             domainEventSink.Enqueue(new ChatDestroyEvent(groupLeaveContext.Group.Id));
-        }
-        else
-        {
-            domainEventSink.Enqueue(new GroupMemberLeftEvent(
-                groupLeaveContext.Group.Id,
-                groupLeaveContext.Actor.Id));
         }
 
         return Result<LeaveGroupResult>.Success(new LeaveGroupResult(shouldDeleteGroup));

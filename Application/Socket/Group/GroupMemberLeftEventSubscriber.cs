@@ -15,8 +15,8 @@ public sealed class GroupMemberLeftEventSubscriber(
 {
     public async Task Handle(GroupMemberLeftEvent @event)
     {
-        IRoom room = roomRepository.GetById(@event.GroupId);
-        if (room is not Domain.Aggregates.Group.Group group)
+        IRoom? room = roomRepository.FindById(@event.GroupId);
+        if (room == null || room is not Domain.Aggregates.Group.Group group)
             return;
         HashSet<string> connectionIds = [];
         foreach (UserId memberId in group.Users)
@@ -24,6 +24,7 @@ public sealed class GroupMemberLeftEventSubscriber(
             foreach (string connectionId in socketSessionService.GetUserConnections(memberId))
                 connectionIds.Add(connectionId);
         }
+
         if (connectionIds.Count == 0)
             return;
         GroupMemberLeaveSocketDto payload = new(

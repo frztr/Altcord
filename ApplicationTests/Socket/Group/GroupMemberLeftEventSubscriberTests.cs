@@ -53,6 +53,7 @@ public sealed class GroupMemberLeftEventSubscriberTests(PostgresFixture postgres
         Assert.Equal(groupId, dto.GroupId);
         Assert.Equal(leftUserId.Value, dto.UserId);
     }
+    
     [Fact]
     public async Task SubscriberDoesNothingWhenNoRecipientConnections()
     {
@@ -73,6 +74,27 @@ public sealed class GroupMemberLeftEventSubscriberTests(PostgresFixture postgres
         Gateway.Calls.Clear();
         var subscriber = new GroupMemberLeftEventSubscriber(RoomRepository, SocketSession, Gateway);
         await subscriber.Handle(new GroupMemberLeftEvent(new GroupId(groupId), leftUserId));
+        Assert.Empty(Gateway.Calls);
+    }
+    
+    [Fact]
+    public async Task SubscriberDoesNotThrowWhenGroupAlreadyDeleted()
+    {
+        Guid groupId = Guid.NewGuid();
+        UserId leftUserId = new(Guid.NewGuid());
+        Db.Users.Add(new UserEntity
+        {
+            Id = leftUserId,
+            Name = "left",
+            Avatar = string.Empty
+        });
+        await Db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Db.ChangeTracker.Clear();
+        Gateway.Calls.Clear();
+        var subscriber = new GroupMemberLeftEventSubscriber(RoomRepository, SocketSession, Gateway);
+        Exception? ex = await Record.ExceptionAsync(
+            () => subscriber.Handle(new GroupMemberLeftEvent(new GroupId(groupId), leftUserId)));
+        Assert.Null(ex);
         Assert.Empty(Gateway.Calls);
     }
 }

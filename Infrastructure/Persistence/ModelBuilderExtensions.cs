@@ -187,6 +187,12 @@ internal static class ModelBuilderExtensions
         callClient.ToTable("call_clients");
         callClient.HasKey(x => new { x.CallId, x.ClientId });
         callClient.Property(x => x.CallId).HasConversion(IdConverter(g => new CallId(g)));
+        
+        callClient.HasOne<CallEntity>()
+            .WithMany(x => x.Clients)
+            .HasForeignKey(x => x.CallId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
     }
 
     internal static void ConfigureMessage(this ModelBuilder mb)

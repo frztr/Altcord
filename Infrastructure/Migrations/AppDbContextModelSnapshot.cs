@@ -401,6 +401,15 @@ namespace Infrastructure.Migrations
                     b.ToTable("voice_channels", (string)null);
                 });
 
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.CallClientEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Persistence.Entities.CallEntity", null)
+                        .WithMany("Clients")
+                        .HasForeignKey("CallId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Infrastructure.Persistence.Entities.CallEntity", b =>
                 {
                     b.OwnsOne("Infrastructure.Persistence.Entities.RoomRefEntity", "RoomRef", b1 =>
@@ -599,6 +608,11 @@ namespace Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Server");
+                });
+
+            modelBuilder.Entity("Infrastructure.Persistence.Entities.CallEntity", b =>
+                {
+                    b.Navigation("Clients");
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.Entities.DialogueEntity", b =>

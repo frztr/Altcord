@@ -1,4 +1,6 @@
 using Domain;
+using Domain.Aggregates.CallAggregate;
+using Domain.Aggregates.Client;
 using Domain.Aggregates.Group;
 using Domain.Aggregates.User;
 using Domain.Events;
@@ -6,7 +8,6 @@ using Domain.Events.Chat;
 using Domain.Events.Group;
 using Domain.Services.GroupManagement;
 using Domain.Services.RoomCalling;
-using Domain.Services.VoiceChatConnection;
 using Domain.Utils;
 using Moq;
 using Xunit.Microsoft.DependencyInjection.Abstracts;
@@ -18,9 +19,10 @@ public sealed class GroupManagementServiceTests(ITestOutputHelper testOutputHelp
     : TestBedWithDI<TestFixture>(testOutputHelper, fixture)
 {
     [Inject] private GroupManagementService GroupManagementService { get; set; } = null!;
+    
     [Inject] private Mock<IDomainEventSink> DomainEventSink { get; set; } = null!;
+    
     [Inject] private RoomCallingService RoomCallingService { get; set; } = null!;
-    [Inject] private VoiceChatConnectionService VoiceChatConnectionService { get; set; } = null!;
     
     [Fact]
     public void LeaveEnqueuesGroupMemberLeftWhenOthersRemain()
@@ -37,6 +39,7 @@ public sealed class GroupManagementServiceTests(ITestOutputHelper testOutputHelp
         DomainEventSink.Verify(s => s.Enqueue(It.IsAny<GroupMemberLeftEvent>()), Times.Once);
         DomainEventSink.Verify(s => s.Enqueue(It.IsAny<ChatDestroyEvent>()), Times.Never);
     }
+    
     [Fact]
     public void LeaveEnqueuesChatDestroyWhenGroupBecomesEmpty()
     {
@@ -47,8 +50,10 @@ public sealed class GroupManagementServiceTests(ITestOutputHelper testOutputHelp
         Result<LeaveGroupResult> r = GroupManagementService.Leave(new GroupLeaveContext(group, actor, null));
         Assert.True(r.IsSuccess);
         Assert.True(r.Value.ShouldDeleteGroup);
+        DomainEventSink.Verify(s => s.Enqueue(It.IsAny<GroupMemberLeftEvent>()), Times.Once);
         DomainEventSink.Verify(s => s.Enqueue(It.IsAny<ChatDestroyEvent>()), Times.Once);
     }
+    
     [Fact]
     public void LeaveReturnsFailureWhenActorNotInGroup()
     {
@@ -61,5 +66,31 @@ public sealed class GroupManagementServiceTests(ITestOutputHelper testOutputHelp
         Assert.True(r.IsFailure);
         Assert.Equal("Пользователь не находится в данной группе.", r.Error);
         DomainEventSink.Verify(s => s.Enqueue(It.IsAny<IDomainEvent>()), Times.Never);
+    }
+    
+    [Fact]
+    public void LeaveWithActiveCallDisconnectsAndEndsCallWhenTwoClientsRemain()
+    {
+        DomainEventSink.Invocations.Clear();
+        User userA = User.Create(new UserId(Guid.NewGuid()), "a").Value;
+        User userB = User.Create(new UserId(Guid.NewGuid()), "b").Value;
+        Client clientA = Client.Create(new ClientId(Guid.NewGuid()), userA.Id, null).Value;
+        Client clientB = Client.Create(new ClientId(Guid.NewGuid()), userB.Id, null).Value;
+        Group group = Group.Create(new GroupId(Guid.NewGuid()), [userA.Id, userB.Id], null).Value;
+        RoomConnectionContext joinA = new(group, null, clientA);
+        Assert.True(RoomCallingService.JoinCall(joinA).IsSuccess);
+        Call activeCall = joinA.ActiveCall!;
+        RoomConnectionContext joinB = new(group, activeCall, clientB);
+        Assert.True(RoomCallingService.JoinCall(joinB).IsSuccess);
+        RoomDisconnectionContext disconnectionContext = new(group, activeCall, clientA, clientB);
+        Result<LeaveGroupResult> result =
+            GroupManagementService.Leave(new GroupLeaveContext(group, userA, disconnectionContext));
+        Assert.True(result.IsSuccess);
+        Assert.False(result.Value.ShouldDeleteGroup);
+        Assert.DoesNotContain(userA.Id, group.Users);
+        Assert.Equal(CallStatus.ENDED, activeCall.CallStatus);
+        Assert.Null(group.ActiveCallId);
+        DomainEventSink.Verify(x => x.Enqueue(It.IsAny<GroupMemberLeftEvent>()), Times.Once);
+        DomainEventSink.Verify(x => x.Enqueue(It.IsAny<ChatDestroyEvent>()), Times.Never);
     }
 }
