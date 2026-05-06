@@ -22,25 +22,26 @@ export function MessageActionsMenu({ message, onForward, onReply, onDelete }: Me
     message.fromUserId!.trim().toLowerCase() === selfId.trim().toLowerCase()
   return (
     <div className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100">
-      <div className="rounded-md border border-border bg-background/95 p-0.5 shadow-sm">
-        <Select
-          value=""
-          onValueChange={(value) => {
-            if (value === "reply") onReply?.(message)
-            if (value === "forward") onForward?.(message)
-            if (value === "delete") onDelete?.(message)
-          }}
+      <Select
+        value=""
+        onValueChange={(value) => {
+          if (value === "reply") onReply?.(message)
+          if (value === "forward") onForward?.(message)
+          if (value === "delete") onDelete?.(message)
+        }}
+      >
+        <SelectTrigger
+          size="sm"
+          className="h-7 min-w-8 border-transparent bg-transparent px-2 text-muted-foreground shadow-none hover:bg-accent/40 hover:text-foreground [&_svg]:hidden"
         >
-          <SelectTrigger size="sm" className="h-7 min-w-8 px-2 [&_svg]:hidden">
-            <SelectValue placeholder="..." />
-          </SelectTrigger>
-          <SelectContent align="end" position="popper">
-            {onReply ? <SelectItem value="reply">Ответить</SelectItem> : null}
-            {onForward ? <SelectItem value="forward">Переслать</SelectItem> : null}
-            {canDelete ? <SelectItem value="delete">Удалить</SelectItem> : null}
-          </SelectContent>
-        </Select>
-      </div>
+          <SelectValue placeholder="..." />
+        </SelectTrigger>
+        <SelectContent align="end" position="popper">
+          {onReply ? <SelectItem value="reply">Ответить</SelectItem> : null}
+          {onForward ? <SelectItem value="forward">Переслать</SelectItem> : null}
+          {canDelete ? <SelectItem value="delete">Удалить</SelectItem> : null}
+        </SelectContent>
+      </Select>
     </div>
   )
 }

@@ -29,6 +29,10 @@ export const endpoints = {
     create: "/voiceChannels/create",
     delete: "/voiceChannels/delete",
   },
+  voice: {
+    connect: "/voice/connect",
+    disconnect: "/voice/disconnect",
+  },
   textChannels: {
     create: "/textChannels/create",
     delete: "/textChannels/delete",
@@ -40,5 +44,7 @@ export const endpoints = {
   },
   chats: {
     createGroup: "/group/create",
+    leaveGroup: "/group/leave",
+    addUserToGroup: "/group/addUser",
   },
 } as const

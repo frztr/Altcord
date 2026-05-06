@@ -57,13 +57,21 @@ export type CreatedInviteLinkDto = {
 }
 
 export type CreateGroupChatRequestDto = {
-  title: string
   userIds: string[]
 }
 
 export type CreatedGroupChatDto = {
   groupId: string
   members: SimpleUserDto[]
+}
+
+export type LeaveGroupRequestDto = {
+  groupId: string
+}
+
+export type AddUserToGroupRequestDto = {
+  groupId: string
+  userId: string
 }
 
 export type ServerMemberDto = {
@@ -77,4 +85,10 @@ export type ServerInfoDto = {
   id: string
   name: string
   members: ServerMemberDto[]
+}
+
+export type VoiceConnectResponseDto = {
+  liveKitUrl: string
+  token: string
+  voiceChatId: string
 }

@@ -3,14 +3,13 @@
 import { type ReactNode, useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import {
-  callJoin,
   voiceChannelConnect,
   voiceDisconnect,
 } from "@/lib/api/voice"
 import { notifyError } from "@/lib/notify"
+import { PhoneCall, PhoneOff, Volume2 } from "lucide-react"
+import type { VoiceConnectResponseDto } from "@/lib/api/dto"
 
 type VoiceChannelPanelProps = {
   className: string
@@ -25,8 +24,9 @@ export default function VoiceChannelPanel({
   channelId,
   mobileBackAction,
 }: VoiceChannelPanelProps) {
-  const [callId, setCallId] = useState("")
   const [busy, setBusy] = useState(false)
+  const [connected, setConnected] = useState(false)
+  const [session, setSession] = useState<VoiceConnectResponseDto | null>(null)
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true)
@@ -45,48 +45,58 @@ export default function VoiceChannelPanel({
         {mobileBackAction}
         {header}
       </div>
-      <div className="flex flex-1 flex-col gap-4 p-4">
-        <p className="text-sm text-muted-foreground">
-          Голос: подключение к каналу и звонок через API.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            disabled={busy}
-            onClick={() => void run(() => voiceChannelConnect(channelId))}
-          >
-            Подключиться к голосу
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={() => void run(() => voiceDisconnect())}
-          >
-            Отключить голос
-          </Button>
-        </div>
-        <div className="space-y-2 rounded-lg border border-border p-3">
-          <Label htmlFor="call-id">Идентификатор звонка (для входа)</Label>
-          <div className="flex flex-wrap gap-2">
-            <Input
-              id="call-id"
-              value={callId}
-              onChange={(e) => setCallId(e.target.value)}
-              placeholder="Введите идентификатор звонка"
-              className="max-w-xs flex-1"
-            />
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={busy || !callId.trim()}
-              onClick={() =>
-                void run(() => callJoin(callId.trim()))
-              }
-            >
-              Войти в звонок
-            </Button>
-          </div>
+      <div className="flex flex-1 items-center justify-center p-6">
+        <div className="mx-auto flex w-full max-w-md flex-col items-center text-center">
+            <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <Volume2 className="size-7" />
+            </div>
+            <h2 className="text-xl font-semibold tracking-tight">
+              {header.split("›").at(-1)?.trim() || "Голосовой канал"}
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {connected
+                ? "Вы в голосовом канале. Можно говорить."
+                : "Сейчас в голосовом чате никого нет"}
+            </p>
+            <div className="mt-5">
+              {connected ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() =>
+                    void run(async () => {
+                      await voiceDisconnect()
+                      setConnected(false)
+                    setSession(null)
+                    })
+                  }
+                >
+                  <PhoneOff className="mr-2 size-4" />
+                  {busy ? "Отключение..." : "Покинуть голосовой канал"}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    void run(async () => {
+                      const connectSession = await voiceChannelConnect(channelId)
+                      setSession(connectSession)
+                      setConnected(true)
+                    })
+                  }
+                >
+                  <PhoneCall className="mr-2 size-4" />
+                  {busy ? "Подключение..." : "Присоединиться к голосовому каналу"}
+                </Button>
+              )}
+            </div>
+          {session ? (
+            <div className="mt-4 w-full rounded-md border border-border bg-muted/20 p-3 text-left text-xs text-muted-foreground">
+              <p className="truncate">LiveKit: {session.liveKitUrl}</p>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

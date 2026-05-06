@@ -2,23 +2,28 @@
 
 import { randomUUID } from "@/lib/random-id"
 
-import { type DragEvent, type ReactNode, useCallback, useEffect, useState } from "react"
+import { type DragEvent, type ReactNode, useCallback, useEffect, useMemo, useState } from "react"
 
 import MessageInput from "@/components/chat/message-input"
 import MessageList, { type UiMessage } from "@/components/chat/message-list"
 import { readStoredMessages, writeStoredMessages } from "./message-storage"
 import ForwardDialog from "./text-conversation-panel/forward-dialog"
+import GroupActions from "./text-conversation-panel/group-actions"
+import InviteToGroupDialog from "./text-conversation-panel/invite-to-group-dialog"
+import LeaveGroupDialog from "./text-conversation-panel/leave-group-dialog"
 import UploadOverlay from "./text-conversation-panel/upload-overlay"
 import { useConversationMessages } from "@/hooks/chat/use-conversation-messages"
 import { useForwardOptions } from "@/hooks/chat/use-forward-options"
 import { buildForwardPayloadWithAuthor, buildReplyPayload, formatTime } from "@/hooks/chat/message-utils"
 import { sendMessage, deleteMessage } from "@/lib/api/messages"
 import { fetchServerInfo } from "@/lib/api/servers"
+import { addUserToGroup, leaveGroupChat } from "@/lib/api/chats"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { cn } from "@/lib/utils"
 import { notifyError } from "@/lib/notify"
+import { refreshUserWorkspace } from "@/lib/workspace-sync"
 import ServerMembersPanel from "./server-members-panel"
 
 import type { ServerMemberDto, SimpleUserDto } from "@/lib/api/dto"
@@ -60,9 +65,16 @@ export default function TextConversationPanel({
   const [replyMessage, setReplyMessage] = useState<UiMessage | null>(null)
   const [droppedFiles, setDroppedFiles] = useState<File[]>([])
   const [dropEventId, setDropEventId] = useState(0)
+  const [inviteOpen, setInviteOpen] = useState(false)
+  const [inviteUserId, setInviteUserId] = useState("")
+  const [inviteBusy, setInviteBusy] = useState(false)
+  const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false)
+  const [leaveBusy, setLeaveBusy] = useState(false)
   const forwardOptions = useForwardOptions()
   const selectedServerId = useNavStore((s) => s.selectedServerId)
+  const setSelectedDmChat = useNavStore((s) => s.setSelectedDmChat)
   const serverInfoById = useWorkspaceStore((s) => s.serverInfoById)
+  const friends = useWorkspaceStore((s) => s.friends)
   const setServerMembers = useWorkspaceStore((s) => s.setServerMembers)
 
   const members = selectedServerId ? (serverInfoById[selectedServerId]?.members ?? []) : []
@@ -74,6 +86,12 @@ export default function TextConversationPanel({
   }))
   const sideMembers = selectedServerId ? members : groupChatMembers
   const sideTitle = selectedServerId ? "Участники сервера" : "Участники группы"
+  const isGroupChat = !selectedServerId && groupMembers.length > 0
+  const shouldShowMembersPanel = Boolean(selectedServerId) || isGroupChat
+  const inviteCandidates = useMemo(() => {
+    const memberIds = new Set(groupMembers.map((m) => m.id.toLowerCase()))
+    return friends.filter((f) => !memberIds.has(f.id.toLowerCase()))
+  }, [friends, groupMembers])
 
   useEffect(() => {
     if (!selectedServerId) return
@@ -193,6 +211,37 @@ export default function TextConversationPanel({
     }
   }, [])
 
+  const handleInviteToGroup = useCallback(async () => {
+    if (!inviteUserId) return
+    setInviteBusy(true)
+    try {
+      await addUserToGroup({ groupId: channelId, userId: inviteUserId })
+      await refreshUserWorkspace()
+      setInviteOpen(false)
+      setInviteUserId("")
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Не удалось пригласить пользователя в группу"
+      notifyError(msg)
+    } finally {
+      setInviteBusy(false)
+    }
+  }, [channelId, inviteUserId])
+
+  const handleLeaveGroup = useCallback(async () => {
+    setLeaveBusy(true)
+    try {
+      await leaveGroupChat({ groupId: channelId })
+      await refreshUserWorkspace()
+      setLeaveConfirmOpen(false)
+      setSelectedDmChat(null)
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Не удалось покинуть группу"
+      notifyError(msg)
+    } finally {
+      setLeaveBusy(false)
+    }
+  }, [channelId, setSelectedDmChat])
+
   return (
     <section
       className={`relative flex min-h-0 flex-col ${className}`}
@@ -210,12 +259,20 @@ export default function TextConversationPanel({
       ></div>
       <div className="flex items-center gap-2 border-b border-border px-4 py-3 text-sm font-medium">
         {mobileBackAction}
-        {title}
+        <span className="min-w-0 flex-1 truncate">{title}</span>
+        {isGroupChat ? (
+          <GroupActions
+            inviteBusy={inviteBusy}
+            leaveBusy={leaveBusy}
+            onInviteClick={() => setInviteOpen(true)}
+            onLeaveClick={() => setLeaveConfirmOpen(true)}
+          />
+        ) : null}
       </div>
       <div
         className={cn(
           "grid min-h-0 flex-1 grid-cols-1",
-          sideMembers.length > 0 && "lg:grid-cols-[minmax(0,1fr)_280px]",
+          shouldShowMembersPanel && "lg:grid-cols-[minmax(0,1fr)_280px]",
         )}
       >
         <div className="flex min-h-0 flex-col">
@@ -251,8 +308,6 @@ export default function TextConversationPanel({
             onSend={(t, files) => {
               const trimmed = t.trim()
               const hasFiles = (files?.length ?? 0) > 0
-              // Только файлы без подписи: на сервер уходит пустой text (без [reply-meta]),
-              // бэкенд не трогаем. Ответ с подписью к файлу — reply остаётся в payload.
               const payload = buildReplyPayload(
                 hasFiles && !trimmed
                   ? null
@@ -273,7 +328,7 @@ export default function TextConversationPanel({
             dropEventId={dropEventId}
           />
         </div>
-        {sideMembers.length > 0 ? (
+        {shouldShowMembersPanel ? (
           <aside className="hidden border-l border-border bg-muted/20 p-3 lg:block">
             <ServerMembersPanel title={sideTitle} members={sideMembers} />
           </aside>
@@ -288,6 +343,27 @@ export default function TextConversationPanel({
         onTargetChange={setForwardTarget}
         onOpenChange={handleForwardOpenChange}
         onSubmit={() => void submitForward()}
+      />
+      <InviteToGroupDialog
+        open={inviteOpen}
+        inviteUserId={inviteUserId}
+        inviteBusy={inviteBusy}
+        inviteCandidates={inviteCandidates}
+        onOpenChange={(open) => {
+          setInviteOpen(open)
+          if (!open) setInviteUserId("")
+        }}
+        onInviteUserIdChange={setInviteUserId}
+        onSubmit={() => void handleInviteToGroup()}
+      />
+      <LeaveGroupDialog
+        open={leaveConfirmOpen}
+        leaveBusy={leaveBusy}
+        onOpenChange={(open) => {
+          if (leaveBusy) return
+          setLeaveConfirmOpen(open)
+        }}
+        onConfirm={() => void handleLeaveGroup()}
       />
 
 

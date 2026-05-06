@@ -65,7 +65,7 @@ export default function MessageInput({
   return (
     <div className="border-t border-border p-3">
       <form
-        className={`flex items-center gap-2 rounded-md ${dragActive ? "bg-accent/40" : ""}`}
+        className={`flex flex-nowrap items-center gap-2 rounded-md ${dragActive ? "bg-accent/40" : ""}`}
         onSubmit={onSubmit}
         onDragEnter={(e) => {
           e.preventDefault()
@@ -85,7 +85,7 @@ export default function MessageInput({
           addFiles(e.dataTransfer.files)
         }}
       >
-        <label className="inline-flex">
+        <label className="inline-flex shrink-0">
           <input
             ref={fileInputRef}
             type="file"
@@ -132,9 +132,14 @@ export default function MessageInput({
             files.length > 0 ? "Подпись к файлу (необязательно)…" : placeholder
           }
           disabled={disabled}
-          className="flex-1"
+          className="h-8 min-w-0 flex-1"
         />
-        <Button type="submit" disabled={disabled || (!value.trim() && files.length === 0)}>
+        <Button
+          type="submit"
+          size="sm"
+          className="shrink-0 px-3"
+          disabled={disabled || (!value.trim() && files.length === 0)}
+        >
           Отправить
         </Button>
       </form>

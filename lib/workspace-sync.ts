@@ -3,7 +3,7 @@ import { fetchUserInfo } from "@/lib/api/users"
 import { fetchServerChannels } from "@/lib/api/servers"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
-import { useWorkspaceStore } from "../hooks/workspace/workspace-store"
+import { useWorkspaceStore } from "@hooks/workspace/workspace-store"
 
 function errText(reason: unknown): string {
   if (reason instanceof Error) return reason.message
@@ -28,7 +28,6 @@ export async function refreshUserWorkspace(): Promise<void> {
     ws.hydrateFromUserInfo(info)
     ws.mergeStoredChannels()
 
-    // Загружаем каналы с backend для всех серверов:
     // это нужно новым участникам, у которых нет локального кеша каналов.
     const channelsRes = await Promise.allSettled(
       (info.servers ?? []).map((server) =>

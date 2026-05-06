@@ -285,6 +285,7 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
           onDelete={(ch) => setDeleteChannelTarget(ch)}
           canDelete={canManageServer}
           busy={busy}
+          showEmptyPlaceholder={false}
         />
       </div>
 
@@ -439,6 +440,7 @@ type ChannelGroupProps = {
   onDelete: (ch: ChannelRow) => void
   canDelete: boolean
   busy: boolean
+  showEmptyPlaceholder?: boolean
 }
 
 function ChannelGroup({
@@ -450,6 +452,7 @@ function ChannelGroup({
   onDelete,
   canDelete,
   busy,
+  showEmptyPlaceholder = true,
 }: ChannelGroupProps) {
   return (
     <section>
@@ -458,9 +461,9 @@ function ChannelGroup({
         {title}
       </p>
       <div className="space-y-1">
-        {items.length === 0 ? (
+        {items.length === 0 && showEmptyPlaceholder ? (
           <p className="text-xs text-muted-foreground">Пусто</p>
-        ) : (
+        ) : items.length > 0 ? (
           items.map((ch) => {
             const active = ch.id === selectedId
             return (
@@ -490,7 +493,7 @@ function ChannelGroup({
               </div>
             )
           })
-        )}
+        ) : null}
       </div>
     </section>
   )

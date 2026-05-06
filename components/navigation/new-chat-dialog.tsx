@@ -18,13 +18,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import type { SimpleChatDto, SimpleUserDto } from "@/lib/api/dto"
 import { createGroupChat } from "@/lib/api/chats"
 import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
-import { setLocalGroupTitle } from "@/lib/chat/local-group-titles"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
 
 type NewChatDialogProps = {
@@ -44,7 +42,6 @@ export default function NewChatDialog({
 }: NewChatDialogProps) {
   const [mode, setMode] = useState<ChatMode>("dialogue")
   const [chatId, setChatId] = useState<string>("")
-  const [groupTitle, setGroupTitle] = useState("")
   const [groupParticipantIds, setGroupParticipantIds] = useState<string[]>([])
   const [groupBusy, setGroupBusy] = useState(false)
   const [groupError, setGroupError] = useState("")
@@ -55,7 +52,6 @@ export default function NewChatDialog({
     if (!o) {
       setMode("dialogue")
       setChatId("")
-      setGroupTitle("")
       setGroupParticipantIds([])
       setGroupError("")
     }
@@ -80,10 +76,8 @@ export default function NewChatDialog({
     setGroupBusy(true)
     try {
       const created = await createGroupChat({
-        title: groupTitle,
         userIds: groupParticipantIds,
       })
-      setLocalGroupTitle(created.groupId, groupTitle)
       await refreshUserWorkspace()
       setSelectedDmChat(created.groupId)
       onOpenChange(false)
@@ -136,12 +130,6 @@ export default function NewChatDialog({
           </>
         ) : (
           <div className="space-y-2">
-            <Input
-              value={groupTitle}
-              onChange={(e) => setGroupTitle(e.target.value)}
-              placeholder="Название группы"
-              disabled={groupBusy}
-            />
             <p className="text-xs text-muted-foreground">
               Выбери участников группы
             </p>

@@ -60,7 +60,7 @@ export default function LeftWindow() {
         onBack={() => {
           setSelectedServerId(null)
           setSelectedDmChat(null)
-          setMainView("friends")
+          setMainView("chat")
         }}
         onAddServer={() => setCreateServerOpen(true)}
         footer={
