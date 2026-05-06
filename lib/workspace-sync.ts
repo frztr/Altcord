@@ -3,7 +3,7 @@ import { fetchUserInfo } from "@/lib/api/users"
 import { fetchServerChannels } from "@/lib/api/servers"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
-import { useWorkspaceStore } from "@hooks/workspace/workspace-store"
+import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 
 function errText(reason: unknown): string {
   if (reason instanceof Error) return reason.message
