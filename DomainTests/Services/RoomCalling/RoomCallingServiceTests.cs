@@ -87,7 +87,8 @@ public class RoomCallingServiceTests(ITestOutputHelper testOutputHelper, TestFix
             new RoomDisconnectionContext(group, roomConnectionContext1.ActiveCall, client2, client3);
         Result callDisconnectionResult2 = RoomCallingService.LeaveCall(roomDisconnectionContext2);
         Assert.True(callDisconnectionResult2.IsSuccess);
-        Assert.Equal(CallStatus.ENDED, roomConnectionContext1.ActiveCall.CallStatus);
+        //VoiceConnectionService теперь управляет состоянием звонка
+        Assert.Equal(CallStatus.ACTIVE, roomConnectionContext1.ActiveCall.CallStatus);
         Assert.Empty(((IVoiceChat)roomConnectionContext1.ActiveCall).Clients);
     }
 }

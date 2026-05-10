@@ -15,8 +15,10 @@ using ApplicationLayer.Socket.ChatMessageSentPublishing;
 using ApplicationLayer.Socket.Friends.Request;
 using ApplicationLayer.Socket.Group;
 using ApplicationLayer.Socket.Server.BroadcastJob;
+using ApplicationLayer.Socket.Voice;
 using ApplicationLayer.Users.GetInfo;
 using ApplicationLayer.Users.Search;
+using ApplicationLayer.Voice;
 using Domain;
 using Domain.Events.Chat;
 using Domain.Events.Group;
@@ -24,6 +26,7 @@ using Domain.Events.Message;
 using Domain.Events.Server;
 using Domain.Events.TextChannel;
 using Domain.Events.User;
+using Domain.Events.VoiceChannel;
 using Domain.Repositories;
 using Domain.Services.ChannelAuth;
 using Domain.Services.ChannelManagement;
@@ -36,6 +39,7 @@ using Domain.Services.ServerAuth;
 using Domain.Services.ServerManagement;
 using Domain.Services.VoiceChannelConnection;
 using Domain.Services.VoiceChatConnection;
+using Domain.Services.VoiceConnection;
 using DotNetEnv;
 using Infrastructure.Auth;
 using Infrastructure.Background;
@@ -46,7 +50,9 @@ using Infrastructure.Socket;
 using Infrastructure.Socket.Chat;
 using Infrastructure.Socket.Group;
 using Infrastructure.Socket.Server;
+using Infrastructure.Socket.Voice;
 using Infrastructure.Storage;
+using Infrastructure.Voice;
 using MediatR;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -140,7 +146,7 @@ builder.Services.AddSingleton(Channel.CreateUnbounded<ChatMessageNotification>()
 builder.Services.AddSingleton<ISocketSessionService, InMemorySocketSessionService>();
 builder.Services.AddSingleton<ISocketPushGateway, SignalRSocketPushGateway>();
 builder.Services.AddHostedService<ChatSendDispatchWorker>();
-builder.Services.AddScoped<IChatRecipientsResolver, ChatRecipientsResolver>();
+builder.Services.AddScoped<IRecipientsResolver, RecipientsResolver>();
 builder.Services.AddScoped<ISubscriber<ChatMessageSentEvent>, ChatMessageSentEventSubscriber>();
 builder.Services.AddScoped<ISubscriber<FriendRequestStatusChanged>, FriendRequestStatusChangedSubscriber>();
 builder.Services.AddSingleton(Channel.CreateUnbounded<ServerBroadcastJob>());
@@ -159,6 +165,13 @@ builder.Services.AddScoped<GroupManagementService>();
 builder.Services.AddScoped<ICallRepository, CallRepository>();
 builder.Services.AddScoped<RoomCallingService>();
 builder.Services.AddScoped<ISubscriber<GroupMemberAddedEvent>, GroupMemberAddedEventSubscriber>();
+builder.Services.AddScoped<IVoiceTokenService, LiveKitVoiceTokenService>();
+builder.Services.AddScoped<VoiceConnectionService>();
+builder.Services.AddScoped<IVoiceChatRepository, VoiceChatRepository>();
+builder.Services.AddScoped<ISubscriber<VoiceChatConnectionStateEvent>, VoiceChatConnectionStateEventSubscriber>();
+builder.Services.AddScoped<IVoiceParticipantControlService, LiveKitVoiceParticipantControlService>();
+builder.Services.AddSingleton(Channel.CreateUnbounded<VoiceChatConnectionStateNotification>());
+builder.Services.AddHostedService<VoiceChatConnectionStateDispatchWorker>();
 
 const string corsPolicy = "cors";
 string rawOrigins = builder.Configuration["CORS_ALLOW_ORIGINS"] ?? string.Empty;
@@ -248,11 +261,28 @@ builder.Services.AddOptions<MinioStorageOptions>()
     .Validate(o => !string.IsNullOrWhiteSpace(o.Bucket), "MINIO_BUCKET is required")
     .Validate(o => !string.IsNullOrWhiteSpace(o.Region), "MINIO_REGION is required")
     .ValidateOnStart();
+
+builder.Services
+    .AddOptions<LiveKitOptions>()
+    .Configure<IConfiguration>((o, cfg) =>
+    {
+        o.ApiKey = cfg["LIVEKIT_API_KEY"];
+        o.ApiSecret = cfg["LIVEKIT_API_SECRET"];
+        o.PublicUrl = cfg["LIVEKIT_URL"];
+    })
+    .Validate(o => !string.IsNullOrWhiteSpace(o.ApiKey), "LIVEKIT_API_KEY is required")
+    .Validate(o => !string.IsNullOrWhiteSpace(o.ApiSecret), "LIVEKIT_API_SECRET is required")
+    .Validate(o => !string.IsNullOrWhiteSpace(o.PublicUrl), "LIVEKIT_URL is required")
+    .ValidateOnStart();
+
 builder.Services.AddSingleton<IAmazonS3>(sp =>
 {
     var opts = sp.GetRequiredService<IOptions<MinioStorageOptions>>().Value;
     return MinioS3ClientFactory.Create(opts, opts.Endpoint);
 });
+
+builder.Services.AddSingleton<IVoiceConnectionOptions>(sp =>
+    sp.GetRequiredService<IOptions<LiveKitOptions>>().Value);
 
 builder.Services.AddScoped<IFileUrlSigner>(sp =>
 {

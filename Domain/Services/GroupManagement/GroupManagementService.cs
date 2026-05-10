@@ -1,23 +1,33 @@
 using Domain.Events.Chat;
 using Domain.Events.Group;
-using Domain.Services.RoomCalling;
+using Domain.Services.VoiceConnection;
 using Domain.Utils;
 
 namespace Domain.Services.GroupManagement;
 
 public sealed class GroupManagementService(
-    RoomCallingService roomCallingService,
+    VoiceConnectionService voiceConnectionService,
     IDomainEventSink domainEventSink)
 {
     public Result<LeaveGroupResult> Leave(GroupLeaveContext groupLeaveContext)
     {
         ArgumentNullException.ThrowIfNull(groupLeaveContext);
 
-        RoomDisconnectionContext? callDisconnectionContext = groupLeaveContext.ActiveCallDisconnectionContext;
+        VoiceDisconnectionContext? callDisconnectionContext = null;
+        if (groupLeaveContext.ActiveCallDisconnectionContext != null)
+        {
+            callDisconnectionContext = new VoiceDisconnectionContext(
+                new RoomVoiceConnection(
+                    groupLeaveContext.ActiveCallDisconnectionContext.Room,
+                    groupLeaveContext.ActiveCallDisconnectionContext.ActiveCall,
+                    groupLeaveContext.ActiveCallDisconnectionContext.LastClient),
+                groupLeaveContext.ActiveCallDisconnectionContext.Client
+            );
+        }
 
         if (callDisconnectionContext is not null)
         {
-            Result leaveCallResult = roomCallingService.LeaveCall(callDisconnectionContext);
+            Result leaveCallResult = voiceConnectionService.Disconnect(callDisconnectionContext);
             if (leaveCallResult.IsFailure)
                 return Result<LeaveGroupResult>.Failure(leaveCallResult.Error);
         }

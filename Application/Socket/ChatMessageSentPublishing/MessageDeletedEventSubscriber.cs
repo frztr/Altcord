@@ -11,7 +11,7 @@ namespace ApplicationLayer.Socket.ChatMessageSentPublishing;
 
 public sealed class MessageDeletedEventSubscriber(
     IChatRepository chatRepository,
-    IChatRecipientsResolver recipientsResolver,
+    IRecipientsResolver recipientsResolver,
     Channel<ChatMessageDeletedNotification> chatMessageDeletedChannel
 ) : ISubscriber<MessageDeletedEvent>
 {

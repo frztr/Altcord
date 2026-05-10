@@ -71,10 +71,11 @@ public class CallTests
         Assert.Contains(client.Id, ((IVoiceChat)call).Clients.Select(x => x.ClientId));
         call.Disconnect(client);
         Assert.DoesNotContain(client.Id, ((IVoiceChat)call).Clients.Select(x => x.ClientId));
-        Assert.Equal(CallStatus.ENDED, call.CallStatus);
+        //Состояние звонка управляется через VoiceConnectionService. ENDED выставляется лишь после вызова End();
+        Assert.Equal(CallStatus.ACTIVE, call.CallStatus);
         Assert.Equal(callId, call.Id);
         Assert.Equal(callId, ((IVoiceChat)call).Id);
-        Assert.True(call.DateTimeBegan < call.DateTimeEnd);
+        Assert.Null(call.DateTimeEnd);
         Assert.Equal(roomId, call.RoomId);
     }
 

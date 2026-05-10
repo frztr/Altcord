@@ -4,6 +4,8 @@ using ApplicationLayer.Auth.Abstractions;
 using ApplicationLayer.Common;
 using ApplicationLayer.Users.GetInfo;
 using ApplicationLayer.Users.Search;
+using ApplicationLayer.Voice;
+using Domain.Entities.VoiceChat;
 using Domain.Repositories;
 using Domain.Services.ChannelAuth;
 using Domain.Services.ChannelManagement;
@@ -14,13 +16,17 @@ using Domain.Services.ServerAuth;
 using Domain.Services.ServerManagement;
 using Domain.Services.VoiceChannelConnection;
 using Domain.Services.VoiceChatConnection;
+using Domain.Services.VoiceConnection;
+using Domain.Utils;
 using Infrastructure.Auth;
 using Infrastructure.Persistence;
 using Infrastructure.Persistence.Mapping;
 using Infrastructure.Persistence.Repositories;
+using Infrastructure.Voice;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Testing.DependencyInjection;
 
@@ -57,6 +63,7 @@ public static class TestServiceCollectionExtensions
         services.AddScoped<IRoomRepository, RoomRepository>();
         services.AddScoped<ITextChannelRepository, TextChannelRepository>();
         services.AddScoped<IVoiceChannelRepository, VoiceChannelRepository>();
+        services.AddScoped<IVoiceChatRepository, VoiceChatRepository>();
         services.AddScoped<IUserCredentialsRepository, UserCredentialsRepository>();
         services.AddScoped<IUserFriendReadService, UserRepository>();
         services.AddScoped<IUserServersReadService, ServerRepository>();
@@ -76,6 +83,7 @@ public static class TestServiceCollectionExtensions
         services.AddScoped<IServerMembershipUserIdBatchReader, ServerRepository>();
         services.AddScoped<IInviteLinkRepository, InviteLinkRepository>();
         services.AddScoped<InviteLinkService>();
+        services.AddScoped<IVoiceParticipantControlService, LiveKitVoiceParticipantControlService>();
         return services;
     }
 
@@ -124,5 +132,39 @@ public static class TestServiceCollectionExtensions
         {
             return UserId ?? throw new UnauthorizedAccessException("Authenticated user id is required.");
         }
+    }
+    
+    
+    public sealed class RecordingVoiceParticipantControlService : IVoiceParticipantControlService
+    {
+        public List<(Guid VoiceChatId, string Identity)> Calls { get; } = [];
+        public Task<Result> RemoveParticipant(
+            IVoiceChatId voiceChatId,
+            string participantIdentity,
+            CancellationToken ct)
+        {
+            Calls.Add((voiceChatId.Value, participantIdentity));
+            return Task.FromResult(Result.Success());
+        }
+    }
+    
+    public static IServiceCollection AddVoiceIntegrationServices(this IServiceCollection services)
+    {
+        services.AddOptions<LiveKitOptions>()
+            .Configure(o =>
+            {
+                o.ApiKey = "devkey";
+                o.ApiSecret = "0123456789012345678901234567890123456789";
+                o.PublicUrl = "ws://127.0.0.1:7880";
+            });
+        services.AddSingleton<IVoiceConnectionOptions>(sp =>
+            sp.GetRequiredService<IOptions<LiveKitOptions>>().Value);
+        services.AddScoped<IVoiceChatRepository, VoiceChatRepository>();
+        services.AddScoped<IVoiceTokenService, LiveKitVoiceTokenService>();
+        services.AddScoped<VoiceConnectionService>();
+        services.AddSingleton<RecordingVoiceParticipantControlService>();
+        services.AddScoped<IVoiceParticipantControlService>(sp =>
+            sp.GetRequiredService<RecordingVoiceParticipantControlService>());
+        return services;
     }
 }

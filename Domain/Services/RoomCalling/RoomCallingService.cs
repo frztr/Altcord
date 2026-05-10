@@ -42,7 +42,7 @@ public class RoomCallingService(
         }
 
         return voiceChatConnectionService.Connect(new VoiceChatConnectionContext(roomConnectionContext.ActiveCall,
-            roomConnectionContext.Client, roomConnectionContext.OldClient));
+            roomConnectionContext.Client));
     }
 
     /// <summary>
@@ -65,10 +65,6 @@ public class RoomCallingService(
             new VoiceChatDisconnectionContext(roomDisconnectionContext.ActiveCall, roomDisconnectionContext.Client));
         if (disconnectionResult.IsFailure)
             return disconnectionResult;
-        if (roomDisconnectionContext.ActiveCall.CallStatus == CallStatus.ENDED)
-        {
-            roomDisconnectionContext.Room.ActiveCallId = null;
-        }
 
         IReadOnlyCollection<VoiceChatClient> leftedClients = ((IVoiceChat)roomDisconnectionContext.ActiveCall).Clients;
 
