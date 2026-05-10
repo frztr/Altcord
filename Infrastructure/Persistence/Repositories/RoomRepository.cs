@@ -114,4 +114,12 @@ public sealed class RoomRepository(AppDbContext db, DialogueMapper dialogueMappe
 
         db.SaveChanges();
     }
+
+    public IRoom? FindRoomByGuid(Guid id)
+    {
+        IRoom? group = FindById(new GroupId(id));
+        if (group is not null)
+            return group;
+        return FindById(new DialogueId(id));
+    }
 }

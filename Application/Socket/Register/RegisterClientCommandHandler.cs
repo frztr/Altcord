@@ -11,21 +11,21 @@ public sealed class RegisterClientCommandHandler(
     ICurrentUser currentUser,
     IClientRepository clientRepository,
     ISocketSessionService socketSessionService
-) : IRequestHandler<RegisterClientCommand, Result>
+) : IRequestHandler<RegisterClientCommand, Result<ClientId>>
 {
-    public Task<Result> Handle(
+    public Task<Result<ClientId>> Handle(
         RegisterClientCommand request,
         CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.ConnectionId))
-            return Task.FromResult(Result.Failure("ConnectionId is required."));
+            return Task.FromResult(Result<ClientId>.Failure("ConnectionId is required."));
         var userId = currentUser.GetRequiredUserId();
         var create = Client.Create(clientRepository.GetNextId(), userId);
         if (create.IsFailure)
-            return Task.FromResult(Result.Failure(create.Error));
+            return Task.FromResult(Result<ClientId>.Failure(create.Error));
         Client client = create.Value;
         clientRepository.Add(client);
         socketSessionService.Bind(request.ConnectionId, client.Id, userId);
-        return Task.FromResult(Result.Success());
+        return Task.FromResult(Result<ClientId>.Success(client.Id));
     }
 }

@@ -133,4 +133,33 @@ public sealed class RoomRepositoryTests(PostgresFixture postgresFixture) : Repos
         Assert.NotNull(loadedDialogue);
         Assert.Equal(callId, loadedDialogue!.ActiveCallId);
     }
+    
+    [Fact]
+    public void FindRoomByGuidReturnsGroupWhenGroupExists()
+    {
+        User u1 = SeedUser();
+        GroupId id = new GroupId(Guid.NewGuid());
+        Group group = Group.Create(id, [u1.Id], activeCall: null).Value;
+        RoomRepository.Add(group);
+        IRoom? found = RoomRepository.FindRoomByGuid(id.Value);
+        Assert.NotNull(found);
+        Assert.IsType<Group>(found);
+        Assert.Equal(id.Value, found!.Id.Value);
+    }
+    
+    [Fact]
+    public void FindRoomByGuidReturnsDialogueWhenDialogueExistsAndNoGroupWithSameGuid()
+    {
+        User u1 = SeedUser("a");
+        User u2 = SeedUser("b");
+        DialogueId id = new DialogueId(Guid.NewGuid());
+        RoomRepository.Add(Dialogue.Create(id, u1.Id, u2.Id, null).Value);
+        IRoom? found = RoomRepository.FindRoomByGuid(id.Value);
+        Assert.NotNull(found);
+        Assert.IsType<Dialogue>(found);
+    }
+    
+    [Fact]
+    public void FindRoomByGuidReturnsNullForUnknownGuid() =>
+        Assert.Null(RoomRepository.FindRoomByGuid(Guid.NewGuid()));
 }

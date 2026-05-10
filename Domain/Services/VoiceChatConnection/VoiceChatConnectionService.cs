@@ -16,14 +16,6 @@ public class VoiceChatConnectionService(IDomainEventSink domainEventSink)
     {
         ArgumentNullException.ThrowIfNull(connectionContext);
 
-        if (connectionContext.OldClient != null)
-        {
-            Result disconnectionResult = Disconnect(new VoiceChatDisconnectionContext(connectionContext.VoiceChat,
-                connectionContext.OldClient));
-            if (disconnectionResult.IsFailure)
-                return Result.Failure("Не получилось отключить другой клиент пользователя от голосового чата");
-        }
-
         Result connectionResult = connectionContext.VoiceChat.Connect(connectionContext.Client);
         if (connectionResult.IsFailure)
             return connectionResult;

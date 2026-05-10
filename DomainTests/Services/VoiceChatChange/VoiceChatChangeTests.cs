@@ -56,8 +56,8 @@ public class VoiceChatChangeTests(ITestOutputHelper testOutputHelper, TestFixtur
             new GroupId(Guid.NewGuid()),
             [user.Id], null).Value;
 
-        VoiceConnection targetConnection = new VoiceConnection(null, group, null);
-        VoiceConnection previousConnection = new VoiceConnection(voiceChannel, null, server);
+        IVoiceConnection targetConnection = new RoomVoiceConnection(group, null, null);
+        IVoiceConnection previousConnection = new VoiceChannelVoiceConnection(server, voiceChannel);
         VoiceConnectionContext ctx = new VoiceConnectionContext(client, targetConnection, previousConnection,
             null);
 
@@ -113,8 +113,8 @@ public class VoiceChatChangeTests(ITestOutputHelper testOutputHelper, TestFixtur
         Assert.Contains(
             client.Id,
             ((IVoiceChat)activeCall).Clients.Select(c => c.ClientId));
-        VoiceConnection previousConnection = new VoiceConnection(activeCall, group, null);
-        VoiceConnection targetConnection = new VoiceConnection(voiceChannel, null, server);
+        IVoiceConnection previousConnection = new RoomVoiceConnection(group, activeCall, null);
+        IVoiceConnection targetConnection = new VoiceChannelVoiceConnection(server, voiceChannel);
         VoiceConnectionContext ctx = new VoiceConnectionContext(
             client,
             targetConnection,

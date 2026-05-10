@@ -23,9 +23,8 @@ public class VoiceChannelConnectionContext : VoiceChatConnectionContext
     /// <param name="voiceChannel"><see cref="VoiceChannel"/></param>
     /// <param name="client">Клиент, выполняющий подключение</param>
     /// <param name="oldClient">Клиент, того же пользователя в данный момент подключенный к голосовому каналу</param>
-    public VoiceChannelConnectionContext(Server server, VoiceChannel voiceChannel, Client client,
-        Client? oldClient = null) : base(
-        voiceChannel, client, oldClient)
+    public VoiceChannelConnectionContext(Server server, VoiceChannel voiceChannel, Client client) : base(
+        voiceChannel, client)
     {
         VoiceChannel = voiceChannel;
         Server = server;

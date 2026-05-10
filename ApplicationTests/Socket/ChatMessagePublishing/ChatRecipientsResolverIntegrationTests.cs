@@ -15,7 +15,7 @@ public sealed class ChatRecipientsResolverIntegrationTests(PostgresFixture postg
     : ApplicationIntegrationTestBase(postgresFixture)
 {
     private IChatRepository Chats => GetService<IChatRepository>();
-    private IChatRecipientsResolver Resolver => GetService<IChatRecipientsResolver>();
+    private IRecipientsResolver Resolver => GetService<IRecipientsResolver>();
 
     [Fact]
     public async Task DialogueIncludesAllMembersWhenAuthorized()

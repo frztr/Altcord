@@ -110,11 +110,6 @@ public class Call : IVoiceChat
         Result disconnectionResult = voiceChat.Disconnect(client);
         if (disconnectionResult.IsFailure)
             return disconnectionResult;
-        if (voiceChat.Clients.Count == 0)
-        {
-            DateTimeEnd = DateTime.UtcNow;
-            CallStatus = CallStatus.ENDED;
-        }
 
         return Result.Success();
     }

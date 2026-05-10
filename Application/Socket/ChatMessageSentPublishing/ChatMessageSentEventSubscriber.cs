@@ -12,7 +12,7 @@ namespace ApplicationLayer.Socket.ChatMessageSentPublishing;
 
 public sealed class ChatMessageSentEventSubscriber(
     IChatRepository chatRepository,
-    IChatRecipientsResolver recipientsResolver,
+    IRecipientsResolver recipientsResolver,
     IFileUrlSigner fileUrlSigner,
     Channel<ChatMessageNotification> chatMessageNotificationChannel) : ISubscriber<ChatMessageSentEvent>
 {
