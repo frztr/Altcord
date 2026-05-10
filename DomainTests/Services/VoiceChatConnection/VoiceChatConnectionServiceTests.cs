@@ -20,28 +20,20 @@ public class VoiceChatConnectionServiceTests(ITestOutputHelper testOutputHelper,
     [Inject] private Mock<IDomainEventSink> Sink { get; set; } = null!;
 
     [Fact]
-    public void ConnectDisconnectsOldClientThenConnectsNewClientSameUser()
+    public void ConnectConnectsNewClient()
     {
         ServerId serverId = new ServerId(Guid.NewGuid());
         VoiceChannelId channelId = new VoiceChannelId(Guid.NewGuid());
         UserId userId = new UserId(Guid.NewGuid());
-        Client oldClient = Client.Create(new ClientId(Guid.NewGuid()), userId, channelId).Value;
         VoiceChannel voiceChannel =
-            VoiceChannel.Create(channelId, "vc", serverId, activeClients: [oldClient]).Value;
+            VoiceChannel.Create(channelId, "vc", serverId, activeClients: []).Value;
         Client newClient = Client.Create(new ClientId(Guid.NewGuid()), userId, null).Value;
-        VoiceChatConnectionContext ctx = new VoiceChatConnectionContext(voiceChannel, newClient, oldClient);
+        VoiceChatConnectionContext ctx = new VoiceChatConnectionContext(voiceChannel, newClient);
         Result result = VoiceChatConnectionService.Connect(ctx);
         Assert.True(result.IsSuccess);
-        Assert.Null(oldClient.VoiceChatId);
         Assert.NotNull(newClient.VoiceChatId);
         Assert.Equal(channelId.Value, newClient.VoiceChatId!.Value);
-        Assert.DoesNotContain(oldClient.Id, voiceChannel.Clients.Select(c => c.ClientId));
         Assert.Contains(newClient.Id, voiceChannel.Clients.Select(c => c.ClientId));
-        Sink.Verify(
-            s => s.Enqueue(It.Is<VoiceChatConnectionStateEvent>(e =>
-                e.ClientId.Equals(oldClient.Id)
-                && e.ConnectionState == VoiceChatConnectionState.DISCONNECTED)),
-            Times.Once);
         Sink.Verify(
             s => s.Enqueue(It.Is<VoiceChatConnectionStateEvent>(e =>
                 e.ClientId.Equals(newClient.Id)

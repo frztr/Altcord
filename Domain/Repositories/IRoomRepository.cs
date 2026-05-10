@@ -9,4 +9,6 @@ public interface IRoomRepository : IRepository<RoomId, IRoom>
     public GroupId GetNextGroupId();
 
     public DialogueId GetNextDialogueId();
+
+    public IRoom? FindRoomByGuid(Guid id);
 }

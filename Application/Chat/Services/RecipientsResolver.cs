@@ -8,10 +8,10 @@ using Domain.Repositories;
 
 namespace ApplicationLayer.Chat.Services;
 
-public sealed class ChatRecipientsResolver(
+public sealed class RecipientsResolver(
     IChatAuthService chatAuthService,
     IServerMembershipUserIdBatchReader membershipBatchReader
-) : IChatRecipientsResolver
+) : IRecipientsResolver
 {
     private const int ChannelMemberBatchSize = 1000;
     

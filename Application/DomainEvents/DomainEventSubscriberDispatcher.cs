@@ -53,12 +53,6 @@ public sealed class DomainEventSubscriberDispatcher(IServiceProvider services)
             case VoiceChatConnectionStateEvent ev:
                 await InvokeHandlers(ev);
                 break;
-            case VoiceChannelUserConnectedEvent ev:
-                await InvokeHandlers(ev);
-                break;
-            case VoiceChannelUserDisconnectedEvent ev:
-                await InvokeHandlers(ev);
-                break;
             case ChannelCreatedEvent ev:
                 await InvokeHandlers(ev);
                 break;

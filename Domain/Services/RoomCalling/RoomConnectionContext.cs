@@ -24,10 +24,6 @@ public class RoomConnectionContext
     /// </summary>
     public Client Client { get; }
 
-    /// <summary>
-    /// Клиент этого же пользователя, в данный момент подключенный к комнате.
-    /// </summary>
-    public Client? OldClient { get; }
 
     /// <summary>
     /// Комната
@@ -35,10 +31,8 @@ public class RoomConnectionContext
     /// <param name="room"><see cref="Room"/></param>
     /// <param name="activeCall"><see cref="ActiveCall"/></param>
     /// <param name="client"><see cref="Client"/></param>
-    /// <param name="oldClient"><see cref="OldClient"/></param>
     /// <exception cref="InvalidOperationException">Ошибки создания контекста</exception>
-    public RoomConnectionContext(IRoom room, Call? activeCall, Client client,
-        Client? oldClient = null)
+    public RoomConnectionContext(IRoom room, Call? activeCall, Client client)
     {
         ArgumentNullException.ThrowIfNull(room, nameof(room));
         ArgumentNullException.ThrowIfNull(client, nameof(client));
@@ -49,6 +43,5 @@ public class RoomConnectionContext
         Room = room;
         ActiveCall = activeCall;
         Client = client;
-        OldClient = oldClient;
     }
 }

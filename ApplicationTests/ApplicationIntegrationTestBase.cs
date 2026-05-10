@@ -9,6 +9,7 @@ using ApplicationLayer.Socket.ChatMessageSentPublishing;
 using ApplicationLayer.Socket.Friends.Request;
 using ApplicationLayer.Socket.Group;
 using ApplicationLayer.Socket.Server.BroadcastJob;
+using ApplicationLayer.Socket.Voice;
 using ApplicationTests.Socket;
 using Domain;
 using Domain.Events.Chat;
@@ -17,6 +18,7 @@ using Domain.Events.Message;
 using Domain.Events.Server;
 using Domain.Events.TextChannel;
 using Domain.Events.User;
+using Domain.Events.VoiceChannel;
 using Domain.Repositories;
 using Domain.Services.GroupManagement;
 using Domain.Services.RoomCalling;
@@ -58,7 +60,7 @@ public abstract class ApplicationIntegrationTestBase(PostgresFixture postgresFix
         services.AddScoped<IChatTargetResolver, ChatTargetResolver>();
         services.AddScoped<IFileUrlSigner, TestFileUrlSigner>();
         services.AddSingleton(Channel.CreateUnbounded<ChatMessageNotification>());
-        services.AddScoped<IChatRecipientsResolver, ChatRecipientsResolver>();
+        services.AddScoped<IRecipientsResolver, RecipientsResolver>();
         services.AddScoped<ISubscriber<ChatMessageSentEvent>, ChatMessageSentEventSubscriber>();
         services.AddSingleton<ISocketSessionService, InMemorySocketSessionService>();
         services.AddScoped<ISubscriber<FriendRequestStatusChanged>, FriendRequestStatusChangedSubscriber>();
@@ -76,6 +78,10 @@ public abstract class ApplicationIntegrationTestBase(PostgresFixture postgresFix
         services.AddScoped<RoomDisconnectionContextFactory>();
         services.AddScoped<ICallRepository, CallRepository>();
         services.AddScoped<ISubscriber<GroupMemberAddedEvent>, GroupMemberAddedEventSubscriber>();
+        services.AddScoped<ISubscriber<VoiceChatConnectionStateEvent>, VoiceChatConnectionStateEventSubscriber>();
+        services.AddSingleton(Channel.CreateUnbounded<VoiceChatConnectionStateNotification>());
+        services.AddVoiceIntegrationServices();
+        
     }
 
     private sealed class TestFileUrlSigner : IFileUrlSigner
