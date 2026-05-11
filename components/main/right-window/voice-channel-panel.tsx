@@ -1,10 +1,13 @@
 "use client"
 
-import { type ReactNode } from "react"
+import { type ReactNode, useCallback } from "react"
 
 import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
 import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useNavStore } from "@/hooks/nav/nav-state"
 import { useVoiceRoomSession } from "@/hooks/voice/use-voice-room-session"
+import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import { getActiveVoiceMembersForChannel } from "@/lib/voice/active-voice"
 import { cn } from "@/lib/utils"
 import { VoiceActiveSession } from "./voice-channel-panel/voice-active-session"
 import { VoicePrejoinScreen } from "./voice-channel-panel/voice-prejoin-screen"
@@ -23,11 +26,15 @@ export default function VoiceChannelPanel({
   mobileBackAction,
 }: VoiceChannelPanelProps) {
   const clientId = useRealtimeClientStore((s) => s.clientId)
+  const selectedServerId = useNavStore((s) => s.selectedServerId)
   const username = useAuthStore((s) => s.user?.username ?? "User")
+  const selfUserId = useAuthStore((s) => s.user?.id ?? "")
+  const serverMembers = useWorkspaceStore((s) =>
+    selectedServerId ? (s.serverInfoById[selectedServerId]?.members ?? []) : [],
+  )
 
   const {
     busy,
-    micApiOk,
     micMuted,
     connected,
     members,
@@ -43,6 +50,9 @@ export default function VoiceChannelPanel({
   const channelTitle = header.split("›").at(-1)?.trim() || "Голосовой канал"
   const initials = username.slice(0, 2).toUpperCase()
   const toInitials = (name: string) => name.slice(0, 2).toUpperCase()
+  const activeChannelUsers = getActiveVoiceMembersForChannel(serverMembers, channelId).filter(
+    (member) => member.id !== selfUserId,
+  )
 
   const phaseLabel =
     phase === "connecting"
@@ -52,6 +62,13 @@ export default function VoiceChannelPanel({
         : phase === "disconnecting"
           ? "Отключение…"
           : null
+
+  const handleVoiceJoin = useCallback(async () => {
+    await run(async () => {
+      if (!clientId) throw new Error("Нет соединения с событиями.")
+      await connectToVoice(clientId)
+    })
+  }, [clientId, run, connectToVoice])
 
   return (
     <section
@@ -68,18 +85,13 @@ export default function VoiceChannelPanel({
       {!connected ? (
         <VoicePrejoinScreen
           initials={initials}
+          activeUsers={activeChannelUsers}
           channelTitle={channelTitle}
           phaseLabel={phaseLabel}
           showConnectingDots={showConnectingDots}
-          micApiOk={micApiOk}
           busy={busy}
           clientId={clientId}
-          onJoin={() =>
-            void run(async () => {
-              if (!clientId) throw new Error("Нет соединения с событиями.")
-              await connectToVoice(clientId)
-            })
-          }
+          onJoin={handleVoiceJoin}
         />
       ) : (
         <VoiceActiveSession

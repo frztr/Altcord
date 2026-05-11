@@ -1,6 +1,6 @@
 "use client"
 
-import { Hash, Mic, MoreHorizontal, Plus, Trash2 } from "lucide-react"
+import { Hash, Mic, MoreHorizontal, Plus, Trash2, Volume2 } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
 import UserPresenceBar from "@/components/layout/user-presence-bar"
@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { canDeleteServer } from "@/lib/server-permissions"
+import { getActiveVoiceChannelIds } from "@/lib/voice/active-voice"
 import { notifyError, notifySuccess } from "@/lib/notify"
 
 
@@ -65,6 +66,7 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
 
   const textChannels = channels.filter((c) => c.kind === "text")
   const voiceChannels = channels.filter((c) => c.kind === "voice")
+  const activeVoiceChannelIds = getActiveVoiceChannelIds(serverMembers)
   const memberIds = new Set(serverMembers.map((m) => m.id.trim().toLowerCase()))
   const inviteCandidates = friends.filter((f) => !memberIds.has(f.id.trim().toLowerCase()))
 
@@ -275,6 +277,7 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
           onDelete={(ch) => setDeleteChannelTarget(ch)}
           canDelete={canManageServer}
           busy={busy}
+          activeVoiceChannelIds={activeVoiceChannelIds}
         />
         <ChannelGroup
           title="Голосовые"
@@ -286,6 +289,7 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
           canDelete={canManageServer}
           busy={busy}
           showEmptyPlaceholder={false}
+          activeVoiceChannelIds={activeVoiceChannelIds}
         />
       </div>
 
@@ -441,6 +445,7 @@ type ChannelGroupProps = {
   canDelete: boolean
   busy: boolean
   showEmptyPlaceholder?: boolean
+  activeVoiceChannelIds?: Set<string>
 }
 
 function ChannelGroup({
@@ -453,6 +458,7 @@ function ChannelGroup({
   canDelete,
   busy,
   showEmptyPlaceholder = true,
+  activeVoiceChannelIds,
 }: ChannelGroupProps) {
   return (
     <section>
@@ -471,10 +477,13 @@ function ChannelGroup({
                 <Button
                   type="button"
                   variant={active ? "secondary" : "ghost"}
-                  className="min-w-0 flex-1 justify-start truncate"
+                  className="relative min-w-0 flex-1 justify-start truncate"
                   disabled={busy}
                   onClick={() => onSelect(ch)}
                 >
+                  {ch.kind === "voice" && activeVoiceChannelIds?.has(ch.id) ? (
+                    <Volume2 className="absolute top-1 right-2 size-3 text-emerald-400" />
+                  ) : null}
                   {ch.name}
                 </Button>
                 {canDelete ? (

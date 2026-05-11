@@ -19,7 +19,6 @@ import { notifyError } from "@/lib/notify"
 
 export function useVoiceRoomSession(channelId: string) {
   const [busy, setBusy] = useState(false)
-  const [micApiOk, setMicApiOk] = useState(true)
   const [micMuted, setMicMuted] = useState(false)
   const [micPublished, setMicPublished] = useState(false)
 
@@ -257,10 +256,6 @@ export function useVoiceRoomSession(channelId: string) {
   }, [connected, micMuted])
 
   useEffect(() => {
-    setMicApiOk(typeof navigator.mediaDevices?.getUserMedia === "function")
-  }, [])
-
-  useEffect(() => {
     return () => {
       void disconnectRoom()
     }
@@ -268,7 +263,6 @@ export function useVoiceRoomSession(channelId: string) {
 
   return {
     busy,
-    micApiOk,
     micMuted,
     connected,
     members,

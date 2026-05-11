@@ -1,7 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { Plus } from "lucide-react"
+import { Plus, Volume2 } from "lucide-react"
 
 type Server = {
   id: string
@@ -12,6 +12,7 @@ type Server = {
 type ServerRailProps = {
   servers: Server[]
   selectedServerId: string | null
+  activeServerIds?: Set<string>
   onSelectServer: (id: string) => void
   onBack: () => void
   onAddServer?: () => void
@@ -21,6 +22,7 @@ type ServerRailProps = {
 export default function ServerRail({
   servers,
   selectedServerId,
+  activeServerIds,
   onSelectServer,
   onBack,
   onAddServer,
@@ -62,12 +64,15 @@ export default function ServerRail({
                 key={server.id}
                 type="button"
                 onClick={() => onSelectServer(server.id)}
-                className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-sm font-semibold transition ${
+                className={`relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl text-sm font-semibold transition ${
                   isActive
                     ? "bg-primary text-primary-foreground"
                     : "bg-background text-foreground hover:bg-accent"
                 }`}
               >
+                {activeServerIds?.has(server.id) ? (
+                  <Volume2 className="absolute top-0.5 right-0.5 size-3 text-emerald-400" />
+                ) : null}
                 {server.icon ?? server.label}
               </button>
             )

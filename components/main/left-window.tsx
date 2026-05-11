@@ -13,12 +13,14 @@ import CreateServerDialog from "@/components/server/create-server-dialog"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import { getActiveVoiceChannelIds } from "@/lib/voice/active-voice"
 
 export default function LeftWindow() {
   const { selectedServerId, setSelectedServerId, setSelectedDmChat, setMainView, menuValue, setMenuValue } =
     useNavStore()
   const resetNavigation = useNavStore((s) => s.resetNavigation)
   const servers = useWorkspaceStore((s) => s.servers)
+  const serverInfoById = useWorkspaceStore((s) => s.serverInfoById)
   const resetWorkspace = useWorkspaceStore((s) => s.reset)
   const logout = useAuthStore((state) => state.logout)
   const username = useAuthStore((s) => s.user?.username ?? "…")
@@ -36,6 +38,16 @@ export default function LeftWindow() {
   )
 
   const selectedServer = servers.find((s) => s.id === selectedServerId)
+  const activeServerIds = useMemo(() => {
+    const ids = new Set<string>()
+    for (const server of servers) {
+      const members = serverInfoById[server.id]?.members ?? []
+      if (getActiveVoiceChannelIds(members).size > 0) {
+        ids.add(server.id)
+      }
+    }
+    return ids
+  }, [serverInfoById, servers])
 
   const handleMenuAction = (value: string) => {
     setMenuValue(value)
@@ -56,6 +68,7 @@ export default function LeftWindow() {
       <ServerRail
         servers={serverItems}
         selectedServerId={selectedServerId}
+        activeServerIds={activeServerIds}
         onSelectServer={(id) => setSelectedServerId(id)}
         onBack={() => {
           setSelectedServerId(null)

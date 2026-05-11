@@ -18,19 +18,14 @@ export function VoiceParticipantTile({
   micMuted,
   toInitials,
 }: VoiceParticipantTileProps) {
-  const subtitle =
-    member.isLocal && micMuted
-      ? "Микрофон выкл."
-      : member.isSpeaking
-        ? "Говорит"
-        : null
+  const subtitle = member.isLocal && micMuted ? "Микрофон выкл." : null
 
   return (
     <div
       className={cn(
         "flex w-44 max-w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-black/25 p-4",
         VOICE_TILE_BACKGROUNDS[index % VOICE_TILE_BACKGROUNDS.length],
-        member.isSpeaking && "ring-2 ring-emerald-500/55",
+        member.isSpeaking && "ring-2 ring-inset ring-emerald-500/50",
       )}
     >
       <div className="relative shrink-0">
