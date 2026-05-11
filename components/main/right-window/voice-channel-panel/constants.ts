@@ -1,6 +1,6 @@
 export const VOICE_TILE_BACKGROUNDS = [
-  "bg-[#2b2d31]",
-  "bg-[#232428]",
-  "bg-[#313338]",
-  "bg-[#1e1f22]",
+  "bg-[#3c3f45]",
+  "bg-[#383b42]",
+  "bg-[#404349]",
+  "bg-[#35383e]",
 ] as const

@@ -19,7 +19,7 @@ export function VoiceCallControls({
   onLeave,
 }: VoiceCallControlsProps) {
   return (
-    <div className="flex shrink-0 items-center justify-center gap-4 border-t border-black/40 bg-[#111214] px-4 py-4">
+    <div className="flex shrink-0 items-center justify-center gap-4 border-t border-black/20 bg-[#2b2d31] px-4 py-4">
       <button
         type="button"
         title={micMuted ? "Включить микрофон" : "Выключить микрофон"}

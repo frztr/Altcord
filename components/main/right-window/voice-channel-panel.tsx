@@ -56,11 +56,11 @@ export default function VoiceChannelPanel({
   return (
     <section
       className={cn(
-        "flex min-h-0 flex-col bg-[#1e1f22] text-[#dbdee1]",
+        "flex min-h-0 flex-col bg-[#2f3136] text-[#dbdee1]",
         className,
       )}
     >
-      <div className="flex shrink-0 items-center gap-2 border-b border-black/40 px-4 py-3 text-sm font-semibold shadow-sm">
+      <div className="flex shrink-0 items-center gap-2 border-b border-black/20 px-4 py-3 text-sm font-semibold shadow-sm">
         {mobileBackAction}
         <span className="min-w-0 flex-1 truncate">{header}</span>
       </div>

@@ -43,18 +43,22 @@ export function useVoiceRoomSession(channelId: string) {
 
   const rebuildMembers = useCallback(
     (room: Room) => {
+      const localDisplayName =
+        room.localParticipant.name?.trim() || username
       const next: VoiceMember[] = [
         {
           id: room.localParticipant.identity,
-          name: username,
+          name: localDisplayName,
           isLocal: true,
           isSpeaking: speakingIdsRef.current.has(room.localParticipant.identity),
         },
       ]
       for (const participant of room.remoteParticipants.values()) {
+        const displayName =
+          participant.name?.trim() || participant.identity
         next.push({
           id: participant.identity,
-          name: participant.identity,
+          name: displayName,
           isLocal: false,
           isSpeaking: speakingIdsRef.current.has(participant.identity),
         })

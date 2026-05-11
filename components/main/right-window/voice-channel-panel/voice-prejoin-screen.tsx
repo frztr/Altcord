@@ -26,7 +26,7 @@ export function VoicePrejoinScreen({
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 p-8">
       <div className="relative">
-        <div className="flex size-20 items-center justify-center rounded-full bg-[#2b2d31] text-lg font-semibold text-[#949ba4]">
+        <div className="flex size-20 items-center justify-center rounded-full bg-[#3f4248] text-lg font-semibold text-[#b5bac1]">
           {initials}
         </div>
         {showConnectingDots ? (
@@ -37,13 +37,13 @@ export function VoicePrejoinScreen({
       </div>
       <div className="text-center">
         <h2 className="text-xl font-bold tracking-tight text-white">{channelTitle}</h2>
-        <p className="mt-2 max-w-sm text-sm text-[#949ba4]">
+        <p className="mt-2 max-w-sm text-sm text-[#b5bac1]">
           {phaseLabel ?? "Подключитесь, чтобы говорить с участниками канала."}
         </p>
       </div>
       {!micApiOk ? (
         <p className="max-w-md text-center text-xs text-amber-400/90">
-          Микрофон доступен только по HTTPS или с localhost. Откройте сайт с защищённого адреса.
+          проверь настройки политик браузера.
         </p>
       ) : null}
       <Button

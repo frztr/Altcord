@@ -1,4 +1,5 @@
 import type { VoiceMember } from "@/hooks/voice/voice-state"
+import { cn } from "@/lib/utils"
 import { VoiceParticipantTile } from "./voice-participant-tile"
 import { VoiceCallControls } from "./voice-call-controls"
 
@@ -29,18 +30,26 @@ export function VoiceActiveSession({
 }: VoiceActiveSessionProps) {
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3">
         {phaseLabel ? (
-          <div className="mb-3 rounded-lg bg-[#2b2d31] px-3 py-2 text-center text-xs text-[#949ba4]">
+          <div className="mb-3 shrink-0 rounded-lg bg-[#3f4248] px-3 py-2 text-center text-xs text-[#b5bac1]">
             {phaseLabel}
           </div>
         ) : null}
-        <div className="grid auto-rows-[minmax(140px,1fr)] grid-cols-2 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          className={cn(
+            "flex min-h-0 flex-1",
+            members.length === 1
+              ? "items-center justify-center py-6"
+              : "flex-wrap content-start justify-center gap-3",
+          )}
+        >
           {members.map((member, index) => (
             <VoiceParticipantTile
               key={member.id}
               member={member}
               index={index}
+              solo={members.length === 1}
               showConnectingDots={showConnectingDots}
               micMuted={micMuted}
               toInitials={toInitials}

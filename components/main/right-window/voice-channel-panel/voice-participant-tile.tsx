@@ -6,6 +6,8 @@ import { ConnectingDots } from "./connecting-dots"
 type VoiceParticipantTileProps = {
   member: VoiceMember
   index: number
+  /** Один участник — крупная плитка по центру (как в Discord). */
+  solo?: boolean
   showConnectingDots: boolean
   micMuted: boolean
   toInitials: (name: string) => string
@@ -14,43 +16,56 @@ type VoiceParticipantTileProps = {
 export function VoiceParticipantTile({
   member,
   index,
+  solo = false,
   showConnectingDots,
   micMuted,
   toInitials,
 }: VoiceParticipantTileProps) {
+  const subtitle =
+    member.isLocal && micMuted
+      ? "Микрофон выкл."
+      : member.isSpeaking
+        ? "Говорит"
+        : null
+
   return (
     <div
       className={cn(
-        "flex min-h-[140px] flex-col items-center justify-center rounded-xl border border-black/30 p-4",
+        "flex flex-col items-center justify-center rounded-xl border border-black/20",
+        solo
+          ? "w-full max-w-sm min-h-[220px] px-8 py-10 sm:max-w-md"
+          : "w-[168px] shrink-0 min-h-[150px] p-4",
         VOICE_TILE_BACKGROUNDS[index % VOICE_TILE_BACKGROUNDS.length],
-        member.isSpeaking && "ring-2 ring-emerald-500/60",
+        member.isSpeaking && "ring-2 ring-emerald-500/50",
       )}
     >
       <div className="relative">
         <div
           className={cn(
-            "flex size-16 items-center justify-center rounded-full text-base font-semibold text-white",
-            member.isSpeaking ? "bg-emerald-600/90" : "bg-[#1e1f22]",
+            "flex items-center justify-center rounded-full font-semibold text-white",
+            solo ? "size-24 text-2xl" : "size-16 text-base",
+            member.isSpeaking ? "bg-emerald-600/90" : "bg-[#23262b]",
           )}
         >
           {toInitials(member.name)}
         </div>
         {member.isLocal && showConnectingDots ? (
           <div className="absolute -bottom-1 left-1/2 -translate-x-1/2">
-            <ConnectingDots dotClassName="size-1 rounded-full bg-[#949ba4]" />
+            <ConnectingDots dotClassName="size-1 rounded-full bg-[#b5bac1]" />
           </div>
         ) : null}
       </div>
-      <p className="mt-3 max-w-full truncate text-center text-sm font-medium text-white">
+      <p
+        className={cn(
+          "mt-3 max-w-full truncate text-center font-medium text-white",
+          solo ? "text-lg" : "text-sm",
+        )}
+      >
         {member.isLocal ? `${member.name} (вы)` : member.name}
       </p>
-      <p className="text-xs text-[#949ba4]">
-        {member.isLocal && micMuted
-          ? "Микрофон выкл."
-          : member.isSpeaking
-            ? "Говорит"
-            : "В эфире"}
-      </p>
+      {subtitle ? (
+        <p className="mt-1 text-xs text-[#b5bac1]">{subtitle}</p>
+      ) : null}
     </div>
   )
 }
