@@ -30,6 +30,19 @@ type VoiceChannelPanelProps = {
   mobileBackAction?: ReactNode
 }
 
+function assertMicrophoneApiAvailable(): void {
+  if (typeof navigator === "undefined") return
+  if (typeof navigator.mediaDevices?.getUserMedia === "function") return
+  if (typeof window !== "undefined" && !window.isSecureContext) {
+    throw new Error(
+      "Микрофон недоступен",
+    )
+  }
+  throw new Error(
+    "Микрофон недоступен",
+  )
+}
+
 export default function VoiceChannelPanel({
   className,
   header,
@@ -37,6 +50,7 @@ export default function VoiceChannelPanel({
   mobileBackAction,
 }: VoiceChannelPanelProps) {
   const [busy, setBusy] = useState(false)
+  const [micApiOk, setMicApiOk] = useState(true)
   const connected = useVoiceStore((s) => s.connected)
   const setConnected = useVoiceStore((s) => s.setConnected)
   const session = useVoiceStore((s) => s.session)
@@ -124,6 +138,10 @@ export default function VoiceChannelPanel({
   }
 
   useEffect(() => {
+    setMicApiOk(typeof navigator.mediaDevices?.getUserMedia === "function")
+  }, [])
+
+  useEffect(() => {
     return () => {
       void disconnectRoom()
     }
@@ -199,7 +217,7 @@ export default function VoiceChannelPanel({
             ) : (
               <Button
                 type="button"
-                disabled={busy || !clientId}
+                disabled={busy || !clientId || !micApiOk}
                 onClick={() =>
                   void run(async () => {
                     if (!clientId) throw new Error("Нет соединения с событиями.")
@@ -285,6 +303,7 @@ export default function VoiceChannelPanel({
                       await room.disconnect()
                       return
                     }
+                    assertMicrophoneApiAvailable()
                     const mic = await createLocalAudioTrack({
                       echoCancellation: true,
                       noiseSuppression: true,
@@ -311,6 +330,11 @@ export default function VoiceChannelPanel({
               </Button>
             )}
           </div>
+          {!micApiOk ? (
+            <p className="mt-3 max-w-sm text-xs text-amber-600 dark:text-amber-500">
+              Ошибка доступа к микрофону
+            </p>
+          ) : null}
           {session ? (
             <div className="mt-4 w-full rounded-md border border-border bg-muted/20 p-3 text-left text-xs text-muted-foreground">
               <p className="truncate">LiveKit: {session.liveKitUrl}</p>
