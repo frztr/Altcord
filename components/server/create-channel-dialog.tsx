@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { createTextChannel, createVoiceChannel } from "@/lib/api/channels"
-import { useWorkspaceStore } from "../../hooks/workspace/workspace-store"
+import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 
 type CreateChannelDialogProps = {
   open: boolean
