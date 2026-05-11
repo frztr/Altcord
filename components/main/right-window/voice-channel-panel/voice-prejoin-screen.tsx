@@ -65,9 +65,13 @@ export function VoicePrejoinScreen({
               <div
                 key={user.id}
                 className="flex size-14 items-center justify-center rounded-full bg-[#3f4248] text-sm font-semibold text-[#b5bac1]"
-                title={user.name}
+                title={typeof user.name === "string" && user.name.trim() ? user.name : user.id}
               >
-                {user.name.slice(0, 2).toUpperCase()}
+                {(
+                  typeof user.name === "string" && user.name.trim() ? user.name : user.id
+                )
+                  .slice(0, 2)
+                  .toUpperCase()}
               </div>
             ))}
             {activeUsers.length > 4 ? (
