@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import {
   Room,
   RoomEvent,
@@ -17,7 +17,8 @@ import { useAuthStore } from "@/hooks/auth/auth-state"
 import { voiceChannelConnect, voiceDisconnect } from "@/lib/api/voice"
 import { notifyError } from "@/lib/notify"
 
-export function useVoiceRoomSession(channelId: string) {
+/** Один экземпляр на приложение (через `VoiceSessionProvider`): сессия не сбрасывается при смене экрана. */
+export function useVoiceRoomSessionController() {
   const [busy, setBusy] = useState(false)
   const [micMuted, setMicMuted] = useState(false)
   const [micPublished, setMicPublished] = useState(false)
@@ -114,12 +115,12 @@ export function useVoiceRoomSession(channelId: string) {
   )
 
   const connectToVoice = useCallback(
-    async (clientId: string) => {
+    async (clientId: string, voiceChatId: string) => {
       await disconnectRoom()
       const opId = ++opIdRef.current
       setPhase("connecting")
       setStatusLine("")
-      const connectSession = await voiceChannelConnect(clientId, channelId)
+      const connectSession = await voiceChannelConnect(clientId, voiceChatId)
 
       const room = new Room({ adaptiveStream: true, dynacast: true })
       roomRef.current = room
@@ -218,7 +219,6 @@ export function useVoiceRoomSession(channelId: string) {
       setStatusLine("")
     },
     [
-      channelId,
       cleanupAudio,
       disconnectRoom,
       rebuildMembers,
@@ -254,12 +254,6 @@ export function useVoiceRoomSession(channelId: string) {
       notifyError(e instanceof Error ? e.message : "Не удалось переключить микрофон")
     }
   }, [connected, micMuted])
-
-  useEffect(() => {
-    return () => {
-      void disconnectRoom()
-    }
-  }, [disconnectRoom])
 
   return {
     busy,

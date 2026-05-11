@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import LeftWindow from "@/components/main/left-window"
 import RightWindow from "@/components/main/right-window"
 import { useNavStore } from "@/hooks/nav/nav-state"
+import { VoiceSessionProvider } from "@/hooks/voice/voice-session-context"
 import UserDataBootstrap from "../workspace/user-data-bootstrap"
 
 export default function AppShell() {
@@ -64,14 +65,17 @@ export default function AppShell() {
   return (
     <div className="relative flex min-h-svh items-start gap-0 p-0 sm:gap-4 sm:p-4">
       <UserDataBootstrap />
+      <VoiceSessionProvider>
+        <div className={`${currentMobilePane === "left" ? "flex" : "hidden"} w-full sm:flex sm:w-auto`}>
+          <LeftWindow />
+        </div>
 
-      <div className={`${currentMobilePane === "left" ? "flex" : "hidden"} w-full sm:flex sm:w-auto`}>
-        <LeftWindow />
-      </div>
-
-      <div className={`${currentMobilePane === "right" ? "flex" : "hidden"} min-h-0 min-w-0 w-full flex-1 sm:flex`}>
-        <RightWindow onMobileBack={() => setMobilePane("left")} />
-      </div>
+        <div
+          className={`${currentMobilePane === "right" ? "flex" : "hidden"} min-h-0 min-w-0 w-full flex-1 sm:flex`}
+        >
+          <RightWindow onMobileBack={() => setMobilePane("left")} />
+        </div>
+      </VoiceSessionProvider>
     </div>
   )
 }

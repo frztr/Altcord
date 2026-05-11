@@ -120,7 +120,6 @@ export default function RightWindow({
   if (selectedChannelKind === "voice") {
     return (
       <VoiceChannelPanel
-        key={`vc-${selectedChannelId}`}
         className={panelShell}
         header={header}
         channelId={selectedChannelId}

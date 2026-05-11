@@ -5,7 +5,8 @@ import { type ReactNode, useCallback, useMemo } from "react"
 import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
-import { useVoiceRoomSession } from "@/hooks/voice/use-voice-room-session"
+import { useVoiceSession } from "@/hooks/voice/voice-session-context"
+import { useVoiceStore } from "@/hooks/voice/voice-state"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { getActiveVoiceMembersForChannel } from "@/lib/voice/active-voice"
 import { cn } from "@/lib/utils"
@@ -35,6 +36,7 @@ export default function VoiceChannelPanel({
   )
   const serverMembers = serverMembersFromStore ?? []
 
+  const session = useVoiceStore((s) => s.session)
   const {
     busy,
     micMuted,
@@ -46,7 +48,11 @@ export default function VoiceChannelPanel({
     leaveVoice,
     toggleMicMute,
     micReady,
-  } = useVoiceRoomSession(channelId)
+  } = useVoiceSession()
+
+  const inThisVoiceChannel = Boolean(
+    connected && session?.voiceChatId && session.voiceChatId === channelId,
+  )
 
   const showConnectingDots = phase === "connecting" || phase === "reconnecting"
   const channelTitle = header.split("›").at(-1)?.trim() || "Голосовой канал"
@@ -68,9 +74,9 @@ export default function VoiceChannelPanel({
   const handleVoiceJoin = useCallback(async () => {
     await run(async () => {
       if (!clientId) throw new Error("Нет соединения с событиями.")
-      await connectToVoice(clientId)
+      await connectToVoice(clientId, channelId)
     })
-  }, [clientId, run, connectToVoice])
+  }, [channelId, clientId, run, connectToVoice])
 
   return (
     <section
@@ -84,7 +90,7 @@ export default function VoiceChannelPanel({
         <span className="min-w-0 flex-1 truncate">{header}</span>
       </div>
 
-      {!connected ? (
+      {!inThisVoiceChannel ? (
         <VoicePrejoinScreen
           initials={initials}
           activeUsers={activeChannelUsers}
