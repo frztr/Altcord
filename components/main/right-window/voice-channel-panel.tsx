@@ -1,6 +1,6 @@
 "use client"
 
-import { type ReactNode, useCallback } from "react"
+import { type ReactNode, useCallback, useMemo } from "react"
 
 import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
 import { useAuthStore } from "@/hooks/auth/auth-state"
@@ -29,8 +29,10 @@ export default function VoiceChannelPanel({
   const selectedServerId = useNavStore((s) => s.selectedServerId)
   const username = useAuthStore((s) => s.user?.username ?? "User")
   const selfUserId = useAuthStore((s) => s.user?.id ?? "")
-  const serverMembers = useWorkspaceStore((s) =>
-    selectedServerId ? (s.serverInfoById[selectedServerId]?.members ?? []) : [],
+  const serverInfoById = useWorkspaceStore((s) => s.serverInfoById)
+  const serverMembers = useMemo(
+    () => (selectedServerId ? (serverInfoById[selectedServerId]?.members ?? []) : []),
+    [selectedServerId, serverInfoById],
   )
 
   const {
