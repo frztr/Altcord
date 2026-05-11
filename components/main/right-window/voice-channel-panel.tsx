@@ -30,10 +30,10 @@ export default function VoiceChannelPanel({
   const username = useAuthStore((s) => s.user?.username ?? "User")
   const selfUserId = useAuthStore((s) => s.user?.id ?? "")
   const serverInfoById = useWorkspaceStore((s) => s.serverInfoById)
-  const serverMembers = useMemo(
-    () => (selectedServerId ? (serverInfoById[selectedServerId]?.members ?? []) : []),
-    [selectedServerId, serverInfoById],
+  const serverMembersFromStore = useWorkspaceStore((s) =>
+    selectedServerId ? s.serverInfoById[selectedServerId]?.members : undefined,
   )
+  const serverMembers = serverMembersFromStore ?? []
 
   const {
     busy,
