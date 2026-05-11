@@ -73,13 +73,57 @@ public sealed class MessageMapper : IEntityMapper<Message, MessageEntity>
 
     public void ApplyToTracked(Message domain, MessageEntity entity)
     {
-        var mapped = ToEntity(domain);
-        entity.ChatRef = mapped.ChatRef;
-        entity.FromUserId = mapped.FromUserId;
-        entity.DateTimeSent = mapped.DateTimeSent;
-        entity.IsDeleted = mapped.IsDeleted;
-        entity.Kind = mapped.Kind;
-        entity.Text = mapped.Text;
-        entity.Attachments = mapped.Attachments;
+        var (chatId, chatKind) = PersistenceIdResolver.ToChatRef(domain.ChatId);
+        entity.ChatRef = new ChatRefEntity { ChatId = chatId, ChatKind = chatKind };
+        entity.FromUserId = domain.From;
+        entity.DateTimeSent = domain.DateTimeSent;
+        entity.IsDeleted = domain.IsDeleted;
+        switch (domain)
+        {
+            case TextMessage text:
+                entity.Kind = MessageKindEntity.Text;
+                entity.Text = text.Text;
+                ClearAttachments(entity);
+                break;
+            case ImageMessage image:
+                entity.Kind = MessageKindEntity.Image;
+                entity.Text = null;
+                SyncAttachments(entity, image.Attachments);
+                break;
+            case FileMessage file:
+                entity.Kind = MessageKindEntity.File;
+                entity.Text = null;
+                SyncAttachments(entity, file.Attachments);
+                break;
+            default:
+                throw new NotSupportedException($"Unsupported message type: {domain.GetType().Name}");
+        }
+    }
+    private void ClearAttachments(MessageEntity entity)
+    {
+        foreach (MessageAttachmentEntity row in entity.Attachments.ToList())
+            entity.Attachments.Remove(row);
+    }
+    private void SyncAttachments(MessageEntity entity, List<MessageAttachment> desired)
+    {
+        List<MessageAttachmentEntity> current = entity.Attachments.ToList();
+        var used = new HashSet<MessageAttachmentEntity>();
+        foreach (MessageAttachment d in desired)
+        {
+            MessageAttachmentEntity? match = current.FirstOrDefault(e =>
+                !used.Contains(e) && e.Type == d.Type && e.Src == d.Src && e.Size == d.Size);
+            if (match is not null)
+            {
+                used.Add(match);
+                match.MessageId = entity.Id;
+                match.Type = d.Type;
+                match.Src = d.Src;
+                match.Size = d.Size;
+            }
+            else
+                entity.Attachments.Add(ToAttachmentEntity(entity.Id, d));
+        }
+        foreach (MessageAttachmentEntity row in current.Where(e => !used.Contains(e)))
+            entity.Attachments.Remove(row);
     }
 }
