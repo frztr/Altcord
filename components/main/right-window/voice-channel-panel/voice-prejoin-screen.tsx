@@ -37,9 +37,9 @@ export function VoicePrejoinScreen({
       </div>
       <div className="text-center">
         <h2 className="text-xl font-bold tracking-tight text-white">{channelTitle}</h2>
-        <p className="mt-2 max-w-sm text-sm text-[#b5bac1]">
-          {phaseLabel ?? "Подключитесь, чтобы говорить с участниками канала."}
-        </p>
+        {phaseLabel ? (
+          <p className="mt-2 max-w-sm text-sm text-[#b5bac1]">{phaseLabel}</p>
+        ) : null}
       </div>
       {!micApiOk ? (
         <p className="max-w-md text-center text-xs text-amber-400/90">
@@ -48,8 +48,9 @@ export function VoicePrejoinScreen({
       ) : null}
       <Button
         type="button"
+        variant="secondary"
         size="lg"
-        className="rounded-full bg-[#23a559] px-8 text-white hover:bg-[#1e8f4d]"
+        className="rounded-full bg-[#4e5058] px-8 text-white hover:bg-[#5d6169]"
         disabled={busy || !clientId || !micApiOk}
         onClick={() => void onJoin()}
       >

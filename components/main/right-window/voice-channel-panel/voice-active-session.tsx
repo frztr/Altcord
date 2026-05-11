@@ -1,7 +1,7 @@
 import type { VoiceMember } from "@/hooks/voice/voice-state"
-import { cn } from "@/lib/utils"
 import { VoiceParticipantTile } from "./voice-participant-tile"
 import { VoiceCallControls } from "./voice-call-controls"
+import { voiceParticipantGridDims } from "./voice-participant-grid-layout"
 
 type VoiceActiveSessionProps = {
   phaseLabel: string | null
@@ -28,28 +28,28 @@ export function VoiceActiveSession({
   onToggleMute,
   onLeave,
 }: VoiceActiveSessionProps) {
+  const { cols, rows } = voiceParticipantGridDims(members.length)
+
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden p-2">
         {phaseLabel ? (
-          <div className="mb-3 shrink-0 rounded-lg bg-[#3f4248] px-3 py-2 text-center text-xs text-[#b5bac1]">
+          <div className="shrink-0 rounded-lg bg-[#3f4248] px-3 py-2 text-center text-xs text-[#b5bac1]">
             {phaseLabel}
           </div>
         ) : null}
         <div
-          className={cn(
-            "flex min-h-0 flex-1",
-            members.length === 1
-              ? "items-center justify-center py-6"
-              : "flex-wrap content-start justify-center gap-3",
-          )}
+          className="grid min-h-0 min-w-0 flex-1 gap-2"
+          style={{
+            gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+          }}
         >
           {members.map((member, index) => (
             <VoiceParticipantTile
               key={member.id}
               member={member}
               index={index}
-              solo={members.length === 1}
               showConnectingDots={showConnectingDots}
               micMuted={micMuted}
               toInitials={toInitials}
