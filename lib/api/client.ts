@@ -88,7 +88,6 @@ export async function apiRequest(
   }
 
   if (useAuth && response.status === 401) {
-    // централизованный logout чтобы не держать протухшую сессию в сторе
     const { logout } = useAuthStore.getState()
     logout()
   }

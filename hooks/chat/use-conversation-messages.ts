@@ -101,7 +101,6 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
       return mapHistoryMessage(item, author)
     })
 
-    // Backend can return newest-first; UI expects oldest-first.
     return mapped.slice().reverse()
   }, [buildUsersById, selfName])
 
@@ -109,6 +108,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
     const parsed = mapChatMessageDeletedPayload(payload)
     if (!parsed) return
     if (parsed.chatId.toLowerCase() !== channelId.trim().toLowerCase()) return
+    setAutoScrollToBottom(false)
     setMessages((prev) => prev.filter((m) => m.id !== parsed.messageId))
   }, [channelId])
 
@@ -183,7 +183,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
       next.push(mapped)
       return next
     })
-    setAutoScrollToBottom(true)
+    setAutoScrollToBottom(fromId === selfId)
   }, [buildUsersById, channelId, selfName])
 
   useChatMessageCreated(handleRealtimeMessageCreated)
@@ -230,7 +230,6 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
         topLoadFailedRef.current = false
         setMessages((current) => [...mapped, ...current])
       } catch {
-        // Stop infinite retry spam when backend rejects history request.
         topLoadFailedRef.current = true
         loadingOlderRef.current = false
         pendingTopMetaRef.current = null
@@ -289,8 +288,6 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
 
     try {
       await sendMessage(channelId, text, files)
-      // Не делаем GET после отправки: сообщение уже в списке (optimistic).
-      // Серверный id подтянется при следующем открытии чата / скролле истории / SignalR.
     } catch (e) {
       setMessages((m) => m.filter((x) => x.id !== localId))
       notifyError(e instanceof Error ? e.message : "Не удалось отправить")
@@ -304,6 +301,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
   }, [])
 
   const removeMessageLocally = useCallback((messageId: string) => {
+    setAutoScrollToBottom(false)
     setMessages((prev) => prev.filter((m) => m.id !== messageId))
   }, [])
 

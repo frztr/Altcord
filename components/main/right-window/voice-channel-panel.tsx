@@ -75,7 +75,6 @@ export default function VoiceChannelPanel({
       await fn()
     } catch (e) {
       const message = e instanceof Error ? e.message : "Ошибка"
-      // LiveKit may throw this racey reconnect error when old room is being torn down.
       if (message.includes("Received leave request while trying to (re)connect")) {
         setStatusLine("Подключение прервано, попробуйте еще раз")
       } else {
