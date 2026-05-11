@@ -25,6 +25,7 @@ services:
     container_name: altcord-webapp
     env_file: .env
     environment:
+      
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ASPNETCORE_URLS: ${ASPNETCORE_URLS:-http://+:8080}
       DB_HOST: ${DB_HOST}
@@ -45,6 +46,9 @@ services:
       MINIO_REGION: ${MINIO_REGION}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
       CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      LIVEKIT_URL: ${LIVEKIT_URL}
     ports:
       - "${WEBAPP_HOST_PORT:-8080}:8080"
     extra_hosts:
@@ -58,3 +62,15 @@ services:
     ports:
       - "9000:9000"
       - "9001:9001"
+
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: livekit-server
+    env_file:
+      - .env
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+    ports:
+      - "7880:7880"
+      - "7881:7881/udp"
+      - "7881:7881/tcp"

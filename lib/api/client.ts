@@ -23,11 +23,13 @@ function buildApiFallbackUrl(url: URL): URL | null {
 
 export async function readApiErrorMessage(response: Response): Promise<string> {
   const text = await response.text()
+  console.log(text)
   if (!text) return response.statusText || "Request failed"
   try {
     const j = JSON.parse(text) as { error?: string; message?: string }
     if (typeof j.error === "string") return j.error
     if (typeof j.message === "string") return j.message
+
   } catch {
   }
   return text

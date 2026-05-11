@@ -5,6 +5,7 @@ import { useNavStore } from "@/hooks/nav/nav-state"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { notifySuccess } from "@/lib/notify"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
+import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
 
 import { unwrapGuid } from "./ids"
 
@@ -130,6 +131,10 @@ export function connectRealtime(accessToken: string) {
     emitChatMessageCreated(payload)
   })
 
+  next.on("client.registered", (id: string) => {
+    useRealtimeClientStore.getState().setClientId(id)
+  })
+
   const friendRefresh = () => refreshFriendsAndWorkspace()
   next.on("friends.request.received", friendRefresh)
   next.on("friends.request.accepted", (payload: unknown) => {
@@ -218,6 +223,7 @@ export function connectRealtime(accessToken: string) {
 
 export function disconnectRealtime() {
   connectGeneration += 1
+  useRealtimeClientStore.getState().setClientId(null)
   if (!connection) return
   const c = connection
   connection = null

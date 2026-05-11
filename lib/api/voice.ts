@@ -23,24 +23,23 @@ function parseVoiceConnectPayload(payload: unknown): VoiceConnectResponseDto {
   return { liveKitUrl, token, voiceChatId }
 }
 
-export async function voiceDisconnect(): Promise<void> {
-  const res = await apiRequest(endpoints.voice.disconnect, {
-    method: "POST",
-  })
-  if (!res.ok) throw new Error(await readApiErrorMessage(res))
-}
-
-export async function voiceChannelConnect(channelId: string): Promise<VoiceConnectResponseDto> {
+export async function voiceChannelConnect(
+  clientId: string,
+  voiceChatId: string,
+): Promise<VoiceConnectResponseDto> {
   const res = await apiRequest(endpoints.voice.connect, {
     method: "POST",
-    body: JSON.stringify({ channelId }),
+    body: JSON.stringify({ ClientId: clientId, VoiceChatId: voiceChatId }),
   })
   if (!res.ok) throw new Error(await readApiErrorMessage(res))
   const payload = (await res.json()) as unknown
   return parseVoiceConnectPayload(payload)
 }
-
-export async function callJoin(callId: string): Promise<void> {
-  void callId
-  throw new Error("Используйте voiceChannelConnect: callJoin устарел")
+export async function voiceDisconnect(clientId: string): Promise<void> {
+  const res = await apiRequest(endpoints.voice.disconnect, {
+    method: "POST",
+    body: JSON.stringify({ ClientId: clientId }),
+  })
+  if (!res.ok) throw new Error(await readApiErrorMessage(res))
 }
+
