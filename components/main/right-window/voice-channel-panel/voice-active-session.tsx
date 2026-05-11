@@ -32,29 +32,31 @@ export function VoiceActiveSession({
 
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden p-2">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 p-2">
         {phaseLabel ? (
           <div className="shrink-0 rounded-lg bg-[#3f4248] px-3 py-2 text-center text-xs text-[#b5bac1]">
             {phaseLabel}
           </div>
         ) : null}
-        <div
-          className="grid min-h-0 min-w-0 flex-1 gap-2"
-          style={{
-            gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-            gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-          }}
-        >
-          {members.map((member, index) => (
-            <VoiceParticipantTile
-              key={member.id}
-              member={member}
-              index={index}
-              showConnectingDots={showConnectingDots}
-              micMuted={micMuted}
-              toInitials={toInitials}
-            />
-          ))}
+        <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-auto p-3">
+          <div
+            className="mx-auto grid w-max max-w-full gap-3"
+            style={{
+              gridTemplateColumns: `repeat(${cols}, auto)`,
+              gridTemplateRows: `repeat(${rows}, auto)`,
+            }}
+          >
+            {members.map((member, index) => (
+              <VoiceParticipantTile
+                key={member.id}
+                member={member}
+                index={index}
+                showConnectingDots={showConnectingDots}
+                micMuted={micMuted}
+                toInitials={toInitials}
+              />
+            ))}
+          </div>
         </div>
       </div>
       <VoiceCallControls
