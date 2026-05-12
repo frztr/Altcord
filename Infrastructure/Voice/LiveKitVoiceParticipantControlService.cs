@@ -10,7 +10,7 @@ public sealed class LiveKitVoiceParticipantControlService(IOptions<LiveKitOption
     : IVoiceParticipantControlService
 {
     private LiveKitOptions LiveKit => options.Value;
-    
+
     public async Task<Result> RemoveParticipant(
         IVoiceChatId voiceChatId,
         string participantIdentity,
@@ -29,9 +29,21 @@ public sealed class LiveKitVoiceParticipantControlService(IOptions<LiveKitOption
             });
             return Result.Success();
         }
+        catch (Exception ex) when (IsParticipantAlreadyAbsent(ex))
+        {
+            return Result.Success();
+        }
         catch (Exception ex)
         {
             return Result.Failure($"LiveKit remove participant failed: {ex.Message}");
         }
+    }
+    
+    private static bool IsParticipantAlreadyAbsent(Exception ex)
+    {
+        string msg = ex.Message.ToLowerInvariant();
+        return msg.Contains("participant does not exist")
+               || msg.Contains("participant not found")
+               || msg.Contains("not found");
     }
 }
