@@ -8,36 +8,12 @@ import { useChatInboxStore } from "@/hooks/chat/chat-inbox-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { useChatMessageCreated } from "@/hooks/realtime/use-chat-message-created"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
-import type { ServerMemberDto, SimpleChatDto, SimpleUserDto } from "@/lib/api/dto"
 import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
+import { resolveSenderDisplayName } from "@/lib/chat/resolve-sender-display-name"
 import {
   extractChatIdFromMessageCreatedPayload,
   mapChatMessageCreatedPayload,
 } from "@/lib/realtime/map-chat-message-created"
-
-function normalizeUserId(id: string): string {
-  return id.trim().toLowerCase()
-}
-
-function resolveSenderDisplayName(
-  fromUserId: string,
-  author: string | null | undefined,
-  chat: SimpleChatDto | undefined,
-  friends: SimpleUserDto[],
-  serverMembers: ServerMemberDto[] | undefined,
-): string {
-  const fromAuthor = (author ?? "").trim()
-  if (fromAuthor) return fromAuthor
-  const id = normalizeUserId(fromUserId)
-  if (!id) return "Пользователь"
-  const fromChat = chat?.users?.find((u) => normalizeUserId(u.id) === id)?.name?.trim()
-  if (fromChat) return fromChat
-  const fromFriend = friends.find((f) => normalizeUserId(f.id) === id)?.name?.trim()
-  if (fromFriend) return fromFriend
-  const fromMember = serverMembers?.find((m) => normalizeUserId(m.id) === id)?.name?.trim()
-  if (fromMember) return fromMember
-  return "Пользователь"
-}
 
 const INCOMING_SOUND_PATHS = [
   "/sounds/message-incoming.mp3",
@@ -200,13 +176,13 @@ export default function ChatRealtimeBridge() {
       if (!fromSelf) {
         const chat = chats.find((c) => c.chatId.trim().toLowerCase() === chatId.trim().toLowerCase())
         if (chat) {
-          const senderName = resolveSenderDisplayName(
-            mapped.fromUserId,
-            mapped.author,
+          const senderName = resolveSenderDisplayName({
+            fromUserId: mapped.fromUserId,
+            author: mapped.author,
             chat,
             friends,
-            undefined,
-          )
+            serverMembers: undefined,
+          })
           const isGroup = (chat.chatType ?? "").trim().toLowerCase() === "group"
           const title = isGroup
             ? `${getChatDisplayLabel(chat, selfUserId)} · ${senderName}`
@@ -224,13 +200,13 @@ export default function ChatRealtimeBridge() {
             if (!channel) continue
             const serverName = servers.find((s) => s.id === serverId)?.name ?? "Сервер"
             const members = serverInfoById[serverId]?.members
-            const senderName = resolveSenderDisplayName(
-              mapped.fromUserId,
-              mapped.author,
-              undefined,
+            const senderName = resolveSenderDisplayName({
+              fromUserId: mapped.fromUserId,
+              author: mapped.author,
+              chat: undefined,
               friends,
-              members,
-            )
+              serverMembers: members,
+            })
             pushAlert({
               title: `${serverName} · ${senderName}`,
               message: previewText || `#${channel.name}`,

@@ -12,6 +12,8 @@ type VoiceCallControlsProps = {
   onToggleDeafen: () => void
   onToggleScreenShare: () => void
   onLeave: () => void
+  /** Узкая полоса под стримом — меньше кнопки, больше места под видео */
+  compact?: boolean
 }
 
 export function VoiceCallControls({
@@ -25,22 +27,35 @@ export function VoiceCallControls({
   onToggleDeafen,
   onToggleScreenShare,
   onLeave,
+  compact = false,
 }: VoiceCallControlsProps) {
   return (
-    <div className="flex shrink-0 flex-wrap items-center justify-center gap-3 bg-transparent px-4 py-3 sm:gap-4">
+    <div
+      className={cn(
+        "flex shrink-0 flex-wrap items-center justify-center bg-transparent",
+        compact
+          ? "gap-2 px-3 py-2 sm:gap-2.5 sm:py-2.5"
+          : "gap-3 px-4 py-3 sm:gap-4",
+      )}
+    >
       <button
         type="button"
         title={micMuted ? "Включить микрофон" : "Выключить микрофон"}
         disabled={busy || !micReady}
         onClick={() => void onToggleMute()}
         className={cn(
-          "flex size-14 items-center justify-center rounded-full transition-colors",
+          "flex items-center justify-center rounded-full transition-colors",
+          compact ? "size-10 sm:size-11" : "size-14",
           micMuted
             ? "bg-[#ed4245] text-white hover:bg-[#c03537]"
             : "bg-[#4e5058] text-white hover:bg-[#5d6169]",
         )}
       >
-        {micMuted ? <MicOff className="size-6" /> : <Mic className="size-6" />}
+        {micMuted ? (
+          <MicOff className={compact ? "size-4 sm:size-[18px]" : "size-6"} />
+        ) : (
+          <Mic className={compact ? "size-4 sm:size-[18px]" : "size-6"} />
+        )}
       </button>
       <button
         type="button"
@@ -52,16 +67,17 @@ export function VoiceCallControls({
         disabled={busy || !micReady}
         onClick={() => void onToggleDeafen()}
         className={cn(
-          "flex size-14 items-center justify-center rounded-full transition-colors",
+          "flex items-center justify-center rounded-full transition-colors",
+          compact ? "size-10 sm:size-11" : "size-14",
           deafened
             ? "bg-[#ed4245] text-white hover:bg-[#c03537]"
             : "bg-[#4e5058] text-white hover:bg-[#5d6169]",
         )}
       >
         {deafened ? (
-          <HeadphoneOff className="size-6" />
+          <HeadphoneOff className={compact ? "size-4 sm:size-[18px]" : "size-6"} />
         ) : (
-          <Headphones className="size-6" />
+          <Headphones className={compact ? "size-4 sm:size-[18px]" : "size-6"} />
         )}
       </button>
       <button
@@ -74,26 +90,30 @@ export function VoiceCallControls({
         disabled={busy || !micReady}
         onClick={() => void onToggleScreenShare()}
         className={cn(
-          "flex size-14 items-center justify-center rounded-full transition-colors",
+          "flex items-center justify-center rounded-full transition-colors",
+          compact ? "size-10 sm:size-11" : "size-14",
           screenSharing
             ? "bg-[#23a559] text-white hover:bg-[#1e8f4d]"
             : "bg-[#4e5058] text-white hover:bg-[#5d6169]",
         )}
       >
         {screenSharing ? (
-          <MonitorOff className="size-6" />
+          <MonitorOff className={compact ? "size-4 sm:size-[18px]" : "size-6"} />
         ) : (
-          <Monitor className="size-6" />
+          <Monitor className={compact ? "size-4 sm:size-[18px]" : "size-6"} />
         )}
       </button>
       <button
         type="button"
         title="Отключиться от голоса"
         disabled={busy || !clientId}
-        className="flex size-14 items-center justify-center rounded-full bg-[#ed4245] text-white transition-colors hover:bg-[#c03537] disabled:opacity-50"
+        className={cn(
+          "flex items-center justify-center rounded-full bg-[#ed4245] text-white transition-colors hover:bg-[#c03537] disabled:opacity-50",
+          compact ? "size-10 sm:size-11" : "size-14",
+        )}
         onClick={() => void onLeave()}
       >
-        <PhoneOff className="size-6" />
+        <PhoneOff className={compact ? "size-4 sm:size-[18px]" : "size-6"} />
       </button>
     </div>
   )

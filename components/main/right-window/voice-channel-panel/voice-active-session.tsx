@@ -8,6 +8,7 @@ import type { RemoteScreenShareVideo } from "@/hooks/voice/use-voice-room-sessio
 import { cn } from "@/lib/utils"
 import { VoiceParticipantTile } from "./voice-participant-tile"
 import { VoiceCallControls } from "./voice-call-controls"
+import { VOICE_STRIP_TILE_CELL } from "./constants"
 import { voiceParticipantGridDims } from "./voice-participant-grid-layout"
 import { VoiceScreenShareFocusedView } from "./voice-screen-share-stage"
 import { VoiceStreamWatchTile } from "./voice-stream-watch-tile"
@@ -33,6 +34,8 @@ type VoiceActiveSessionProps = {
   onToggleScreenShare: () => void
   setScreenShareWatchTarget: (id: string | null) => void
   onLeave: () => void
+  participantChannelVolumes: Record<string, number>
+  setParticipantChannelVolume: (participantId: string, volume: number) => void
 }
 
 function screenShareFocusTarget(member: VoiceMember): "local" | string {
@@ -58,6 +61,8 @@ export function VoiceActiveSession({
   onToggleScreenShare,
   setScreenShareWatchTarget,
   onLeave,
+  participantChannelVolumes,
+  setParticipantChannelVolume,
 }: VoiceActiveSessionProps) {
   const [screenFocus, setScreenFocus] = useState<ScreenFocusTarget>(null)
 
@@ -111,6 +116,12 @@ export function VoiceActiveSession({
   }, [setScreenShareWatchTarget])
 
   const showFocusShell = screenFocus !== null
+
+  const streamSharerParticipantId = useMemo(() => {
+    if (!screenFocus) return ""
+    if (screenFocus === "local") return members.find((m) => m.isLocal)?.id ?? ""
+    return screenFocus
+  }, [screenFocus, members])
 
   useEffect(() => {
     if (!screenFocus) return
@@ -166,20 +177,22 @@ export function VoiceActiveSession({
                   label={focusedSpec.label}
                   previewMuted={focusedSpec.previewMuted}
                   onExit={exitScreenFocus}
+                  streamSharerParticipantId={streamSharerParticipantId}
+                  participantChannelVolumes={participantChannelVolumes}
+                  setParticipantChannelVolume={setParticipantChannelVolume}
                 />
-                <div className="shrink-0 border-t border-black/25 bg-[#202225]/80 px-2 pt-2 pb-1">
+                <div className="shrink-0 border-t border-black/15 px-2 pt-2 pb-1">
                   <div className="flex max-w-full justify-center gap-2 overflow-x-auto overflow-y-hidden pb-1">
                     {members.map((member, index) => (
-                      <div
-                        key={member.id}
-                        className="w-[108px] shrink-0 sm:w-[124px]"
-                      >
+                      <div key={member.id} className={VOICE_STRIP_TILE_CELL}>
                         <VoiceParticipantTile
                           member={member}
                           index={index}
                           dense
                           showConnectingDots={showConnectingDots}
                           toInitials={toInitials}
+                          participantChannelVolumes={participantChannelVolumes}
+                          setParticipantChannelVolume={setParticipantChannelVolume}
                         />
                       </div>
                     ))}
@@ -189,15 +202,15 @@ export function VoiceActiveSession({
                         ? `${member.name} (вы)`
                         : member.name
                       return (
-                        <div
-                          key={`strip-stream-${member.id}`}
-                          className="w-[108px] shrink-0 sm:w-[124px]"
-                        >
+                        <div key={`strip-stream-${member.id}`} className={VOICE_STRIP_TILE_CELL}>
                           <VoiceStreamWatchTile
+                            sharerParticipantId={member.id}
                             sharerLabel={label}
                             index={index}
                             dense
                             onWatch={() => openShareForMember(member)}
+                            participantChannelVolumes={participantChannelVolumes}
+                            setParticipantChannelVolume={setParticipantChannelVolume}
                           />
                         </div>
                       )
@@ -229,18 +242,20 @@ export function VoiceActiveSession({
               )}
               style={{
                 gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-                gridAutoRows: "auto",
               }}
             >
               {members.map((member, index) => (
-                <VoiceParticipantTile
-                  key={member.id}
-                  member={member}
-                  index={index}
-                  dense={dense}
-                  showConnectingDots={showConnectingDots}
-                  toInitials={toInitials}
-                />
+                <div key={member.id} className="min-h-0 flex h-full min-w-0">
+                  <VoiceParticipantTile
+                    member={member}
+                    index={index}
+                    dense={dense}
+                    showConnectingDots={showConnectingDots}
+                    toInitials={toInitials}
+                    participantChannelVolumes={participantChannelVolumes}
+                    setParticipantChannelVolume={setParticipantChannelVolume}
+                  />
+                </div>
               ))}
               {sharers.map((member, i) => {
                 const index = members.length + i
@@ -248,13 +263,17 @@ export function VoiceActiveSession({
                   ? `${member.name} (вы)`
                   : member.name
                 return (
-                  <VoiceStreamWatchTile
-                    key={`stream-${member.id}`}
-                    sharerLabel={label}
-                    index={index}
-                    dense={dense}
-                    onWatch={() => openShareForMember(member)}
-                  />
+                  <div key={`stream-${member.id}`} className="min-h-0 flex h-full min-w-0">
+                    <VoiceStreamWatchTile
+                      sharerParticipantId={member.id}
+                      sharerLabel={label}
+                      index={index}
+                      dense={dense}
+                      onWatch={() => openShareForMember(member)}
+                      participantChannelVolumes={participantChannelVolumes}
+                      setParticipantChannelVolume={setParticipantChannelVolume}
+                    />
+                  </div>
                 )
               })}
             </div>
@@ -268,6 +287,7 @@ export function VoiceActiveSession({
         deafened={deafened}
         micReady={micReady}
         screenSharing={localScreenSharing}
+        compact={showFocusShell}
         onToggleMute={onToggleMute}
         onToggleDeafen={onToggleDeafen}
         onToggleScreenShare={onToggleScreenShare}

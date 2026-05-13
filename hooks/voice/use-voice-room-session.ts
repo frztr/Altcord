@@ -37,6 +37,14 @@ const SCREEN_SHARE_CAPTURE_HQ = {
   frameRate: 60,
 } as const
 
+/** Опции getDisplayMedia: не предлагать текущую вкладку (чтобы не захватывать звук/картинку звонка). */
+const SCREEN_SHARE_DISPLAY_MEDIA_HINTS = {
+  selfBrowserSurface: "exclude" as const,
+  surfaceSwitching: "include" as const,
+  /** В типах LiveKit есть; Chromium применяет, если браузер поддерживает. */
+  suppressLocalAudioPlayback: true,
+}
+
 function findRemoteParticipantByIdentity(
   room: Room,
   identity: string,
@@ -90,6 +98,9 @@ export function useVoiceRoomSessionController() {
   const deafenIdsFromDataRef = useRef(new Set<string>())
   const screenShareWatchParticipantIdRef = useRef<string | null>(null)
   const ssaTrackSidToParticipantIdRef = useRef<Map<string, string>>(new Map())
+  const micAudioKeyToParticipantIdRef = useRef<Map<string, string>>(new Map())
+  const participantChannelVolumesRef = useRef<Map<string, number>>(new Map())
+  const [participantChannelVolumes, setParticipantChannelVolumes] = useState<Record<string, number>>({})
 
   const username = useAuthStore((s) => s.user?.username ?? "User")
 
@@ -102,9 +113,10 @@ export function useVoiceRoomSessionController() {
     const deaf = deafenedRef.current
     const watch = screenShareWatchParticipantIdRef.current
     for (const [key, el] of audioElsRef.current.entries()) {
+      let participantId: string | undefined
       if (key.startsWith("ssa:")) {
         const trackSid = key.slice(4)
-        const participantId = ssaTrackSidToParticipantIdRef.current.get(trackSid)
+        participantId = ssaTrackSidToParticipantIdRef.current.get(trackSid)
         const ssaUnlocked =
           participantId !== undefined &&
           watch !== null &&
@@ -113,7 +125,13 @@ export function useVoiceRoomSessionController() {
         el.muted = deaf || !ssaUnlocked
       } else {
         el.muted = deaf
+        participantId = micAudioKeyToParticipantIdRef.current.get(key)
       }
+      const vol =
+        participantId !== undefined
+          ? (participantChannelVolumesRef.current.get(participantId) ?? 1)
+          : 1
+      el.volume = vol
     }
   }, [])
 
@@ -175,6 +193,16 @@ export function useVoiceRoomSessionController() {
     [setMembers, username],
   )
 
+  const setParticipantChannelVolume = useCallback(
+    (participantId: string, volume: number) => {
+      const v = Math.max(0, Math.min(1, volume))
+      participantChannelVolumesRef.current.set(participantId, v)
+      setParticipantChannelVolumes((prev) => ({ ...prev, [participantId]: v }))
+      syncRemoteAudioElements()
+    },
+    [syncRemoteAudioElements],
+  )
+
   const cleanupAudio = useCallback(() => {
     for (const el of audioElsRef.current.values()) {
       el.remove()
@@ -187,6 +215,9 @@ export function useVoiceRoomSessionController() {
     const room = roomRef.current
     screenShareWatchParticipantIdRef.current = null
     ssaTrackSidToParticipantIdRef.current.clear()
+    micAudioKeyToParticipantIdRef.current.clear()
+    participantChannelVolumesRef.current.clear()
+    setParticipantChannelVolumes({})
     if (room) {
       for (const p of room.remoteParticipants.values()) {
         const pub = p.getTrackPublication(Track.Source.ScreenShare)
@@ -254,7 +285,6 @@ export function useVoiceRoomSessionController() {
       const connectSession = await voiceChannelConnect(clientId, voiceChatId)
 
       const room = new Room({
-        // «screen» — не занижать разрешение удалённого видео на Retina/HiDPI (иначе демка выглядит мыльно).
         adaptiveStream: { pixelDensity: "screen" },
         dynacast: true,
         publishDefaults: {
@@ -416,6 +446,8 @@ export function useVoiceRoomSessionController() {
             track.attach(audio)
             const key = `ssa:${publication.trackSid}`
             audioElsRef.current.set(key, audio)
+            const vol = participantChannelVolumesRef.current.get(participant.identity) ?? 1
+            audio.volume = vol
             document.body.appendChild(audio)
             syncRemoteAudioElements()
             return
@@ -426,6 +458,9 @@ export function useVoiceRoomSessionController() {
           audio.muted = deafenedRef.current
           track.attach(audio)
           const key = publication.trackSid ?? participant.identity
+          micAudioKeyToParticipantIdRef.current.set(key, participant.identity)
+          const vol = participantChannelVolumesRef.current.get(participant.identity) ?? 1
+          audio.volume = vol
           audioElsRef.current.set(key, audio)
           document.body.appendChild(audio)
         },
@@ -459,6 +494,10 @@ export function useVoiceRoomSessionController() {
           if (publication.source === Track.Source.ScreenShareAudio) {
             ssaTrackSidToParticipantIdRef.current.delete(publication.trackSid)
             syncRemoteAudioElements()
+            return
+          }
+          if (publication.source === Track.Source.Microphone) {
+            micAudioKeyToParticipantIdRef.current.delete(key)
           }
         },
       )
@@ -574,7 +613,7 @@ export function useVoiceRoomSessionController() {
         enable
           ? {
               systemAudio: "include",
-              suppressLocalAudioPlayback: false,
+              ...SCREEN_SHARE_DISPLAY_MEDIA_HINTS,
               resolution: SCREEN_SHARE_CAPTURE_HQ,
               /** Кодер WebRTC: приоритет чёткости UI/текста, не «сглаживания» движения. */
               contentHint: "detail",
@@ -650,5 +689,7 @@ export function useVoiceRoomSessionController() {
     remoteScreenVideos,
     localScreenVideoTrack,
     setScreenShareWatchTarget,
+    participantChannelVolumes,
+    setParticipantChannelVolume,
   }
 }

@@ -34,7 +34,6 @@ export function getActiveVoiceChannelIds(members: ServerMemberDto[]): Set<string
   return ids
 }
 
-/** Каналы с активным голосом: из members и из карты присутствия GET /servers/get. */
 export function mergeActiveVoiceChannelIds(
   members: ServerMemberDto[],
   voiceClientsByChannelId?: Record<string, unknown[]>,

@@ -6,15 +6,18 @@ import { MessageSquare } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
 import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useNavStore } from "@/hooks/nav/nav-state"
 import { useChatMessageCreated } from "@/hooks/realtime/use-chat-message-created"
 import { useVoiceSession } from "@/hooks/voice/voice-session-context"
 import { useVoiceStore } from "@/hooks/voice/voice-state"
+import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { playInboundMessagePing } from "@/lib/ui/inbound-message-ping"
 import {
   extractChatIdFromMessageCreatedPayload,
   mapChatMessageCreatedPayload,
 } from "@/lib/realtime/map-chat-message-created"
 import { notifyInfo } from "@/lib/notify"
+import { resolveSenderDisplayName } from "@/lib/chat/resolve-sender-display-name"
 import { cn } from "@/lib/utils"
 import TextConversationPanel from "./text-conversation-panel"
 import { VoiceActiveSession } from "./voice-channel-panel/voice-active-session"
@@ -50,6 +53,10 @@ export default function VoiceChannelPanel({
   const selfId = useAuthStore((s) => s.user?.id ?? "")
   const selfName = username
 
+  const selectedServerId = useNavStore((s) => s.selectedServerId)
+  const friends = useWorkspaceStore((s) => s.friends)
+  const serverInfoById = useWorkspaceStore((s) => s.serverInfoById)
+
   const session = useVoiceStore((s) => s.session)
   const {
     busy,
@@ -68,6 +75,8 @@ export default function VoiceChannelPanel({
     remoteScreenVideos,
     localScreenVideoTrack,
     setScreenShareWatchTarget,
+    participantChannelVolumes,
+    setParticipantChannelVolume,
   } = useVoiceSession()
 
   const inThisVoiceChannel = Boolean(
@@ -114,7 +123,17 @@ export default function VoiceChannelPanel({
       if (mapped.fromUserId.trim().toLowerCase() === selfIdKey) return
 
       setChatUnread((n) => n + 1)
-      const author = mapped.author?.trim() || "Участник"
+      const serverMembers = selectedServerId
+        ? serverInfoById[selectedServerId]?.members
+        : undefined
+      const author = resolveSenderDisplayName({
+        fromUserId: mapped.fromUserId,
+        author: mapped.author,
+        chat: undefined,
+        friends,
+        serverMembers,
+        voiceMembers: members,
+      })
       const preview = previewFromMessage(mapped)
       notifyInfo(preview, `${author} · ${channelTitle}`)
       playInboundMessagePing()
@@ -131,7 +150,7 @@ export default function VoiceChannelPanel({
         }
       }
     },
-    [channelIdKey, channelTitle, selfIdKey],
+    [channelIdKey, channelTitle, selfIdKey, selectedServerId, serverInfoById, friends, members],
   )
 
   useChatMessageCreated(onRemoteChatMessage)
@@ -231,6 +250,8 @@ export default function VoiceChannelPanel({
             onToggleDeafen={toggleDeafen}
             onToggleScreenShare={toggleScreenShare}
             setScreenShareWatchTarget={setScreenShareWatchTarget}
+            participantChannelVolumes={participantChannelVolumes}
+            setParticipantChannelVolume={setParticipantChannelVolume}
             onLeave={() =>
               void run(async () => {
                 if (!clientId) throw new Error("Нет соединения с событиями.")
