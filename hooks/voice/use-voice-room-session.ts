@@ -43,6 +43,16 @@ const SCREEN_SHARE_DISPLAY_MEDIA_HINTS = {
   systemAudio: "exclude" as const,
 }
 
+const SCREEN_SHARE_AUDIO_CAPTURE: {
+  echoCancellation: boolean
+  noiseSuppression: boolean
+  autoGainControl: boolean
+} = {
+  echoCancellation: true,
+  noiseSuppression: true,
+  autoGainControl: true,
+}
+
 function findRemoteParticipantByIdentity(
   room: Room,
   identity: string,
@@ -69,7 +79,6 @@ export type RemoteScreenShareVideo = {
   track: RemoteTrack
 }
 
-/** Явный тип API контекста голоса (в т.ч. громкость звука демонстрации экрана). */
 export type VoiceRoomSessionControllerValue = {
   busy: boolean
   micMuted: boolean
@@ -664,17 +673,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
               ...SCREEN_SHARE_DISPLAY_MEDIA_HINTS,
               resolution: SCREEN_SHARE_CAPTURE_HQ,
               contentHint: "detail",
-              audio: isFirefoxClient()
-                ? {
-                    echoCancellation: true,
-                    noiseSuppression: true,
-                    autoGainControl: true,
-                  }
-                : {
-                    echoCancellation: false,
-                    noiseSuppression: false,
-                    autoGainControl: false,
-                  },
+              audio: SCREEN_SHARE_AUDIO_CAPTURE,
             }
           : undefined,
         enable
