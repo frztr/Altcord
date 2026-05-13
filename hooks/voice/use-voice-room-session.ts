@@ -49,8 +49,15 @@ const SCREEN_SHARE_AUDIO_CAPTURE: {
   autoGainControl: boolean
 } = {
   echoCancellation: true,
-  noiseSuppression: true,
+  noiseSuppression: false,
   autoGainControl: true,
+}
+
+const SCREEN_SHARE_PUBLISH_OPTIONS = {
+  audioPreset: AudioPresets.musicHighQualityStereo,
+  simulcast: false,
+  degradationPreference: "maintain-resolution" as const,
+  dtx: false,
 }
 
 function findRemoteParticipantByIdentity(
@@ -135,7 +142,6 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
   const [participantChannelVolumes, setParticipantChannelVolumes] = useState<Record<string, number>>(
     {},
   )
-  /** Громкость только дорожки демонстрации (ScreenShareAudio), не микрофона. */
   const screenShareChannelVolumesRef = useRef<Map<string, number>>(new Map())
   const [screenShareChannelVolumes, setScreenShareChannelVolumesState] = useState<
     Record<string, number>
@@ -676,13 +682,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
               audio: SCREEN_SHARE_AUDIO_CAPTURE,
             }
           : undefined,
-        enable
-          ? {
-              audioPreset: AudioPresets.musicHighQualityStereo,
-              simulcast: false,
-              degradationPreference: "maintain-resolution",
-            }
-          : undefined,
+        enable ? SCREEN_SHARE_PUBLISH_OPTIONS : undefined,
       )
       if (enable && isFirefoxClient()) {
         window.setTimeout(() => {
