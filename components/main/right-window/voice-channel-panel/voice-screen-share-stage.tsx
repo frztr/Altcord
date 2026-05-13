@@ -62,19 +62,19 @@ function AttachedScreenVideo({
 
 type VoiceStreamShareVolumeOverlayProps = {
   streamSharerParticipantId: string
-  participantChannelVolumes: Record<string, number>
-  setParticipantChannelVolume: (participantId: string, volume: number) => void
+  screenShareChannelVolumes: Record<string, number>
+  setScreenShareChannelVolume: (participantId: string, volume: number) => void
 }
 
 function VoiceStreamShareVolumeOverlay({
   streamSharerParticipantId,
-  participantChannelVolumes,
-  setParticipantChannelVolume,
+  screenShareChannelVolumes,
+  setScreenShareChannelVolume,
 }: VoiceStreamShareVolumeOverlayProps) {
   const streamVolumeAnchorRef = useRef<HTMLDivElement>(null)
   const [streamVolumeOpen, setStreamVolumeOpen] = useState(false)
 
-  const streamVol = participantChannelVolumes[streamSharerParticipantId] ?? 1
+  const streamVol = screenShareChannelVolumes[streamSharerParticipantId] ?? 1
 
   useEffect(() => {
     if (!streamVolumeOpen) return
@@ -123,7 +123,7 @@ function VoiceStreamShareVolumeOverlay({
         >
           <VoiceVolumeSliderField
             volume={streamVol}
-            onChange={(v) => setParticipantChannelVolume(streamSharerParticipantId, v)}
+            onChange={(v) => setScreenShareChannelVolume(streamSharerParticipantId, v)}
           />
         </div>
         <button
@@ -152,8 +152,8 @@ type VoiceScreenShareFocusedViewProps = {
   previewMuted: boolean
   onExit: () => void
   streamSharerParticipantId: string
-  participantChannelVolumes: Record<string, number>
-  setParticipantChannelVolume: (participantId: string, volume: number) => void
+  screenShareChannelVolumes: Record<string, number>
+  setScreenShareChannelVolume: (participantId: string, volume: number) => void
 }
 
 export function VoiceScreenShareFocusedView({
@@ -162,8 +162,8 @@ export function VoiceScreenShareFocusedView({
   previewMuted,
   onExit,
   streamSharerParticipantId,
-  participantChannelVolumes,
-  setParticipantChannelVolume,
+  screenShareChannelVolumes,
+  setScreenShareChannelVolume,
 }: VoiceScreenShareFocusedViewProps) {
   const shellRef = useRef<HTMLDivElement>(null)
   const [browserFullscreen, setBrowserFullscreen] = useState(false)
@@ -266,8 +266,8 @@ export function VoiceScreenShareFocusedView({
               <VoiceStreamShareVolumeOverlay
                 key={streamVolumeRemountKey}
                 streamSharerParticipantId={streamSharerParticipantId}
-                participantChannelVolumes={participantChannelVolumes}
-                setParticipantChannelVolume={setParticipantChannelVolume}
+                screenShareChannelVolumes={screenShareChannelVolumes}
+                setScreenShareChannelVolume={setScreenShareChannelVolume}
               />
             ) : null
           }

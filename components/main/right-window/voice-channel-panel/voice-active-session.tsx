@@ -36,6 +36,8 @@ type VoiceActiveSessionProps = {
   onLeave: () => void
   participantChannelVolumes: Record<string, number>
   setParticipantChannelVolume: (participantId: string, volume: number) => void
+  screenShareChannelVolumes: Record<string, number>
+  setScreenShareChannelVolume: (participantId: string, volume: number) => void
 }
 
 function screenShareFocusTarget(member: VoiceMember): "local" | string {
@@ -63,6 +65,8 @@ export function VoiceActiveSession({
   onLeave,
   participantChannelVolumes,
   setParticipantChannelVolume,
+  screenShareChannelVolumes,
+  setScreenShareChannelVolume,
 }: VoiceActiveSessionProps) {
   const [screenFocus, setScreenFocus] = useState<ScreenFocusTarget>(null)
 
@@ -178,8 +182,8 @@ export function VoiceActiveSession({
                   previewMuted={focusedSpec.previewMuted}
                   onExit={exitScreenFocus}
                   streamSharerParticipantId={streamSharerParticipantId}
-                  participantChannelVolumes={participantChannelVolumes}
-                  setParticipantChannelVolume={setParticipantChannelVolume}
+                  screenShareChannelVolumes={screenShareChannelVolumes}
+                  setScreenShareChannelVolume={setScreenShareChannelVolume}
                 />
                 <div className="shrink-0 border-t border-black/15 px-2 pt-2 pb-1">
                   <div className="flex max-w-full justify-center gap-2 overflow-x-auto overflow-y-hidden pb-1">
@@ -209,8 +213,8 @@ export function VoiceActiveSession({
                             index={index}
                             dense
                             onWatch={() => openShareForMember(member)}
-                            participantChannelVolumes={participantChannelVolumes}
-                            setParticipantChannelVolume={setParticipantChannelVolume}
+                            screenShareChannelVolumes={screenShareChannelVolumes}
+                            setScreenShareChannelVolume={setScreenShareChannelVolume}
                           />
                         </div>
                       )
@@ -270,8 +274,8 @@ export function VoiceActiveSession({
                       index={index}
                       dense={dense}
                       onWatch={() => openShareForMember(member)}
-                      participantChannelVolumes={participantChannelVolumes}
-                      setParticipantChannelVolume={setParticipantChannelVolume}
+                      screenShareChannelVolumes={screenShareChannelVolumes}
+                      setScreenShareChannelVolume={setScreenShareChannelVolume}
                     />
                   </div>
                 )

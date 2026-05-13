@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useState, type MouseEvent } from "react"
-import { Eye } from "lucide-react"
+import { Monitor } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { VOICE_TILE_BACKGROUNDS, VOICE_TILE_CARD_MIN_H } from "./constants"
 import { VoiceParticipantChannelVolumePopover } from "./voice-participant-channel-volume-popover"
@@ -12,8 +12,8 @@ type VoiceStreamWatchTileProps = {
   index: number
   dense?: boolean
   onWatch: () => void
-  participantChannelVolumes: Record<string, number>
-  setParticipantChannelVolume: (participantId: string, volume: number) => void
+  screenShareChannelVolumes: Record<string, number>
+  setScreenShareChannelVolume: (participantId: string, volume: number) => void
 }
 
 export function VoiceStreamWatchTile({
@@ -22,8 +22,8 @@ export function VoiceStreamWatchTile({
   index,
   dense = false,
   onWatch,
-  participantChannelVolumes,
-  setParticipantChannelVolume,
+  screenShareChannelVolumes,
+  setScreenShareChannelVolume,
 }: VoiceStreamWatchTileProps) {
   const [volumeMenu, setVolumeMenu] = useState<{ x: number; y: number } | null>(null)
   const closeVolumeMenu = useCallback(() => setVolumeMenu(null), [])
@@ -34,7 +34,7 @@ export function VoiceStreamWatchTile({
     setVolumeMenu({ x: e.clientX, y: e.clientY })
   }, [])
 
-  const channelVol = participantChannelVolumes[sharerParticipantId] ?? 1
+  const channelVol = screenShareChannelVolumes[sharerParticipantId] ?? 1
 
   return (
     <>
@@ -57,17 +57,14 @@ export function VoiceStreamWatchTile({
             "hover:border-white/15 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-white/25",
           )}
         >
-          <div
+          <Monitor
             className={cn(
-              "flex shrink-0 items-center justify-center rounded-full bg-[#23262b] text-[#dbdee1] ring-1 ring-black/30",
-              dense ? "size-18 sm:size-20" : "size-24 sm:size-28",
+              "shrink-0 text-[#dbdee1]",
+              dense ? "size-9 sm:size-10" : "size-11 sm:size-12",
             )}
-          >
-            <Eye
-              className={cn("shrink-0", dense ? "size-6 sm:size-7" : "size-7 sm:size-8")}
-              aria-hidden
-            />
-          </div>
+            strokeWidth={1.75}
+            aria-hidden
+          />
           <p
             className={cn(
               "w-full truncate text-center font-medium text-white",
@@ -84,7 +81,7 @@ export function VoiceStreamWatchTile({
         anchorY={volumeMenu?.y ?? 0}
         participantName={sharerLabel}
         volume={channelVol}
-        onVolumeChange={(v) => setParticipantChannelVolume(sharerParticipantId, v)}
+        onVolumeChange={(v) => setScreenShareChannelVolume(sharerParticipantId, v)}
         onClose={closeVolumeMenu}
       />
     </>

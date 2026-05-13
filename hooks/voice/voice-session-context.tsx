@@ -3,9 +3,12 @@
 import { createContext, useContext, useEffect, type ReactNode } from "react"
 
 import { useAuthStore } from "@/hooks/auth/auth-state"
-import { useVoiceRoomSessionController } from "@/hooks/voice/use-voice-room-session"
+import {
+  useVoiceRoomSessionController,
+  type VoiceRoomSessionControllerValue,
+} from "@/hooks/voice/use-voice-room-session"
 
-type VoiceSessionContextValue = ReturnType<typeof useVoiceRoomSessionController>
+type VoiceSessionContextValue = VoiceRoomSessionControllerValue
 
 const VoiceSessionContext = createContext<VoiceSessionContextValue | null>(null)
 

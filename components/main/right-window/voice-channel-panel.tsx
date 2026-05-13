@@ -77,6 +77,8 @@ export default function VoiceChannelPanel({
     setScreenShareWatchTarget,
     participantChannelVolumes,
     setParticipantChannelVolume,
+    screenShareChannelVolumes,
+    setScreenShareChannelVolume,
   } = useVoiceSession()
 
   const inThisVoiceChannel = Boolean(
@@ -252,6 +254,8 @@ export default function VoiceChannelPanel({
             setScreenShareWatchTarget={setScreenShareWatchTarget}
             participantChannelVolumes={participantChannelVolumes}
             setParticipantChannelVolume={setParticipantChannelVolume}
+            screenShareChannelVolumes={screenShareChannelVolumes}
+            setScreenShareChannelVolume={setScreenShareChannelVolume}
             onLeave={() =>
               void run(async () => {
                 if (!clientId) throw new Error("Нет соединения с событиями.")
