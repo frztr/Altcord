@@ -34,13 +34,19 @@ export function getActiveVoiceChannelIds(members: ServerMemberDto[]): Set<string
   return ids
 }
 
-export function getActiveVoiceMembersForChannel(
+/** Каналы с активным голосом: из members и из карты присутствия GET /servers/get. */
+export function mergeActiveVoiceChannelIds(
   members: ServerMemberDto[],
-  voiceChannelId: string,
-): ServerMemberDto[] {
-  return (members as unknown[]).filter((member): member is ServerMemberDto => {
-    if (!isRecord(member)) return false
-    const voiceId = pickVoiceChannelId(member as VoiceMemberLike)
-    return voiceId === voiceChannelId
-  })
+  voiceClientsByChannelId?: Record<string, unknown[]>,
+): Set<string> {
+  const out = new Set<string>()
+  for (const id of getActiveVoiceChannelIds(members)) {
+    out.add(id.trim().toLowerCase())
+  }
+  for (const [channelId, clients] of Object.entries(voiceClientsByChannelId ?? {})) {
+    if (Array.isArray(clients) && clients.length > 0) {
+      out.add(channelId.trim().toLowerCase())
+    }
+  }
+  return out
 }

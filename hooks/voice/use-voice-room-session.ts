@@ -5,23 +5,54 @@ import {
   Track,
   createLocalAudioTrack,
   type LocalAudioTrack,
+  type LocalVideoTrack,
   type RemoteParticipant,
   type RemoteTrack,
   type RemoteTrackPublication,
+  type TrackPublication,
 } from "livekit-client"
 
 import { assertMicrophoneApiAvailable } from "@/lib/voice/assert-microphone-available"
+import { readVoicePresence, VOICE_DEAFEN_DATA_MARK } from "@/lib/voice/voice-presence"
 import type { VoiceMember } from "@/hooks/voice/voice-state"
 import { useVoiceStore } from "@/hooks/voice/voice-state"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { voiceChannelConnect, voiceDisconnect } from "@/lib/api/voice"
 import { notifyError } from "@/lib/notify"
 
-/** Один экземпляр на приложение (через `VoiceSessionProvider`): сессия не сбрасывается при смене экрана. */
+function findRemoteParticipantByIdentity(
+  room: Room,
+  identity: string,
+): RemoteParticipant | undefined {
+  for (const p of room.remoteParticipants.values()) {
+    if (p.identity === identity) return p
+  }
+  return undefined
+}
+
+const deafenDataEncoder = new TextEncoder()
+const deafenDataDecoder = new TextDecoder()
+
+function encodeDeafenPayload(deafened: boolean): Uint8Array {
+  return deafenDataEncoder.encode(
+    JSON.stringify({ [VOICE_DEAFEN_DATA_MARK]: 1, d: deafened }),
+  )
+}
+
+export type RemoteScreenShareVideo = {
+  trackSid: string
+  participantId: string
+  participantName: string
+  track: RemoteTrack
+}
+
 export function useVoiceRoomSessionController() {
   const [busy, setBusy] = useState(false)
   const [micMuted, setMicMuted] = useState(false)
+  const [deafened, setDeafened] = useState(false)
   const [micPublished, setMicPublished] = useState(false)
+  const [remoteScreenVideos, setRemoteScreenVideos] = useState<RemoteScreenShareVideo[]>([])
+  const [localScreenVideoTrack, setLocalScreenVideoTrack] = useState<LocalVideoTrack | null>(null)
 
   const connected = useVoiceStore((s) => s.connected)
   const setConnected = useVoiceStore((s) => s.setConnected)
@@ -38,19 +69,76 @@ export function useVoiceRoomSessionController() {
   const audioElsRef = useRef<Map<string, HTMLAudioElement>>(new Map())
   const speakingIdsRef = useRef<Set<string>>(new Set())
   const opIdRef = useRef(0)
+  const deafenedRef = useRef(false)
+  const deafenIdsFromDataRef = useRef(new Set<string>())
+  const screenShareWatchParticipantIdRef = useRef<string | null>(null)
+  const ssaTrackSidToParticipantIdRef = useRef<Map<string, string>>(new Map())
 
   const username = useAuthStore((s) => s.user?.username ?? "User")
+
+  const setDeafenedState = useCallback((next: boolean) => {
+    deafenedRef.current = next
+    setDeafened(next)
+  }, [])
+
+  const syncRemoteAudioElements = useCallback(() => {
+    const deaf = deafenedRef.current
+    const watch = screenShareWatchParticipantIdRef.current
+    for (const [key, el] of audioElsRef.current.entries()) {
+      if (key.startsWith("ssa:")) {
+        const trackSid = key.slice(4)
+        const participantId = ssaTrackSidToParticipantIdRef.current.get(trackSid)
+        const ssaUnlocked =
+          participantId !== undefined &&
+          watch !== null &&
+          watch !== "local" &&
+          watch === participantId
+        el.muted = deaf || !ssaUnlocked
+      } else {
+        el.muted = deaf
+      }
+    }
+  }, [])
+
+  const setScreenShareWatchTarget = useCallback(
+    (id: string | null) => {
+      const room = roomRef.current
+      if (room) {
+        for (const p of room.remoteParticipants.values()) {
+          const pub = p.getTrackPublication(Track.Source.ScreenShare)
+          if (!pub?.isSubscribed) continue
+          const keep = id !== null && id !== "local" && p.identity === id
+          if (!keep) {
+            void pub.setSubscribed(false)
+          }
+        }
+      }
+      screenShareWatchParticipantIdRef.current = id
+      syncRemoteAudioElements()
+      if (room && id && id !== "local") {
+        const p = findRemoteParticipantByIdentity(room, id)
+        const pub = p?.getTrackPublication(Track.Source.ScreenShare)
+        if (pub) {
+          void pub.setSubscribed(true)
+        }
+      }
+    },
+    [syncRemoteAudioElements],
+  )
 
   const rebuildMembers = useCallback(
     (room: Room) => {
       const localDisplayName =
         room.localParticipant.name?.trim() || username
+      const local = room.localParticipant
       const next: VoiceMember[] = [
         {
-          id: room.localParticipant.identity,
+          id: local.identity,
           name: localDisplayName,
           isLocal: true,
-          isSpeaking: speakingIdsRef.current.has(room.localParticipant.identity),
+          isSpeaking: speakingIdsRef.current.has(local.identity),
+          screenSharing: local.isScreenShareEnabled,
+          ...readVoicePresence(local, deafenIdsFromDataRef.current),
         },
       ]
       for (const participant of room.remoteParticipants.values()) {
@@ -61,6 +149,8 @@ export function useVoiceRoomSessionController() {
           name: displayName,
           isLocal: false,
           isSpeaking: speakingIdsRef.current.has(participant.identity),
+          screenSharing: participant.isScreenShareEnabled,
+          ...readVoicePresence(participant, deafenIdsFromDataRef.current),
         })
       }
       setMembers(next)
@@ -78,21 +168,42 @@ export function useVoiceRoomSessionController() {
   const disconnectRoom = useCallback(async () => {
     opIdRef.current += 1
     const room = roomRef.current
+    screenShareWatchParticipantIdRef.current = null
+    ssaTrackSidToParticipantIdRef.current.clear()
+    if (room) {
+      for (const p of room.remoteParticipants.values()) {
+        const pub = p.getTrackPublication(Track.Source.ScreenShare)
+        if (pub?.isSubscribed) {
+          void pub.setSubscribed(false)
+        }
+      }
+    }
     roomRef.current = null
     speakingIdsRef.current.clear()
+    deafenIdsFromDataRef.current.clear()
     resetVoiceState()
     setMicMuted(false)
+    setDeafenedState(false)
     setMicPublished(false)
+    setRemoteScreenVideos([])
+    setLocalScreenVideoTrack(null)
     if (micRef.current) {
       room?.localParticipant.unpublishTrack(micRef.current)
       micRef.current.stop()
       micRef.current = null
     }
     if (room) {
+      try {
+        await room.localParticipant.setScreenShareEnabled(false)
+      } catch {
+        /* ignore */
+      }
+    }
+    if (room) {
       await room.disconnect()
     }
     cleanupAudio()
-  }, [cleanupAudio, resetVoiceState])
+  }, [cleanupAudio, resetVoiceState, setDeafenedState])
 
   const run = useCallback(
     async (fn: () => Promise<void>) => {
@@ -101,7 +212,10 @@ export function useVoiceRoomSessionController() {
         await fn()
       } catch (e) {
         const message = e instanceof Error ? e.message : "Ошибка"
-        if (message.includes("Received leave request while trying to (re)connect")) {
+        if (
+          message.includes("Received leave request while trying to (re)connect") ||
+          message.includes("LiveKit remove participant failed")
+        ) {
           setStatusLine("")
         } else {
           notifyError(message)
@@ -130,7 +244,12 @@ export function useVoiceRoomSessionController() {
         if (!isCurrentOp()) return
         resetVoiceState()
         setMicMuted(false)
+        setDeafenedState(false)
         setMicPublished(false)
+        setRemoteScreenVideos([])
+        setLocalScreenVideoTrack(null)
+        screenShareWatchParticipantIdRef.current = null
+        ssaTrackSidToParticipantIdRef.current.clear()
         cleanupAudio()
       })
       room.on(RoomEvent.Reconnecting, () => {
@@ -141,19 +260,98 @@ export function useVoiceRoomSessionController() {
         if (!isCurrentOp()) return
         rebuildMembers(room)
         setPhase("connected")
+        syncRemoteAudioElements()
       })
       room.on(RoomEvent.ParticipantConnected, () => {
         if (!isCurrentOp()) return
+        if (deafenedRef.current) {
+          void room.localParticipant.publishData(encodeDeafenPayload(true), {
+            reliable: true,
+          })
+        }
         rebuildMembers(room)
       })
-      room.on(RoomEvent.ParticipantDisconnected, () => {
+      room.on(RoomEvent.ParticipantDisconnected, (participant) => {
         if (!isCurrentOp()) return
+        if (participant) deafenIdsFromDataRef.current.delete(participant.identity)
         rebuildMembers(room)
       })
+      room.on(RoomEvent.TrackMuted, (publication: TrackPublication, participant) => {
+        if (!isCurrentOp()) return
+        if (publication.source !== Track.Source.Microphone) return
+        if (participant.identity === room.localParticipant.identity) {
+          setMicMuted(!room.localParticipant.isMicrophoneEnabled)
+        }
+        rebuildMembers(room)
+      })
+      room.on(RoomEvent.TrackUnmuted, (publication: TrackPublication, participant) => {
+        if (!isCurrentOp()) return
+        if (publication.source !== Track.Source.Microphone) return
+        if (participant.identity === room.localParticipant.identity) {
+          setMicMuted(!room.localParticipant.isMicrophoneEnabled)
+        }
+        rebuildMembers(room)
+      })
+      room.on(
+        RoomEvent.DataReceived,
+        (payload: Uint8Array, participant?: RemoteParticipant) => {
+          if (!isCurrentOp() || !participant) return
+          let parsed: unknown
+          try {
+            parsed = JSON.parse(deafenDataDecoder.decode(payload))
+          } catch {
+            return
+          }
+          if (!parsed || typeof parsed !== "object") return
+          const rec = parsed as Record<string, unknown>
+          if (rec[VOICE_DEAFEN_DATA_MARK] !== 1 || typeof rec.d !== "boolean") return
+          if (rec.d) deafenIdsFromDataRef.current.add(participant.identity)
+          else deafenIdsFromDataRef.current.delete(participant.identity)
+          rebuildMembers(room)
+        },
+      )
       room.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
         if (!isCurrentOp()) return
         speakingIdsRef.current = new Set(speakers.map((p) => p.identity))
         rebuildMembers(room)
+      })
+      room.on(RoomEvent.LocalTrackPublished, (publication) => {
+        if (!isCurrentOp()) return
+        if (
+          publication.source === Track.Source.ScreenShare &&
+          publication.track?.kind === Track.Kind.Video
+        ) {
+          setLocalScreenVideoTrack(publication.track as LocalVideoTrack)
+          rebuildMembers(room)
+        }
+      })
+      room.on(RoomEvent.LocalTrackUnpublished, (publication) => {
+        if (!isCurrentOp()) return
+        if (
+          publication.source === Track.Source.ScreenShare &&
+          publication.track?.kind === Track.Kind.Video
+        ) {
+          setLocalScreenVideoTrack(null)
+          rebuildMembers(room)
+        }
+      })
+      room.on(RoomEvent.TrackPublished, (publication) => {
+        if (!isCurrentOp()) return
+        if (
+          publication.source === Track.Source.ScreenShare ||
+          publication.source === Track.Source.ScreenShareAudio
+        ) {
+          rebuildMembers(room)
+        }
+      })
+      room.on(RoomEvent.TrackUnpublished, (publication) => {
+        if (!isCurrentOp()) return
+        if (
+          publication.source === Track.Source.ScreenShare ||
+          publication.source === Track.Source.ScreenShareAudio
+        ) {
+          rebuildMembers(room)
+        }
       })
       room.on(
         RoomEvent.TrackSubscribed,
@@ -163,9 +361,45 @@ export function useVoiceRoomSessionController() {
           participant: RemoteParticipant,
         ) => {
           if (!isCurrentOp()) return
+          if (track.kind === Track.Kind.Video && publication.source === Track.Source.ScreenShare) {
+            const watch = screenShareWatchParticipantIdRef.current
+            if (watch !== participant.identity) {
+              void publication.setSubscribed(false)
+              rebuildMembers(room)
+              return
+            }
+            const displayName = participant.name?.trim() || participant.identity
+            setRemoteScreenVideos((prev) => [
+              ...prev.filter((x) => x.participantId !== participant.identity),
+              {
+                trackSid: publication.trackSid,
+                participantId: participant.identity,
+                participantName: displayName,
+                track,
+              },
+            ])
+            rebuildMembers(room)
+            return
+          }
           if (track.kind !== Track.Kind.Audio) return
+          if (publication.source === Track.Source.ScreenShareAudio) {
+            ssaTrackSidToParticipantIdRef.current.set(
+              publication.trackSid,
+              participant.identity,
+            )
+            const audio = document.createElement("audio")
+            audio.autoplay = true
+            track.attach(audio)
+            const key = `ssa:${publication.trackSid}`
+            audioElsRef.current.set(key, audio)
+            document.body.appendChild(audio)
+            syncRemoteAudioElements()
+            return
+          }
+          if (publication.source !== Track.Source.Microphone) return
           const audio = document.createElement("audio")
           audio.autoplay = true
+          audio.muted = deafenedRef.current
           track.attach(audio)
           const key = publication.trackSid ?? participant.identity
           audioElsRef.current.set(key, audio)
@@ -180,13 +414,27 @@ export function useVoiceRoomSessionController() {
           participant: RemoteParticipant,
         ) => {
           if (!isCurrentOp()) return
+          if (track.kind === Track.Kind.Video && publication.source === Track.Source.ScreenShare) {
+            setRemoteScreenVideos((prev) =>
+              prev.filter((x) => x.trackSid !== publication.trackSid),
+            )
+            rebuildMembers(room)
+            return
+          }
           if (track.kind !== Track.Kind.Audio) return
-          const key = publication.trackSid ?? participant.identity
+          const key =
+            publication.source === Track.Source.ScreenShareAudio
+              ? `ssa:${publication.trackSid}`
+              : publication.trackSid ?? participant.identity
           const audio = audioElsRef.current.get(key)
           if (audio) {
             track.detach(audio)
             audio.remove()
             audioElsRef.current.delete(key)
+          }
+          if (publication.source === Track.Source.ScreenShareAudio) {
+            ssaTrackSidToParticipantIdRef.current.delete(publication.trackSid)
+            syncRemoteAudioElements()
           }
         },
       )
@@ -216,14 +464,18 @@ export function useVoiceRoomSessionController() {
       rebuildMembers(room)
       setPhase("connected")
       setMicMuted(false)
+      setDeafenedState(false)
       setStatusLine("")
     },
     [
+      syncRemoteAudioElements,
       cleanupAudio,
       disconnectRoom,
       rebuildMembers,
       resetVoiceState,
       setConnected,
+      setDeafenedState,
+      setMicMuted,
       setPhase,
       setSession,
       setStatusLine,
@@ -247,17 +499,77 @@ export function useVoiceRoomSessionController() {
     const room = roomRef.current
     if (!room || !connected) return
     const nextMuted = !micMuted
+    const localId = room.localParticipant.identity
     try {
       await room.localParticipant.setMicrophoneEnabled(!nextMuted)
       setMicMuted(nextMuted)
+      if (!nextMuted && deafenedRef.current) {
+        await room.localParticipant.publishData(encodeDeafenPayload(false), {
+          reliable: true,
+        })
+        deafenIdsFromDataRef.current.delete(localId)
+        setDeafenedState(false)
+        syncRemoteAudioElements()
+      }
+      rebuildMembers(room)
     } catch (e) {
       notifyError(e instanceof Error ? e.message : "Не удалось переключить микрофон")
     }
-  }, [connected, micMuted])
+  }, [syncRemoteAudioElements, connected, micMuted, rebuildMembers, setDeafenedState])
+
+  const toggleDeafen = useCallback(async () => {
+    const room = roomRef.current
+    if (!room || !connected) return
+    const nextDeafened = !deafenedRef.current
+    const localId = room.localParticipant.identity
+    try {
+      if (nextDeafened) {
+        await room.localParticipant.setMicrophoneEnabled(false)
+        setMicMuted(true)
+      }
+      await room.localParticipant.publishData(encodeDeafenPayload(nextDeafened), {
+        reliable: true,
+      })
+      if (nextDeafened) deafenIdsFromDataRef.current.add(localId)
+      else deafenIdsFromDataRef.current.delete(localId)
+      setDeafenedState(nextDeafened)
+      syncRemoteAudioElements()
+      rebuildMembers(room)
+    } catch (e) {
+      notifyError(e instanceof Error ? e.message : "Не удалось переключить звук канала")
+    }
+  }, [syncRemoteAudioElements, connected, rebuildMembers, setDeafenedState])
+
+  const toggleScreenShare = useCallback(async () => {
+    const room = roomRef.current
+    if (!room || !connected) return
+    const enable = !room.localParticipant.isScreenShareEnabled
+    try {
+      await room.localParticipant.setScreenShareEnabled(enable, { audio: true })
+      if (!enable) {
+        setLocalScreenVideoTrack(null)
+      }
+      rebuildMembers(room)
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : ""
+      const cancelled =
+        e instanceof Error &&
+        (e.name === "NotAllowedError" ||
+          /permission|denied|cancel|abort/i.test(msg))
+      notifyError(
+        enable
+          ? cancelled
+            ? "Демонстрация экрана отменена или доступ не выдан"
+            : msg || "Не удалось включить демонстрацию экрана"
+          : msg || "Не удалось выключить демонстрацию экрана",
+      )
+    }
+  }, [connected, rebuildMembers])
 
   return {
     busy,
     micMuted,
+    deafened,
     connected,
     members,
     phase,
@@ -265,7 +577,12 @@ export function useVoiceRoomSessionController() {
     connectToVoice,
     leaveVoice,
     toggleMicMute,
+    toggleDeafen,
+    toggleScreenShare,
     disconnectRoom,
     micReady: micPublished,
+    remoteScreenVideos,
+    localScreenVideoTrack,
+    setScreenShareWatchTarget,
   }
 }

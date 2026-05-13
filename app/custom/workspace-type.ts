@@ -1,4 +1,5 @@
 import type {
+  ActiveVoiceClientBrief,
   FriendRequestsDto,
   ServerMemberDto,
   ServerInfoDto,
@@ -20,7 +21,11 @@ export type WorkspaceState = {
   loadError: string | null
   serverInfoById: Record<string, ServerInfoDto>
 
-  setServerMembers: (serverId: string, members: ServerMemberDto[]) => void
+  setServerMembers: (
+    serverId: string,
+    members: ServerMemberDto[],
+    voiceClientsByChannelId?: Record<string, ActiveVoiceClientBrief[]>,
+  ) => void
   clearServerMembers: (serverId: string) => void
   hydrateFromUserInfo: (info: UserInfoDto) => void
   setFriendRequests: (dto: FriendRequestsDto) => void

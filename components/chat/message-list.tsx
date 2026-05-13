@@ -119,35 +119,36 @@ export default function MessageList({
           const showAuthorHeader = !isFlowContinuation
 
           return (
-            <article
-              key={message.id}
-              data-message-id={message.id}
-              className={`group relative flex gap-3 rounded-md px-3 ${showAuthorHeader ? "py-2" : "py-1"
-                } hover:bg-accent/30 ${highlightedId === message.id ? "ring-1 ring-primary/50 bg-accent/40" : ""
-                }`}
-            >
-              {showAuthorHeader ? (
-                <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
-                  {message.author.slice(0, 2).toUpperCase()}
-                </div>
-              ) : (
-                <div className="size-9 shrink-0" />
-              )}
+            <div key={`${message.id}-${index}`}>
+              <article
+                data-message-id={message.id}
+                className={`group relative flex gap-3 rounded-md px-3 ${showAuthorHeader ? "py-2" : "py-1"
+                  } hover:bg-accent/30 ${highlightedId === message.id ? "ring-1 ring-primary/50 bg-accent/40" : ""
+                  }`}
+              >
+                {showAuthorHeader ? (
+                  <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
+                    {message.author.slice(0, 2).toUpperCase()}
+                  </div>
+                ) : (
+                  <div className="size-9 shrink-0" />
+                )}
 
-              <MessageContent
-                message={message}
-                showAuthorHeader={showAuthorHeader}
-                scrollToMessage={scrollToMessage}
-                onPreviewImage={handlePreviewImage}
-              />
+                <MessageContent
+                  message={message}
+                  showAuthorHeader={showAuthorHeader}
+                  scrollToMessage={scrollToMessage}
+                  onPreviewImage={handlePreviewImage}
+                />
 
-              <MessageActionsMenu
-                message={message}
-                onForward={onForward}
-                onReply={onReply}
-                onDelete={onDelete}
-              />
-            </article>
+                <MessageActionsMenu
+                  message={message}
+                  onForward={onForward}
+                  onReply={onReply}
+                  onDelete={onDelete}
+                />
+              </article>
+            </div>
           )
         })}
       </div>

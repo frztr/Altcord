@@ -1,54 +1,103 @@
 import type { VoiceMember } from "@/hooks/voice/voice-state"
 import { cn } from "@/lib/utils"
+import { HeadphoneOff, MicOff, Monitor } from "lucide-react"
 import { VOICE_TILE_BACKGROUNDS } from "./constants"
 import { ConnectingDots } from "./connecting-dots"
 
 type VoiceParticipantTileProps = {
   member: VoiceMember
   index: number
+  dense?: boolean
   showConnectingDots: boolean
-  micMuted: boolean
   toInitials: (name: string) => string
 }
 
 export function VoiceParticipantTile({
   member,
   index,
+  dense = false,
   showConnectingDots,
-  micMuted,
   toInitials,
 }: VoiceParticipantTileProps) {
-  const subtitle = member.isLocal && micMuted ? "Микрофон выкл." : null
-
   return (
     <div
       className={cn(
-        "flex w-44 max-w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-black/25 p-4",
+        "flex w-full min-w-0 max-w-full shrink-0 flex-col items-center justify-center rounded-xl border border-black/25",
+        dense
+          ? "gap-1 rounded-lg py-2 px-3 sm:gap-1 sm:px-3 sm:py-2"
+          : "gap-2 py-3 px-4 sm:gap-2 sm:px-5 sm:py-3",
         VOICE_TILE_BACKGROUNDS[index % VOICE_TILE_BACKGROUNDS.length],
-        member.isSpeaking && "ring-2 ring-inset ring-emerald-500/50",
       )}
     >
       <div className="relative shrink-0">
         <div
           className={cn(
-            "flex size-16 items-center justify-center rounded-full text-base font-semibold text-white",
-            member.isSpeaking ? "bg-emerald-600/90" : "bg-[#23262b]",
+            "relative flex items-center justify-center rounded-full bg-[#23262b] font-semibold text-white",
+            dense
+              ? "size-18 text-xs sm:size-20 sm:text-sm"
+              : "size-24 text-sm sm:size-28 sm:text-base",
+            member.isSpeaking && "ring-2 ring-emerald-500/65",
           )}
         >
           {toInitials(member.name)}
+          {member.micMuted || member.deafened || member.screenSharing ? (
+            <div className="pointer-events-none absolute -right-0.5 -bottom-0.5 flex items-center gap-0.5">
+              {member.micMuted && !member.deafened ? (
+                <span
+                  className={cn(
+                    "flex items-center justify-center rounded-full border border-[#2f3136] bg-[#1a1c1f] text-white shadow-sm",
+                    dense ? "size-4" : "size-5",
+                  )}
+                  title="Микрофон выключен"
+                >
+                  <MicOff className={cn("shrink-0", dense ? "size-2" : "size-2.5")} aria-hidden />
+                </span>
+              ) : null}
+              {member.deafened ? (
+                <span
+                  className={cn(
+                    "flex items-center justify-center rounded-full border border-[#2f3136] bg-[#1a1c1f] text-white shadow-sm",
+                    dense ? "size-4" : "size-5",
+                  )}
+                  title="Звук канала выключен"
+                >
+                  <HeadphoneOff
+                    className={cn("shrink-0", dense ? "size-2" : "size-2.5")}
+                    aria-hidden
+                  />
+                </span>
+              ) : null}
+              {member.screenSharing ? (
+                <span
+                  className={cn(
+                    "flex items-center justify-center rounded-full border border-[#2f3136] bg-[#1a3d2e] text-emerald-200 shadow-sm",
+                    dense ? "size-4" : "size-5",
+                  )}
+                  title="Демонстрация экрана"
+                >
+                  <Monitor className={cn("shrink-0", dense ? "size-2" : "size-2.5")} aria-hidden />
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </div>
         {member.isLocal && showConnectingDots ? (
           <div className="absolute -bottom-1 left-1/2 -translate-x-1/2">
-            <ConnectingDots dotClassName="size-1 rounded-full bg-[#b5bac1]" />
+            <ConnectingDots
+              className="gap-1"
+              dotClassName="size-1 rounded-full bg-[#b5bac1] sm:size-1.5"
+            />
           </div>
         ) : null}
       </div>
-      <p className="w-full truncate text-center text-sm font-medium text-white">
+      <p
+        className={cn(
+          "w-full truncate text-center font-medium text-white",
+          dense ? "text-[10px] sm:text-xs leading-tight" : "text-xs sm:text-sm",
+        )}
+      >
         {member.isLocal ? `${member.name} (вы)` : member.name}
       </p>
-      {subtitle ? (
-        <p className="w-full truncate text-center text-xs text-[#b5bac1]">{subtitle}</p>
-      ) : null}
     </div>
   )
 }

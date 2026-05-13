@@ -13,6 +13,9 @@ export type VoiceMember = {
   name: string
   isLocal: boolean
   isSpeaking: boolean
+  micMuted: boolean
+  deafened: boolean
+  screenSharing: boolean
 }
 
 type VoiceUiState = {

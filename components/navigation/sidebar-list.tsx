@@ -6,8 +6,10 @@ export type SidebarItem = {
   id: string
   label: string
   isGroup?: boolean
+  subtitle?: string
   meta?: string
   badge?: number
+  sortAt?: string
 }
 
 type SidebarListProps = {

@@ -34,6 +34,8 @@ type TextConversationPanelProps = {
   className: string
   groupMembers?: SimpleUserDto[]
   mobileBackAction?: ReactNode
+  /** Рядом с голосом: без колонки участников, стили под тёмную панель. */
+  embedMode?: boolean
 }
 
 
@@ -45,6 +47,7 @@ export default function TextConversationPanel({
   className,
   groupMembers = [],
   mobileBackAction,
+  embedMode = false,
 }: TextConversationPanelProps) {
   const {
     visibleMessages,
@@ -87,7 +90,8 @@ export default function TextConversationPanel({
   const sideMembers = selectedServerId ? members : groupChatMembers
   const sideTitle = selectedServerId ? "Участники сервера" : "Участники группы"
   const isGroupChat = !selectedServerId && groupMembers.length > 0
-  const shouldShowMembersPanel = Boolean(selectedServerId) || isGroupChat
+  const shouldShowMembersPanel =
+    !embedMode && (Boolean(selectedServerId) || isGroupChat)
   const inviteCandidates = useMemo(() => {
     const memberIds = new Set(groupMembers.map((m) => m.id.toLowerCase()))
     return friends.filter((f) => !memberIds.has(f.id.toLowerCase()))
@@ -97,7 +101,7 @@ export default function TextConversationPanel({
     if (!selectedServerId) return
     void fetchServerInfo(selectedServerId)
       .then((info) => {
-        setServerMembers(selectedServerId, info.members)
+        setServerMembers(selectedServerId, info.members ?? [], info.voiceClientsByChannelId ?? {})
       })
       .catch(() => {
         console.error("Не удалось загрузить данные сервера")
@@ -257,8 +261,13 @@ export default function TextConversationPanel({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
       ></div>
-      <div className="flex items-center gap-2 border-b border-border px-4 py-3 text-sm font-medium">
-        {mobileBackAction}
+      <div
+        className={cn(
+          "flex items-center gap-2 border-b px-4 py-3 text-sm font-medium",
+          embedMode ? "border-black/40 bg-[#141517]" : "border-border",
+        )}
+      >
+        {!embedMode ? mobileBackAction : null}
         <span className="min-w-0 flex-1 truncate">{title}</span>
         {isGroupChat ? (
           <GroupActions

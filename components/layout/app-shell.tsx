@@ -4,6 +4,8 @@ import { useEffect, useState } from "react"
 
 import LeftWindow from "@/components/main/left-window"
 import RightWindow from "@/components/main/right-window"
+import ChatAlertsOverlay from "@/components/workspace/chat-alerts-overlay"
+import ChatRealtimeBridge from "@/components/workspace/chat-realtime-bridge"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { VoiceSessionProvider } from "@/hooks/voice/voice-session-context"
 import UserDataBootstrap from "../workspace/user-data-bootstrap"
@@ -65,6 +67,8 @@ export default function AppShell() {
   return (
     <div className="relative flex min-h-svh items-start gap-0 p-0 sm:gap-4 sm:p-4">
       <UserDataBootstrap />
+      <ChatRealtimeBridge />
+      <ChatAlertsOverlay />
       <VoiceSessionProvider>
         <div className={`${currentMobilePane === "left" ? "flex" : "hidden"} w-full sm:flex sm:w-auto`}>
           <LeftWindow />

@@ -27,6 +27,7 @@ import { sendMessage } from "@/lib/api/messages"
 import { searchUsers } from "@/lib/api/users"
 import { findChatWithFriendUser } from "@/lib/chat/find-chat-with-friend"
 import { notifyError, notifySuccess } from "@/lib/notify"
+import { cn } from "@/lib/utils"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
 
 type FriendsViewProps = {
@@ -58,7 +59,6 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
   const chats = useWorkspaceStore((s) => s.chats)
   const selfUserId = useAuthStore((s) => s.user?.id ?? "")
   const setSelectedDmChat = useNavStore((s) => s.setSelectedDmChat)
-  const setMainView = useNavStore((s) => s.setMainView)
 
   const normSelf = selfUserId.trim().toLowerCase()
   const existingFriendIds = useMemo(
@@ -87,6 +87,7 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
     pending: incoming.length + outgoing.length,
     add: 0,
   }
+  const incomingCount = incoming.length
 
   const run = async (
     id: string,
@@ -109,33 +110,33 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
     const resolve = () =>
       findChatWithFriendUser(chats, selfUserId, friendId, friendName)
 
-    let chat = resolve()
-    if (!chat) {
-      setOpeningChatId(friendId)
-      try {
-        // Backend: chatId = id собеседника создаёт dialogue при первом сообщении (createDialogueIfMissing).
-        await sendMessage(friendId, "\u200b", [], { exactText: true })
-        await refreshUserWorkspace()
-        chat = findChatWithFriendUser(
-          useWorkspaceStore.getState().chats,
-          selfUserId,
-          friendId,
-          friendName,
-        )
-      } catch (e) {
-        notifyError(e instanceof Error ? e.message : "Не удалось открыть чат")
-        return
-      } finally {
-        setOpeningChatId(null)
-      }
-    }
-
-    if (!chat) {
-      notifyError("Не удалось найти диалог с пользователем")
+    const existing = resolve()
+    if (existing) {
+      setSelectedDmChat(existing.chatId)
       return
     }
-    setMainView("chat")
-    setSelectedDmChat(chat.chatId)
+
+    setOpeningChatId(friendId)
+    try {
+      // Backend: chatId = id собеседника создаёт dialogue при первом сообщении (createDialogueIfMissing).
+      await sendMessage(friendId, "\u200b", [], { exactText: true })
+      await refreshUserWorkspace()
+      const created = findChatWithFriendUser(
+        useWorkspaceStore.getState().chats,
+        selfUserId,
+        friendId,
+        friendName,
+      )
+      if (!created) {
+        notifyError("Не удалось найти диалог с пользователем")
+        return
+      }
+      setSelectedDmChat(created.chatId)
+    } catch (e) {
+      notifyError(e instanceof Error ? e.message : "Не удалось открыть чат")
+    } finally {
+      setOpeningChatId(null)
+    }
   }
 
   const performLookup = async () => {
@@ -217,7 +218,17 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
             variant={tab === "pending" ? "secondary" : "ghost"}
             onClick={() => setTab("pending")}
           >
-            Ожидают {stats.pending}
+            <span>Ожидают</span>{" "}
+            <span
+              className={cn(
+                "inline-flex min-w-5 items-center justify-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+                incomingCount > 0
+                  ? "bg-[#ed4245] text-white"
+                  : "bg-muted text-muted-foreground",
+              )}
+            >
+              {stats.pending}
+            </span>
           </Button>
           <Button
             type="button"

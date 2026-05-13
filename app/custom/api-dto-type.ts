@@ -74,6 +74,12 @@ export type AddUserToGroupRequestDto = {
   userId: string
 }
 
+export type ActiveVoiceClientBrief = {
+  clientId: string
+  userId: string
+  name: string
+}
+
 export type ServerMemberDto = {
   id: string
   name: string
@@ -85,6 +91,8 @@ export type ServerInfoDto = {
   id: string
   name: string
   members: ServerMemberDto[]
+  /** Ключ — id голосового канала (нижний регистр), список из GET /servers/get. */
+  voiceClientsByChannelId?: Record<string, ActiveVoiceClientBrief[]>
 }
 
 export type VoiceConnectResponseDto = {

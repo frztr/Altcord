@@ -1,6 +1,12 @@
 import { apiRequest, readApiErrorMessage } from "@/lib/api/client"
 import { endpoints } from "@/lib/api/endpoints"
-import type { CreatedInviteLinkDto, CreatedServerDto, ServerInfoDto } from "@/lib/api/dto"
+import type {
+  ActiveVoiceClientBrief,
+  CreatedInviteLinkDto,
+  CreatedServerDto,
+  ServerInfoDto,
+  ServerMemberDto,
+} from "@/lib/api/dto"
 import type { ChannelRow } from "@/app/custom/workspace-type"
 
 export async function createServer(name: string): Promise<CreatedServerDto> {
@@ -40,12 +46,94 @@ export async function joinServerByLink(inviteLinkId: string): Promise<void> {
   if (!res.ok) throw new Error(await readApiErrorMessage(res))
 }
 
+function guidKey(value: unknown): string {
+  if (typeof value !== "string") return ""
+  const t = value.trim()
+  return t ? t.toLowerCase() : ""
+}
+
+function parseMembersList(raw: unknown): ServerMemberDto[] {
+  if (!Array.isArray(raw)) return []
+  const out: ServerMemberDto[] = []
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue
+    const o = item as Record<string, unknown>
+    const id = o.id ?? o.Id
+    const name = o.name ?? o.Name
+    if (typeof id !== "string" || !id.trim()) continue
+    out.push({
+      id: id.trim(),
+      name: typeof name === "string" && name.trim() ? name.trim() : id.trim(),
+      avatar: typeof o.avatar === "string" ? o.avatar : typeof o.Avatar === "string" ? o.Avatar : null,
+      isOnline: Boolean(o.isOnline ?? o.IsOnline),
+    })
+  }
+  return out
+}
+
+function parseVoiceClientsByChannel(voiceChannels: unknown): Record<string, ActiveVoiceClientBrief[]> {
+  if (!Array.isArray(voiceChannels)) return {}
+  const out: Record<string, ActiveVoiceClientBrief[]> = {}
+  for (const ch of voiceChannels) {
+    if (!ch || typeof ch !== "object") continue
+    const raw = ch as Record<string, unknown>
+    const channelId = guidKey(raw.id ?? raw.Id)
+    if (!channelId) continue
+    const clientsRaw = raw.activeClients ?? raw.ActiveClients
+    if (!Array.isArray(clientsRaw)) {
+      out[channelId] = []
+      continue
+    }
+    const list: ActiveVoiceClientBrief[] = []
+    for (const c of clientsRaw) {
+      if (!c || typeof c !== "object") continue
+      const cr = c as Record<string, unknown>
+      const clientId = guidKey(cr.id ?? cr.Id ?? cr.clientId ?? cr.ClientId)
+      const userId = guidKey(cr.userId ?? cr.UserId)
+      const nameRaw = cr.name ?? cr.Name
+      const name = typeof nameRaw === "string" && nameRaw.trim() ? nameRaw.trim() : "Участник"
+      if (!userId) continue
+      list.push({
+        clientId: clientId || userId,
+        userId,
+        name,
+      })
+    }
+    out[channelId] = list
+  }
+  return out
+}
+
+function parseServerGetJson(payload: unknown): ServerInfoDto {
+  if (!payload || typeof payload !== "object") {
+    return { id: "", name: "", members: [], voiceClientsByChannelId: {} }
+  }
+  const r = payload as Record<string, unknown>
+  const id = guidKey(r.id ?? r.Id) || ""
+  const nameRaw = r.name ?? r.Name
+  const name = typeof nameRaw === "string" ? nameRaw.trim() : ""
+  const members = parseMembersList(r.members ?? r.Members)
+  const voiceClientsByChannelId = parseVoiceClientsByChannel(r.voiceChannels ?? r.VoiceChannels)
+  return {
+    id,
+    name,
+    members,
+    voiceClientsByChannelId,
+  }
+}
+
 export async function fetchServerInfo(serverId: string): Promise<ServerInfoDto> {
   const res = await apiRequest(endpoints.servers.get(serverId), {
     method: "GET",
   })
   if (!res.ok) throw new Error(await readApiErrorMessage(res))
-  return res.json() as Promise<ServerInfoDto>
+  const payload = (await res.json()) as unknown
+  const parsed = parseServerGetJson(payload)
+  return {
+    ...parsed,
+    id: parsed.id || serverId,
+    name: parsed.name || "Server",
+  }
 }
 
 type FetchedServerChannels = {

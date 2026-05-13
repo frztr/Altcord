@@ -47,11 +47,15 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   loadError: null,
   serverInfoById: {},
 
-  setServerMembers: (serverId, members) =>
+  setServerMembers: (serverId, members, voiceClientsByChannelId) =>
     set((s) => {
       const prev = s.serverInfoById[serverId]
       const fallbackName =
         s.servers.find((x) => x.id === serverId)?.name ?? prev?.name ?? "Server"
+      const nextVoice =
+        voiceClientsByChannelId !== undefined
+          ? voiceClientsByChannelId
+          : (prev?.voiceClientsByChannelId ?? {})
       return {
         serverInfoById: {
           ...s.serverInfoById,
@@ -59,6 +63,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
             id: serverId,
             name: fallbackName,
             members,
+            voiceClientsByChannelId: nextVoice,
           },
         },
       }

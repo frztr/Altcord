@@ -27,7 +27,7 @@ export default function ChatsPanel({
             <button
               type="button"
               className={cn(
-                "flex w-full items-center gap-2 rounded-lg border border-transparent px-2 py-1.5 text-left text-sm font-medium leading-tight transition-all",
+                "flex w-full items-center gap-2 rounded-lg border border-transparent px-2 py-1.5 text-left text-sm leading-tight transition-all",
                 active
                   ? "bg-accent text-accent-foreground"
                   : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
@@ -42,7 +42,17 @@ export default function ChatsPanel({
               >
                 {initials}
               </span>
-              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{item.label}</span>
+                {item.subtitle ? (
+                  <span className="block truncate text-xs text-muted-foreground">{item.subtitle}</span>
+                ) : null}
+              </span>
+              {item.badge ? (
+                <span className="shrink-0 rounded-full bg-[#ed4245] px-2 py-0.5 text-[10px] font-semibold text-white">
+                  {item.badge}
+                </span>
+              ) : null}
               {item.isGroup ? <Users className="size-3.5 shrink-0 text-muted-foreground" /> : null}
             </button>
           </li>

@@ -6,6 +6,7 @@ import { readStoredMessages, writeStoredMessages } from "@/components/main/right
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useChatMessageCreated } from "@/hooks/realtime/use-chat-message-created"
 import { useChatMessageDeleted } from "@/hooks/realtime/use-chat-message-deleted"
+import { useChatInboxStore } from "@/hooks/chat/chat-inbox-state"
 import { fetchMessageHistory, sendMessage } from "@/lib/api/messages"
 import { useWorkspaceStore } from "../workspace/workspace-store"
 
@@ -48,6 +49,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
   const [restoreScrollDelta, setRestoreScrollDelta] = useState<number | null>(null)
   const [autoScrollToBottom, setAutoScrollToBottom] = useState(true)
   const [sending, setSending] = useState(false)
+  const [firstUnreadMessageId, setFirstUnreadMessageId] = useState<string | null>(null)
 
   const listContainerRef = useRef<HTMLDivElement | null>(null)
   const pendingTopMetaRef = useRef<ReachTopMeta | null>(null)
@@ -55,6 +57,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
   const loadedFromServerRef = useRef(0)
   const hasMoreServerHistoryRef = useRef(true)
   const topLoadFailedRef = useRef(false)
+  const baselineReadAtRef = useRef<string | null>(null)
 
   const buildUsersById = useCallback(() => {
     const ws = useWorkspaceStore.getState()
@@ -115,14 +118,45 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
   useChatMessageDeleted(handleRealtimeMessageDeleted)
 
   useEffect(() => {
-    setMessages(readStoredMessages(channelId).slice(-HISTORY_PAGE_SIZE))
+    const raw = readStoredMessages(channelId).slice(-HISTORY_PAGE_SIZE)
+    const seen = new Set<string>()
+    const cleaned = raw.filter((m) => {
+      if (seen.has(m.id)) return false
+      seen.add(m.id)
+      return true
+    })
+    setMessages(cleaned)
     setAutoScrollToBottom(true)
     loadingOlderRef.current = false
     pendingTopMetaRef.current = null
     loadedFromServerRef.current = 0
     hasMoreServerHistoryRef.current = true
     topLoadFailedRef.current = false
+    baselineReadAtRef.current =
+      useChatInboxStore.getState().lastReadAtByChatId[channelId.trim().toLowerCase()] ?? null
+    setFirstUnreadMessageId(null)
+    useChatInboxStore.getState().markRead(channelId)
   }, [channelId, normalizeHistory])
+
+  useEffect(() => {
+    const baselineReadAt = baselineReadAtRef.current
+    if (!baselineReadAt) {
+      setFirstUnreadMessageId(null)
+      return
+    }
+    const selfId = (useAuthStore.getState().user?.id ?? "").trim().toLowerCase()
+    const boundary = Date.parse(baselineReadAt)
+    if (Number.isNaN(boundary)) {
+      setFirstUnreadMessageId(null)
+      return
+    }
+    const target = messages.find((m) => {
+      const sent = Date.parse(m.sentAt ?? "")
+      if (Number.isNaN(sent) || sent <= boundary) return false
+      return (m.fromUserId ?? "").trim().toLowerCase() !== selfId
+    })
+    setFirstUnreadMessageId(target?.id ?? null)
+  }, [messages])
 
   useEffect(() => {
     let mounted = true
@@ -131,11 +165,17 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
         const history = await fetchMessageHistory(channelId, HISTORY_PAGE_SIZE, 0)
         if (!mounted) return
         const mapped = normalizeHistory(history)
-        if (mapped.length > 0) {
-          setMessages(mapped)
+        const seenLoad = new Set<string>()
+        const mappedDeduped = mapped.filter((m) => {
+          if (seenLoad.has(m.id)) return false
+          seenLoad.add(m.id)
+          return true
+        })
+        if (mappedDeduped.length > 0) {
+          setMessages(mappedDeduped)
           setAutoScrollToBottom(true)
         }
-        loadedFromServerRef.current = mapped.length
+        loadedFromServerRef.current = history.length
         hasMoreServerHistoryRef.current = history.length === HISTORY_PAGE_SIZE
       } catch {
       }
@@ -228,7 +268,11 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
         loadedFromServerRef.current += mapped.length
         hasMoreServerHistoryRef.current = older.length === HISTORY_PAGE_SIZE
         topLoadFailedRef.current = false
-        setMessages((current) => [...mapped, ...current])
+        setMessages((current) => {
+          const existingIds = new Set(current.map((m) => m.id))
+          const uniqueOlder = mapped.filter((m) => !existingIds.has(m.id))
+          return [...uniqueOlder, ...current]
+        })
       } catch {
         topLoadFailedRef.current = true
         loadingOlderRef.current = false
@@ -307,6 +351,7 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
 
   return {
     visibleMessages: messages,
+    firstUnreadMessageId,
     restoreScrollDelta,
     autoScrollToBottom,
     sending,

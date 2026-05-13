@@ -3,7 +3,6 @@
 import { useCallback, useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import type { ServerMemberDto } from "@/lib/api/dto"
 import { PhoneCall } from "lucide-react"
 import { ConnectingDots } from "./connecting-dots"
 
@@ -11,7 +10,6 @@ const MIC_POLICY_HINT = "проверь настройки политик бра
 
 type VoicePrejoinScreenProps = {
   initials: string
-  activeUsers: ServerMemberDto[]
   channelTitle: string
   phaseLabel: string | null
   showConnectingDots: boolean
@@ -22,7 +20,6 @@ type VoicePrejoinScreenProps = {
 
 export function VoicePrejoinScreen({
   initials,
-  activeUsers,
   channelTitle,
   phaseLabel,
   showConnectingDots,
@@ -59,32 +56,9 @@ export function VoicePrejoinScreen({
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 p-8">
       <div className="relative">
-        {activeUsers.length > 0 ? (
-          <div className="flex items-center justify-center gap-2">
-            {activeUsers.slice(0, 4).map((user) => (
-              <div
-                key={user.id}
-                className="flex size-14 items-center justify-center rounded-full bg-[#3f4248] text-sm font-semibold text-[#b5bac1]"
-                title={typeof user.name === "string" && user.name.trim() ? user.name : user.id}
-              >
-                {(
-                  typeof user.name === "string" && user.name.trim() ? user.name : user.id
-                )
-                  .slice(0, 2)
-                  .toUpperCase()}
-              </div>
-            ))}
-            {activeUsers.length > 4 ? (
-              <div className="flex size-14 items-center justify-center rounded-full bg-[#3f4248] text-sm font-semibold text-[#b5bac1]">
-                +{activeUsers.length - 4}
-              </div>
-            ) : null}
-          </div>
-        ) : (
-          <div className="flex size-20 items-center justify-center rounded-full bg-[#3f4248] text-lg font-semibold text-[#b5bac1]">
-            {initials}
-          </div>
-        )}
+        <div className="flex size-20 items-center justify-center rounded-full bg-[#3f4248] text-lg font-semibold text-[#b5bac1]">
+          {initials}
+        </div>
         {showConnectingDots ? (
           <div className="absolute -bottom-2 left-1/2 -translate-x-1/2">
             <ConnectingDots />
