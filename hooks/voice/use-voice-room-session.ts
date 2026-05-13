@@ -1,7 +1,9 @@
 import { useCallback, useRef, useState } from "react"
 import {
+  AudioPresets,
   Room,
   RoomEvent,
+  ScreenSharePresets,
   Track,
   createLocalAudioTrack,
   type LocalAudioTrack,
@@ -10,15 +12,30 @@ import {
   type RemoteTrack,
   type RemoteTrackPublication,
   type TrackPublication,
+  type VideoEncoding,
 } from "livekit-client"
 
 import { assertMicrophoneApiAvailable } from "@/lib/voice/assert-microphone-available"
+import { isFirefoxClient } from "@/lib/voice/is-firefox-client"
 import { readVoicePresence, VOICE_DEAFEN_DATA_MARK } from "@/lib/voice/voice-presence"
 import type { VoiceMember } from "@/hooks/voice/voice-state"
 import { useVoiceStore } from "@/hooks/voice/voice-state"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { voiceChannelConnect, voiceDisconnect } from "@/lib/api/voice"
-import { notifyError } from "@/lib/notify"
+import { notifyError, notifyInfo } from "@/lib/notify"
+
+/** Демонстрация: один слой (без simulcast), 1080p60, высокий битрейт. */
+const SCREEN_SHARE_PUBLISH_HQ: VideoEncoding = {
+  ...ScreenSharePresets.h1080fps30.encoding,
+  maxFramerate: 60,
+  maxBitrate: 20_000_000,
+}
+
+const SCREEN_SHARE_CAPTURE_HQ = {
+  width: 1920,
+  height: 1080,
+  frameRate: 60,
+} as const
 
 function findRemoteParticipantByIdentity(
   room: Room,
@@ -236,7 +253,14 @@ export function useVoiceRoomSessionController() {
       setStatusLine("")
       const connectSession = await voiceChannelConnect(clientId, voiceChatId)
 
-      const room = new Room({ adaptiveStream: true, dynacast: true })
+      const room = new Room({
+        // «screen» — не занижать разрешение удалённого видео на Retina/HiDPI (иначе демка выглядит мыльно).
+        adaptiveStream: { pixelDensity: "screen" },
+        dynacast: true,
+        publishDefaults: {
+          screenShareEncoding: SCREEN_SHARE_PUBLISH_HQ,
+        },
+      })
       roomRef.current = room
       const isCurrentOp = () => opIdRef.current === opId && roomRef.current === room
 
@@ -545,7 +569,49 @@ export function useVoiceRoomSessionController() {
     if (!room || !connected) return
     const enable = !room.localParticipant.isScreenShareEnabled
     try {
-      await room.localParticipant.setScreenShareEnabled(enable, { audio: true })
+      await room.localParticipant.setScreenShareEnabled(
+        enable,
+        enable
+          ? {
+              systemAudio: "include",
+              suppressLocalAudioPlayback: false,
+              resolution: SCREEN_SHARE_CAPTURE_HQ,
+              /** Кодер WebRTC: приоритет чёткости UI/текста, не «сглаживания» движения. */
+              contentHint: "detail",
+              audio: isFirefoxClient()
+                ? {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true,
+                  }
+                : {
+                    echoCancellation: false,
+                    noiseSuppression: false,
+                    autoGainControl: false,
+                  },
+            }
+          : undefined,
+        enable
+          ? {
+              audioPreset: AudioPresets.musicHighQualityStereo,
+              simulcast: false,
+              degradationPreference: "maintain-resolution",
+            }
+          : undefined,
+      )
+      if (enable && isFirefoxClient()) {
+        window.setTimeout(() => {
+          const r = roomRef.current
+          if (!r?.localParticipant.isScreenShareEnabled) return
+          const audioPub = r.localParticipant.getTrackPublication(Track.Source.ScreenShareAudio)
+          if (!audioPub?.track) {
+            notifyInfo(
+              "В Firefox звук демонстрации обычно только у вкладки браузера: в окне выбора включите «Поделиться звуком» (Share audio).",
+              "Нет звука экрана",
+            )
+          }
+        }, 500)
+      }
       if (!enable) {
         setLocalScreenVideoTrack(null)
       }

@@ -1,5 +1,7 @@
 "use client"
 
+import "webrtc-adapter"
+
 import { useEffect, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 

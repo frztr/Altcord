@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { PhoneCall } from "lucide-react"
 import { ConnectingDots } from "./connecting-dots"
 
-const MIC_POLICY_HINT = "проверь настройки политик браузера."
+const MIC_HINT = "Проверьте разрешения сайта для микрофона."
 
 type VoicePrejoinScreenProps = {
   initials: string
@@ -35,8 +35,11 @@ export function VoicePrejoinScreen({
       setJoinHint("Нет соединения с событиями.")
       return
     }
-    if (typeof navigator.mediaDevices?.getUserMedia !== "function") {
-      setJoinHint(MIC_POLICY_HINT)
+    if (
+      (typeof window !== "undefined" && !window.isSecureContext) ||
+      typeof navigator.mediaDevices?.getUserMedia !== "function"
+    ) {
+      setJoinHint(MIC_HINT)
       return
     }
     try {
@@ -47,7 +50,7 @@ export function VoicePrejoinScreen({
         t.stop()
       }
     } catch {
-      setJoinHint(MIC_POLICY_HINT)
+      setJoinHint(MIC_HINT)
       return
     }
     await onJoin()

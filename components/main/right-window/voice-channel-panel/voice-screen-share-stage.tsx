@@ -36,7 +36,7 @@ function AttachedScreenVideo({
       <div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden rounded-lg border border-black/30 bg-black">
         <video
           ref={ref}
-          className={cn("w-full object-contain", videoClassName)}
+          className={cn("h-full w-full object-contain", videoClassName)}
           playsInline
           muted={previewMuted}
           aria-label={label}
