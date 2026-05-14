@@ -35,10 +35,7 @@ export function VoicePrejoinScreen({
       setJoinHint("Нет соединения с событиями.")
       return
     }
-    if (
-      (typeof window !== "undefined" && !window.isSecureContext) ||
-      typeof navigator.mediaDevices?.getUserMedia !== "function"
-    ) {
+    if (typeof navigator.mediaDevices?.getUserMedia !== "function") {
       setJoinHint(MIC_HINT)
       return
     }
