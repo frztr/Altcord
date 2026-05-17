@@ -1,6 +1,7 @@
 import * as signalR from "@microsoft/signalr"
 
 import { getApiBaseUrl } from "@/lib/config"
+import { fetchServerInfo } from "@/lib/api/servers"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { notifySuccess } from "@/lib/notify"
@@ -11,6 +12,39 @@ import { unwrapGuid } from "./ids"
 
 let connection: signalR.HubConnection | null = null
 let connectGeneration = 0
+let activeAccessToken: string | null = null
+let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+let reconnectAttempts = 0
+
+const MAX_RECONNECT_ATTEMPTS = 12
+
+function clearReconnectTimer() {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer)
+    reconnectTimer = null
+  }
+}
+
+function reconnectDelayMs(attempt: number) {
+  return Math.min(30_000, 500 * 2 ** Math.min(attempt, 6))
+}
+
+function scheduleRealtimeReconnect(reason: string) {
+  clearReconnectTimer()
+  const token = activeAccessToken
+  if (!token) return
+  reconnectAttempts += 1
+  if (reconnectAttempts > MAX_RECONNECT_ATTEMPTS) {
+    console.error("[SignalR] reconnect attempts exhausted", reason)
+    return
+  }
+  const delay = reconnectDelayMs(reconnectAttempts)
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null
+    if (!activeAccessToken) return
+    startHubConnection(activeAccessToken, connectGeneration)
+  }, delay)
+}
 
 function createNegotiationAwareLogger(): signalR.ILogger {
   return {
@@ -106,27 +140,38 @@ function readChannelDeletedPayload(raw: unknown): { serverId: string; channelId:
   return { serverId, channelId }
 }
 
-export function connectRealtime(accessToken: string) {
-  if (typeof window === "undefined") return
-  const token = accessToken.trim()
-  if (!token) return
+function readVoiceMemberPayload(raw: unknown): { voiceChatId: string } | null {
+  if (!raw || typeof raw !== "object") return null
+  const o = raw as Record<string, unknown>
+  const voiceChatId = unwrapGuid(o.voiceChatId ?? o.VoiceChatId)
+  if (!voiceChatId) return null
+  return { voiceChatId }
+}
 
-  disconnectRealtime()
+function refreshVoicePresenceFromSocket(payload: unknown) {
+  const parsed = readVoiceMemberPayload(payload)
+  const serverId = useNavStore.getState().selectedServerId
+  if (!serverId) return
 
-  const myGen = connectGeneration
+  if (parsed) {
+    const channels = useWorkspaceStore.getState().channelsByServerId[serverId] ?? []
+    const voiceChatKey = parsed.voiceChatId.trim().toLowerCase()
+    const isKnownVoiceChannel = channels.some(
+      (ch) => ch.kind === "voice" && ch.id.trim().toLowerCase() === voiceChatKey,
+    )
+    if (!isKnownVoiceChannel) return
+  }
 
-  const base = getApiBaseUrl().replace(/\/+$/, "")
-  const url = `${base}/hubs/socketConnect`
-
-  const next = new signalR.HubConnectionBuilder()
-    .withUrl(url, {
-      accessTokenFactory: () => token,
-      transport: signalR.HttpTransportType.WebSockets | signalR.HttpTransportType.ServerSentEvents,
+  void fetchServerInfo(serverId)
+    .then((info) => {
+      useWorkspaceStore
+        .getState()
+        .setServerMembers(serverId, info.members ?? [], info.voiceClientsByChannelId ?? {})
     })
-    .configureLogging(createNegotiationAwareLogger())
-    .withAutomaticReconnect([0, 2000, 5000, 10000])
-    .build()
+    .catch(() => {})
+}
 
+function wireHubHandlers(next: signalR.HubConnection) {
   next.on("chat.message.created", (payload: unknown) => {
     emitChatMessageCreated(payload)
   })
@@ -193,21 +238,6 @@ export function connectRealtime(accessToken: string) {
     refreshFriendsAndWorkspace()
   })
 
-  connection = next
-  void next
-    .start()
-    .then(() => {
-      if (myGen !== connectGeneration) {
-        void next.stop().catch(() => { })
-      }
-    })
-    .catch((err: unknown) => {
-      if (myGen !== connectGeneration) return
-      const msg = err instanceof Error ? err.message : String(err)
-      if (msg.includes("stopped during negotiation")) return
-      console.error("[SignalR]", err)
-    })
-
   next.on("chat.message.deleted", (payload: unknown) => {
     emitChatMessageDeleted(payload)
   })
@@ -219,15 +249,104 @@ export function connectRealtime(accessToken: string) {
   next.on("group.created", () => {
     refreshFriendsAndWorkspace()
   })
+
+  const onVoiceMemberChange = (payload: unknown) => {
+    refreshVoicePresenceFromSocket(payload)
+  }
+  next.on("voice.member.connected", onVoiceMemberChange)
+  next.on("voice.member.disconnected", onVoiceMemberChange)
+  next.on("voice.member.state", onVoiceMemberChange)
+}
+
+function startHubConnection(token: string, myGen: number) {
+  const hub = connection
+  if (!hub || myGen !== connectGeneration) return
+  void hub
+    .start()
+    .then(() => {
+      if (myGen !== connectGeneration) {
+        void hub.stop().catch(() => {})
+        return
+      }
+      reconnectAttempts = 0
+    })
+    .catch((err: unknown) => {
+      if (myGen !== connectGeneration) return
+      const msg = err instanceof Error ? err.message : String(err)
+      if (msg.includes("stopped during negotiation")) return
+      console.error("[SignalR] start failed", err)
+      scheduleRealtimeReconnect("start-failed")
+    })
+}
+
+export function ensureRealtimeConnected(accessToken: string) {
+  if (typeof window === "undefined") return
+  const token = accessToken.trim()
+  if (!token) return
+  if (
+    connection &&
+    (connection.state === signalR.HubConnectionState.Connected ||
+      connection.state === signalR.HubConnectionState.Connecting ||
+      connection.state === signalR.HubConnectionState.Reconnecting)
+  ) {
+    return
+  }
+  connectRealtime(token)
+}
+
+export function connectRealtime(accessToken: string) {
+  if (typeof window === "undefined") return
+  const token = accessToken.trim()
+  if (!token) return
+
+  disconnectRealtime()
+
+  activeAccessToken = token
+  reconnectAttempts = 0
+  clearReconnectTimer()
+
+  const myGen = connectGeneration
+
+  const base = getApiBaseUrl().replace(/\/+$/, "")
+  const url = `${base}/hubs/socketConnect`
+
+  const next = new signalR.HubConnectionBuilder()
+    .withUrl(url, {
+      accessTokenFactory: () => token,
+      transport: signalR.HttpTransportType.WebSockets | signalR.HttpTransportType.ServerSentEvents,
+    })
+    .configureLogging(createNegotiationAwareLogger())
+    .withAutomaticReconnect([0, 2000, 5000, 10000, 20000])
+    .build()
+
+  wireHubHandlers(next)
+
+  next.onreconnected(() => {
+    if (myGen !== connectGeneration) return
+    reconnectAttempts = 0
+    refreshFriendsAndWorkspace()
+  })
+
+  next.onclose(() => {
+    if (myGen !== connectGeneration) return
+    useRealtimeClientStore.getState().setClientId(null)
+    scheduleRealtimeReconnect("closed")
+  })
+
+  connection = next
+  startHubConnection(token, myGen)
 }
 
 export function disconnectRealtime() {
   connectGeneration += 1
+  activeAccessToken = null
+  reconnectAttempts = 0
+  clearReconnectTimer()
   useRealtimeClientStore.getState().setClientId(null)
   if (!connection) return
   const c = connection
   connection = null
-  void c.stop().catch(() => { })
+  void c.stop().catch(() => {})
 }
 
 const chatMessageDeletedListeners = new Set<(payload: unknown) => void>()

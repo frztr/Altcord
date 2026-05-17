@@ -1,9 +1,8 @@
 import { useCallback, useRef, useState } from "react"
 import {
-  AudioPresets,
+  DisconnectReason,
   Room,
   RoomEvent,
-  ScreenSharePresets,
   Track,
   createLocalAudioTrack,
   type LocalAudioTrack,
@@ -12,52 +11,38 @@ import {
   type RemoteTrack,
   type RemoteTrackPublication,
   type TrackPublication,
-  type VideoEncoding,
 } from "livekit-client"
 
+import {
+  shouldUseKrispNoiseFilter,
+  tryEnableKrispOnMicrophone,
+} from "@/lib/voice/attach-krisp-to-local-mic"
 import { assertMicrophoneApiAvailable } from "@/lib/voice/assert-microphone-available"
 import { isFirefoxClient } from "@/lib/voice/is-firefox-client"
+import {
+  SCREEN_SHARE_PUBLISH_HQ,
+  SCREEN_SHARE_PUBLISH_OPTIONS,
+  buildScreenShareCaptureOptions,
+} from "@/lib/voice/screen-share-media"
+import { silenceLocalScreenShareAudioPlayback } from "@/lib/voice/silence-local-screen-share-audio"
 import { readVoicePresence, VOICE_DEAFEN_DATA_MARK } from "@/lib/voice/voice-presence"
 import type { VoiceMember, VoicePhase } from "@/hooks/voice/voice-state"
 import { useVoiceStore } from "@/hooks/voice/voice-state"
+import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { voiceChannelConnect, voiceDisconnect } from "@/lib/api/voice"
 import { notifyError, notifyInfo } from "@/lib/notify"
 
-const SCREEN_SHARE_PUBLISH_HQ: VideoEncoding = {
-  ...ScreenSharePresets.h1080fps30.encoding,
-  maxFramerate: 60,
-  maxBitrate: 20_000_000,
-}
+const VOICE_RECONNECT_MAX_ATTEMPTS = 8
 
-const SCREEN_SHARE_CAPTURE_HQ = {
-  width: 1920,
-  height: 1080,
-  frameRate: 60,
-} as const
-
-const SCREEN_SHARE_DISPLAY_MEDIA_HINTS = {
-  selfBrowserSurface: "exclude" as const,
-  surfaceSwitching: "include" as const,
-  suppressLocalAudioPlayback: true,
-  systemAudio: "exclude" as const,
-}
-
-const SCREEN_SHARE_AUDIO_CAPTURE: {
-  echoCancellation: boolean
-  noiseSuppression: boolean
-  autoGainControl: boolean
-} = {
-  echoCancellation: true,
-  noiseSuppression: false,
-  autoGainControl: true,
-}
-
-const SCREEN_SHARE_PUBLISH_OPTIONS = {
-  audioPreset: AudioPresets.musicHighQualityStereo,
-  simulcast: false,
-  degradationPreference: "maintain-resolution" as const,
-  dtx: false,
+function isVoiceDisconnectRecoverable(reason?: DisconnectReason): boolean {
+  if (reason === undefined) return true
+  return (
+    reason !== DisconnectReason.CLIENT_INITIATED &&
+    reason !== DisconnectReason.PARTICIPANT_REMOVED &&
+    reason !== DisconnectReason.ROOM_DELETED &&
+    reason !== DisconnectReason.DUPLICATE_IDENTITY
+  )
 }
 
 function findRemoteParticipantByIdentity(
@@ -133,6 +118,13 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
   const audioElsRef = useRef<Map<string, HTMLAudioElement>>(new Map())
   const speakingIdsRef = useRef<Set<string>>(new Set())
   const opIdRef = useRef(0)
+  const userLeftVoiceRef = useRef(false)
+  const voiceReconnectTargetRef = useRef<{ clientId: string; voiceChatId: string } | null>(null)
+  const voiceReconnectAttemptRef = useRef(0)
+  const voiceReconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const connectToVoiceRef = useRef<
+    ((clientId: string, voiceChatId: string, options?: { reconnect?: boolean }) => Promise<void>) | null
+  >(null)
   const deafenedRef = useRef(false)
   const deafenIdsFromDataRef = useRef(new Set<string>())
   const screenShareWatchParticipantIdRef = useRef<string | null>(null)
@@ -157,12 +149,18 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
   const syncRemoteAudioElements = useCallback(() => {
     const deaf = deafenedRef.current
     const watch = screenShareWatchParticipantIdRef.current
+    const localIdentity = roomRef.current?.localParticipant.identity
     for (const [key, el] of audioElsRef.current.entries()) {
       let participantId: string | undefined
       if (key.startsWith("ssa:")) {
         const trackSid = key.slice(4)
         participantId = ssaTrackSidToParticipantIdRef.current.get(trackSid)
+        const isOwnStream =
+          participantId !== undefined &&
+          localIdentity !== undefined &&
+          participantId === localIdentity
         const ssaUnlocked =
+          !isOwnStream &&
           participantId !== undefined &&
           watch !== null &&
           watch !== "local" &&
@@ -270,7 +268,15 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     audioElsRef.current.clear()
   }, [])
 
-  const disconnectRoom = useCallback(async () => {
+  const clearVoiceReconnectTimer = useCallback(() => {
+    if (voiceReconnectTimerRef.current) {
+      clearTimeout(voiceReconnectTimerRef.current)
+      voiceReconnectTimerRef.current = null
+    }
+  }, [])
+
+  const disconnectRoom = useCallback(async (options?: { preserveSession?: boolean }) => {
+    clearVoiceReconnectTimer()
     opIdRef.current += 1
     const room = roomRef.current
     screenShareWatchParticipantIdRef.current = null
@@ -291,7 +297,12 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     roomRef.current = null
     speakingIdsRef.current.clear()
     deafenIdsFromDataRef.current.clear()
-    resetVoiceState()
+    if (!options?.preserveSession) {
+      resetVoiceState()
+      voiceReconnectTargetRef.current = null
+    } else {
+      setConnected(false)
+    }
     setMicMuted(false)
     setDeafenedState(false)
     setMicPublished(false)
@@ -313,7 +324,43 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
       await room.disconnect()
     }
     cleanupAudio()
-  }, [cleanupAudio, resetVoiceState, setDeafenedState])
+  }, [cleanupAudio, clearVoiceReconnectTimer, resetVoiceState, setConnected, setDeafenedState])
+
+  const scheduleVoiceReconnect = useCallback(() => {
+    clearVoiceReconnectTimer()
+    if (userLeftVoiceRef.current) return
+    const target = voiceReconnectTargetRef.current
+    if (!target) return
+
+    const attempt = voiceReconnectAttemptRef.current + 1
+    if (attempt > VOICE_RECONNECT_MAX_ATTEMPTS) {
+      voiceReconnectTargetRef.current = null
+      resetVoiceState()
+      setMicMuted(false)
+      setDeafenedState(false)
+      setStatusLine("")
+      return
+    }
+    voiceReconnectAttemptRef.current = attempt
+    setPhase("reconnecting")
+    setStatusLine("")
+
+    const delayMs = Math.min(15_000, 750 * 2 ** (attempt - 1))
+    voiceReconnectTimerRef.current = setTimeout(() => {
+      voiceReconnectTimerRef.current = null
+      const clientId = useRealtimeClientStore.getState().clientId
+      if (userLeftVoiceRef.current || !voiceReconnectTargetRef.current || !clientId) {
+        resetVoiceState()
+        return
+      }
+      const { voiceChatId } = voiceReconnectTargetRef.current
+      void connectToVoiceRef
+        .current?.(clientId, voiceChatId, { reconnect: true })
+        .catch(() => {
+          scheduleVoiceReconnect()
+        })
+    }, delayMs)
+  }, [clearVoiceReconnectTimer, resetVoiceState, setDeafenedState, setMicMuted, setPhase, setStatusLine])
 
   const run = useCallback(
     async (fn: () => Promise<void>) => {
@@ -322,13 +369,14 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
         await fn()
       } catch (e) {
         const message = e instanceof Error ? e.message : "Ошибка"
-        if (
+        const silentReconnect =
+          useVoiceStore.getState().phase === "reconnecting" ||
           message.includes("Received leave request while trying to (re)connect") ||
           message.includes("LiveKit remove participant failed")
-        ) {
-          setStatusLine("")
-        } else {
+        if (!silentReconnect) {
           notifyError(message)
+        } else {
+          setStatusLine("")
         }
         setPhase("idle")
       } finally {
@@ -339,8 +387,13 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
   )
 
   const connectToVoice = useCallback(
-    async (clientId: string, voiceChatId: string) => {
-      await disconnectRoom()
+    async (clientId: string, voiceChatId: string, options?: { reconnect?: boolean }) => {
+      if (!options?.reconnect) {
+        userLeftVoiceRef.current = false
+        voiceReconnectAttemptRef.current = 0
+        voiceReconnectTargetRef.current = { clientId, voiceChatId }
+      }
+      await disconnectRoom({ preserveSession: options?.reconnect })
       const opId = ++opIdRef.current
       setPhase("connecting")
       setStatusLine("")
@@ -356,9 +409,13 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
       roomRef.current = room
       const isCurrentOp = () => opIdRef.current === opId && roomRef.current === room
 
-      room.on(RoomEvent.Disconnected, () => {
-        if (!isCurrentOp()) return
-        resetVoiceState()
+      room.on(RoomEvent.Disconnected, (reason?: DisconnectReason) => {
+        if (roomRef.current !== room && roomRef.current !== null) return
+        const shouldReconnect =
+          !userLeftVoiceRef.current &&
+          voiceReconnectTargetRef.current !== null &&
+          isVoiceDisconnectRecoverable(reason)
+
         setMicMuted(false)
         setDeafenedState(false)
         setMicPublished(false)
@@ -366,7 +423,24 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
         setLocalScreenVideoTrack(null)
         screenShareWatchParticipantIdRef.current = null
         ssaTrackSidToParticipantIdRef.current.clear()
+        micAudioKeyToParticipantIdRef.current.clear()
         cleanupAudio()
+        if (micRef.current) {
+          micRef.current.stop()
+          micRef.current = null
+        }
+        roomRef.current = null
+
+        if (!shouldReconnect) {
+          voiceReconnectTargetRef.current = null
+          resetVoiceState()
+          return
+        }
+
+        setConnected(false)
+        setPhase("reconnecting")
+        setStatusLine("")
+        scheduleVoiceReconnect()
       })
       room.on(RoomEvent.Reconnecting, () => {
         if (!isCurrentOp()) return
@@ -434,6 +508,10 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
       })
       room.on(RoomEvent.LocalTrackPublished, (publication) => {
         if (!isCurrentOp()) return
+        if (publication.source === Track.Source.ScreenShareAudio) {
+          silenceLocalScreenShareAudioPlayback(room)
+          return
+        }
         if (
           publication.source === Track.Source.ScreenShare &&
           publication.track?.kind === Track.Kind.Video
@@ -500,12 +578,14 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
           }
           if (track.kind !== Track.Kind.Audio) return
           if (publication.source === Track.Source.ScreenShareAudio) {
+            if (participant.identity === room.localParticipant.identity) return
             ssaTrackSidToParticipantIdRef.current.set(
               publication.trackSid,
               participant.identity,
             )
             const audio = document.createElement("audio")
             audio.autoplay = true
+            audio.preservesPitch = true
             track.attach(audio)
             const key = `ssa:${publication.trackSid}`
             audioElsRef.current.set(key, audio)
@@ -572,12 +652,26 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
         return
       }
       assertMicrophoneApiAvailable()
+      const useKrisp = shouldUseKrispNoiseFilter(connectSession.liveKitUrl)
       const mic = await createLocalAudioTrack({
         echoCancellation: true,
-        noiseSuppression: true,
+        noiseSuppression: !useKrisp,
       })
       micRef.current = mic
       await room.localParticipant.publishTrack(mic)
+      if (useKrisp) {
+        try {
+          const krispActive = await tryEnableKrispOnMicrophone(mic, room)
+          if (!krispActive) {
+            notifyInfo(
+              "Krisp не активировался. Используется обычный микрофон.",
+              "Микрофон",
+            )
+          }
+        } catch {
+          /* подключение к каналу важнее, чем Krisp */
+        }
+      }
       if (!isCurrentOp()) {
         mic.stop()
         await room.localParticipant.unpublishTrack(mic)
@@ -593,6 +687,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
       setMicMuted(false)
       setDeafenedState(false)
       setStatusLine("")
+      voiceReconnectAttemptRef.current = 0
     },
     [
       syncRemoteAudioElements,
@@ -600,6 +695,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
       disconnectRoom,
       rebuildMembers,
       resetVoiceState,
+      scheduleVoiceReconnect,
       setConnected,
       setDeafenedState,
       setMicMuted,
@@ -609,8 +705,13 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     ],
   )
 
+  connectToVoiceRef.current = connectToVoice
+
   const leaveVoice = useCallback(
     async (clientId: string) => {
+      userLeftVoiceRef.current = true
+      voiceReconnectTargetRef.current = null
+      clearVoiceReconnectTimer()
       setPhase("disconnecting")
       await disconnectRoom()
       await voiceDisconnect(clientId)
@@ -619,7 +720,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
       setPhase("idle")
       setStatusLine("")
     },
-    [disconnectRoom, setConnected, setPhase, setSession, setStatusLine],
+    [clearVoiceReconnectTimer, disconnectRoom, setConnected, setPhase, setSession, setStatusLine],
   )
 
   const toggleMicMute = useCallback(async () => {
@@ -674,16 +775,12 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     try {
       await room.localParticipant.setScreenShareEnabled(
         enable,
-        enable
-          ? {
-              ...SCREEN_SHARE_DISPLAY_MEDIA_HINTS,
-              resolution: SCREEN_SHARE_CAPTURE_HQ,
-              contentHint: "detail",
-              audio: SCREEN_SHARE_AUDIO_CAPTURE,
-            }
-          : undefined,
+        enable ? buildScreenShareCaptureOptions() : undefined,
         enable ? SCREEN_SHARE_PUBLISH_OPTIONS : undefined,
       )
+      if (enable) {
+        silenceLocalScreenShareAudioPlayback(room)
+      }
       if (enable && isFirefoxClient()) {
         window.setTimeout(() => {
           const r = roomRef.current

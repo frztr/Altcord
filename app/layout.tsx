@@ -12,6 +12,7 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata: Metadata = {
   title: "Altcord",
   description: "Altcord",
+  icons: { icon: "/logo.jpg" },
 }
 
 const runtimeApiBase =
@@ -27,7 +28,6 @@ export default function RootLayout({
   return (
     <html lang="ru" suppressHydrationWarning>
       <head>
-        <title></title>
         <Script id="altord-api-base" strategy="beforeInteractive">
           {`window.__ALTORD_API_BASE__=${JSON.stringify(runtimeApiBase)};`}
         </Script>
