@@ -3,6 +3,7 @@ import {
   DisconnectReason,
   Room,
   RoomEvent,
+  ScreenSharePresets,
   Track,
   createLocalAudioTrack,
   type LocalAudioTrack,
@@ -11,6 +12,7 @@ import {
   type RemoteTrack,
   type RemoteTrackPublication,
   type TrackPublication,
+  type VideoEncoding,
 } from "livekit-client"
 
 import {
@@ -19,12 +21,6 @@ import {
 } from "@/lib/voice/attach-krisp-to-local-mic"
 import { assertMicrophoneApiAvailable } from "@/lib/voice/assert-microphone-available"
 import { isFirefoxClient } from "@/lib/voice/is-firefox-client"
-import {
-  SCREEN_SHARE_PUBLISH_HQ,
-  SCREEN_SHARE_PUBLISH_OPTIONS,
-  buildScreenShareCaptureOptions,
-} from "@/lib/voice/screen-share-media"
-import { silenceLocalScreenShareAudioPlayback } from "@/lib/voice/silence-local-screen-share-audio"
 import { readVoicePresence, VOICE_DEAFEN_DATA_MARK } from "@/lib/voice/voice-presence"
 import type { VoiceMember, VoicePhase } from "@/hooks/voice/voice-state"
 import { useVoiceStore } from "@/hooks/voice/voice-state"
@@ -32,6 +28,45 @@ import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { voiceChannelConnect, voiceDisconnect } from "@/lib/api/voice"
 import { notifyError, notifyInfo } from "@/lib/notify"
+
+const SCREEN_SHARE_PUBLISH_HQ: VideoEncoding = {
+  ...ScreenSharePresets.h1080fps30.encoding,
+  maxFramerate: 60,
+  maxBitrate: 20_000_000,
+}
+
+const SCREEN_SHARE_CAPTURE_HQ = {
+  width: 1920,
+  height: 1080,
+  frameRate: 60,
+} as const
+
+const SCREEN_SHARE_DISPLAY_MEDIA_HINTS = {
+  selfBrowserSurface: "exclude" as const,
+  surfaceSwitching: "include" as const,
+  suppressLocalAudioPlayback: true,
+  systemAudio: "exclude" as const,
+}
+
+const SCREEN_SHARE_AUDIO_CAPTURE = {
+  echoCancellation: true,
+  noiseSuppression: false,
+  autoGainControl: true,
+}
+
+/** Opus ceiling for screen-share audio (default stereo HQ preset is 128 kbps). */
+const SCREEN_SHARE_AUDIO_PRESET = {
+  maxBitrate: 328_000,
+  priority: "high" as const,
+}
+
+const SCREEN_SHARE_PUBLISH_OPTIONS = {
+  audioPreset: SCREEN_SHARE_AUDIO_PRESET,
+  simulcast: false,
+  degradationPreference: "maintain-resolution" as const,
+  dtx: false,
+  forceStereo: true,
+}
 
 const VOICE_RECONNECT_MAX_ATTEMPTS = 8
 
@@ -149,18 +184,12 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
   const syncRemoteAudioElements = useCallback(() => {
     const deaf = deafenedRef.current
     const watch = screenShareWatchParticipantIdRef.current
-    const localIdentity = roomRef.current?.localParticipant.identity
     for (const [key, el] of audioElsRef.current.entries()) {
       let participantId: string | undefined
       if (key.startsWith("ssa:")) {
         const trackSid = key.slice(4)
         participantId = ssaTrackSidToParticipantIdRef.current.get(trackSid)
-        const isOwnStream =
-          participantId !== undefined &&
-          localIdentity !== undefined &&
-          participantId === localIdentity
         const ssaUnlocked =
-          !isOwnStream &&
           participantId !== undefined &&
           watch !== null &&
           watch !== "local" &&
@@ -508,10 +537,6 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
       })
       room.on(RoomEvent.LocalTrackPublished, (publication) => {
         if (!isCurrentOp()) return
-        if (publication.source === Track.Source.ScreenShareAudio) {
-          silenceLocalScreenShareAudioPlayback(room)
-          return
-        }
         if (
           publication.source === Track.Source.ScreenShare &&
           publication.track?.kind === Track.Kind.Video
@@ -578,14 +603,12 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
           }
           if (track.kind !== Track.Kind.Audio) return
           if (publication.source === Track.Source.ScreenShareAudio) {
-            if (participant.identity === room.localParticipant.identity) return
             ssaTrackSidToParticipantIdRef.current.set(
               publication.trackSid,
               participant.identity,
             )
             const audio = document.createElement("audio")
             audio.autoplay = true
-            audio.preservesPitch = true
             track.attach(audio)
             const key = `ssa:${publication.trackSid}`
             audioElsRef.current.set(key, audio)
@@ -775,12 +798,16 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     try {
       await room.localParticipant.setScreenShareEnabled(
         enable,
-        enable ? buildScreenShareCaptureOptions() : undefined,
+        enable
+          ? {
+              ...SCREEN_SHARE_DISPLAY_MEDIA_HINTS,
+              resolution: SCREEN_SHARE_CAPTURE_HQ,
+              contentHint: "detail",
+              audio: SCREEN_SHARE_AUDIO_CAPTURE,
+            }
+          : undefined,
         enable ? SCREEN_SHARE_PUBLISH_OPTIONS : undefined,
       )
-      if (enable) {
-        silenceLocalScreenShareAudioPlayback(room)
-      }
       if (enable && isFirefoxClient()) {
         window.setTimeout(() => {
           const r = roomRef.current
