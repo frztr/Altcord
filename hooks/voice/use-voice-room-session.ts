@@ -22,6 +22,7 @@ import {
 } from "@/lib/voice/attach-krisp-to-local-mic"
 import { assertMicrophoneApiAvailable } from "@/lib/voice/assert-microphone-available"
 import { isFirefoxClient } from "@/lib/voice/is-firefox-client"
+import { createScreenShareLocalTracks } from "@/lib/voice/screen-share-capture"
 import { readVoicePresence, VOICE_DEAFEN_DATA_MARK } from "@/lib/voice/voice-presence"
 import type { VoiceMember, VoicePhase } from "@/hooks/voice/voice-state"
 import { useVoiceStore } from "@/hooks/voice/voice-state"
@@ -828,13 +829,32 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     if (!room || !connected) return
     const enable = !room.localParticipant.isScreenShareEnabled
     try {
-      await room.localParticipant.setScreenShareEnabled(
-        enable,
-        enable ? buildScreenShareCaptureOptions() : undefined,
-        enable ? SCREEN_SHARE_PUBLISH_OPTIONS : undefined,
-      )
       if (enable) {
+        const tracks = await createScreenShareLocalTracks(buildScreenShareCaptureOptions())
+        try {
+          for (const track of tracks) {
+            await room.localParticipant.publishTrack(track, SCREEN_SHARE_PUBLISH_OPTIONS)
+          }
+        } catch (publishError) {
+          tracks.forEach((t) => t.stop())
+          throw publishError
+        }
         tunePublishedScreenShareTracks(room)
+        const screenVideo = tracks.find((t) => t.kind === Track.Kind.Video)
+        screenVideo?.mediaStreamTrack.addEventListener(
+          "ended",
+          () => {
+            const r = roomRef.current
+            if (!r?.localParticipant.isScreenShareEnabled) return
+            void r.localParticipant.setScreenShareEnabled(false).finally(() => {
+              setLocalScreenVideoTrack(null)
+              if (r) rebuildMembers(r)
+            })
+          },
+          { once: true },
+        )
+      } else {
+        await room.localParticipant.setScreenShareEnabled(false)
       }
       if (enable && isFirefoxClient()) {
         window.setTimeout(() => {
