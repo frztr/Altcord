@@ -22,6 +22,7 @@ import {
 } from "@/lib/voice/attach-krisp-to-local-mic"
 import { assertMicrophoneApiAvailable } from "@/lib/voice/assert-microphone-available"
 import { isFirefoxClient } from "@/lib/voice/is-firefox-client"
+import { createScreenShareLocalTracks } from "@/lib/voice/screen-share-capture"
 import { readVoicePresence, VOICE_DEAFEN_DATA_MARK } from "@/lib/voice/voice-presence"
 import type { VoiceMember, VoicePhase } from "@/hooks/voice/voice-state"
 import { useVoiceStore } from "@/hooks/voice/voice-state"
@@ -192,6 +193,8 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
   const deafenedRef = useRef(false)
   const deafenIdsFromDataRef = useRef(new Set<string>())
   const screenShareWatchParticipantIdRef = useRef<string | null>(null)
+  /** Mute voice-room playback while sharing so system/tab capture does not re-broadcast chat. */
+  const localScreenSharingRef = useRef(false)
   const ssaTrackSidToParticipantIdRef = useRef<Map<string, string>>(new Map())
   const micAudioKeyToParticipantIdRef = useRef<Map<string, string>>(new Map())
   const participantChannelVolumesRef = useRef<Map<string, number>>(new Map())
@@ -212,6 +215,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
 
   const syncRemoteAudioElements = useCallback(() => {
     const deaf = deafenedRef.current
+    const blockVoicePlayback = localScreenSharingRef.current
     const watch = screenShareWatchParticipantIdRef.current
     for (const [key, el] of audioElsRef.current.entries()) {
       let participantId: string | undefined
@@ -230,7 +234,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
             : 1
         el.volume = vol
       } else {
-        el.muted = deaf
+        el.muted = deaf || blockVoicePlayback
         participantId = micAudioKeyToParticipantIdRef.current.get(key)
         const vol =
           participantId !== undefined
@@ -338,6 +342,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     opIdRef.current += 1
     const room = roomRef.current
     screenShareWatchParticipantIdRef.current = null
+    localScreenSharingRef.current = false
     ssaTrackSidToParticipantIdRef.current.clear()
     micAudioKeyToParticipantIdRef.current.clear()
     participantChannelVolumesRef.current.clear()
@@ -482,6 +487,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
         setRemoteScreenVideos([])
         setLocalScreenVideoTrack(null)
         screenShareWatchParticipantIdRef.current = null
+        localScreenSharingRef.current = false
         ssaTrackSidToParticipantIdRef.current.clear()
         micAudioKeyToParticipantIdRef.current.clear()
         cleanupAudio()
@@ -572,7 +578,9 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
           publication.source === Track.Source.ScreenShare &&
           publication.track?.kind === Track.Kind.Video
         ) {
+          localScreenSharingRef.current = true
           setLocalScreenVideoTrack(publication.track as LocalVideoTrack)
+          syncRemoteAudioElements()
           rebuildMembers(room)
         }
       })
@@ -582,7 +590,9 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
           publication.source === Track.Source.ScreenShare &&
           publication.track?.kind === Track.Kind.Video
         ) {
+          localScreenSharingRef.current = false
           setLocalScreenVideoTrack(null)
+          syncRemoteAudioElements()
           rebuildMembers(room)
         }
       })
@@ -828,13 +838,45 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     if (!room || !connected) return
     const enable = !room.localParticipant.isScreenShareEnabled
     try {
-      await room.localParticipant.setScreenShareEnabled(
-        enable,
-        enable ? buildScreenShareCaptureOptions() : undefined,
-        enable ? SCREEN_SHARE_PUBLISH_OPTIONS : undefined,
-      )
       if (enable) {
+        const captureOptions = buildScreenShareCaptureOptions()
+        const tracks = await createScreenShareLocalTracks(captureOptions)
+        localScreenSharingRef.current = true
+        syncRemoteAudioElements()
+        try {
+          for (const track of tracks) {
+            await room.localParticipant.publishTrack(track, SCREEN_SHARE_PUBLISH_OPTIONS)
+          }
+        } catch (publishError) {
+          localScreenSharingRef.current = false
+          tracks.forEach((t) => t.stop())
+          syncRemoteAudioElements()
+          throw publishError
+        }
         tunePublishedScreenShareTracks(room)
+        const screenVideo = tracks.find((t) => t.kind === Track.Kind.Video)
+        screenVideo?.mediaStreamTrack.addEventListener(
+          "ended",
+          () => {
+            const r = roomRef.current
+            if (!r?.localParticipant.isScreenShareEnabled) return
+            void r.localParticipant.setScreenShareEnabled(false).finally(() => {
+              localScreenSharingRef.current = false
+              setLocalScreenVideoTrack(null)
+              syncRemoteAudioElements()
+              if (r) rebuildMembers(r)
+            })
+          },
+          { once: true },
+        )
+        notifyInfo(
+          "Голоса участников у вас приглушены, пока идёт демонстрация — так они не попадают в звук стрима. Слушайте команду в наушниках, если нужно.",
+          "Демонстрация экрана",
+        )
+      } else {
+        await room.localParticipant.setScreenShareEnabled(false)
+        localScreenSharingRef.current = false
+        syncRemoteAudioElements()
       }
       if (enable && isFirefoxClient()) {
         window.setTimeout(() => {
@@ -867,7 +909,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
           : msg || "Не удалось выключить демонстрацию экрана",
       )
     }
-  }, [connected, rebuildMembers])
+  }, [connected, rebuildMembers, syncRemoteAudioElements])
 
   return {
     busy,
