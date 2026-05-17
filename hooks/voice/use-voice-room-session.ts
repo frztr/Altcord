@@ -5,6 +5,7 @@ import {
   RoomEvent,
   ScreenSharePresets,
   Track,
+  VideoQuality,
   createLocalAudioTrack,
   type LocalAudioTrack,
   type LocalVideoTrack,
@@ -30,9 +31,9 @@ import { voiceChannelConnect, voiceDisconnect } from "@/lib/api/voice"
 import { notifyError, notifyInfo } from "@/lib/notify"
 
 const SCREEN_SHARE_PUBLISH_HQ: VideoEncoding = {
-  ...ScreenSharePresets.h1080fps30.encoding,
+  ...ScreenSharePresets.original.encoding,
   maxFramerate: 60,
-  maxBitrate: 20_000_000,
+  maxBitrate: 25_000_000,
 }
 
 const SCREEN_SHARE_CAPTURE_HQ = {
@@ -45,27 +46,55 @@ const SCREEN_SHARE_DISPLAY_MEDIA_HINTS = {
   selfBrowserSurface: "exclude" as const,
   surfaceSwitching: "include" as const,
   suppressLocalAudioPlayback: true,
-  systemAudio: "exclude" as const,
+}
+
+function buildScreenShareCaptureOptions() {
+  return {
+    ...SCREEN_SHARE_DISPLAY_MEDIA_HINTS,
+    systemAudio: isFirefoxClient() ? ("exclude" as const) : ("include" as const),
+    resolution: SCREEN_SHARE_CAPTURE_HQ,
+    contentHint: "motion" as const,
+    audio: SCREEN_SHARE_AUDIO_CAPTURE,
+  }
 }
 
 const SCREEN_SHARE_AUDIO_CAPTURE = {
   echoCancellation: true,
   noiseSuppression: false,
   autoGainControl: true,
+  channelCount: 2,
+  sampleRate: 48_000,
 }
 
-/** Opus ceiling for screen-share audio (default stereo HQ preset is 128 kbps). */
 const SCREEN_SHARE_AUDIO_PRESET = {
   maxBitrate: 328_000,
   priority: "high" as const,
 }
 
 const SCREEN_SHARE_PUBLISH_OPTIONS = {
-  audioPreset: SCREEN_SHARE_AUDIO_PRESET,
+  screenShareEncoding: SCREEN_SHARE_PUBLISH_HQ,
+  videoCodec: "vp9" as const,
   simulcast: false,
   degradationPreference: "maintain-resolution" as const,
+  audioPreset: SCREEN_SHARE_AUDIO_PRESET,
   dtx: false,
+  red: false,
   forceStereo: true,
+}
+
+function applyMaxScreenShareSubscribeQuality(
+  publication: RemoteTrackPublication,
+): void {
+  void publication.setSubscribed(true)
+  publication.setVideoQuality(VideoQuality.HIGH)
+}
+
+function tunePublishedScreenShareTracks(room: Room): void {
+  const screenPub = room.localParticipant.getTrackPublication(Track.Source.ScreenShare)
+  const video = screenPub?.videoTrack
+  if (video) {
+    void video.setDegradationPreference("maintain-resolution")
+  }
 }
 
 const VOICE_RECONNECT_MAX_ATTEMPTS = 8
@@ -231,7 +260,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
         const p = findRemoteParticipantByIdentity(room, id)
         const pub = p?.getTrackPublication(Track.Source.ScreenShare)
         if (pub) {
-          void pub.setSubscribed(true)
+          applyMaxScreenShareSubscribeQuality(pub)
         }
       }
     },
@@ -429,10 +458,12 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
       const connectSession = await voiceChannelConnect(clientId, voiceChatId)
 
       const room = new Room({
-        adaptiveStream: { pixelDensity: "screen" },
-        dynacast: true,
+        adaptiveStream: false,
+        dynacast: false,
         publishDefaults: {
           screenShareEncoding: SCREEN_SHARE_PUBLISH_HQ,
+          simulcast: false,
+          degradationPreference: "maintain-resolution",
         },
       })
       roomRef.current = room
@@ -588,6 +619,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
               rebuildMembers(room)
               return
             }
+            publication.setVideoQuality(VideoQuality.HIGH)
             const displayName = participant.name?.trim() || participant.identity
             setRemoteScreenVideos((prev) => [
               ...prev.filter((x) => x.participantId !== participant.identity),
@@ -798,16 +830,12 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     try {
       await room.localParticipant.setScreenShareEnabled(
         enable,
-        enable
-          ? {
-              ...SCREEN_SHARE_DISPLAY_MEDIA_HINTS,
-              resolution: SCREEN_SHARE_CAPTURE_HQ,
-              contentHint: "detail",
-              audio: SCREEN_SHARE_AUDIO_CAPTURE,
-            }
-          : undefined,
+        enable ? buildScreenShareCaptureOptions() : undefined,
         enable ? SCREEN_SHARE_PUBLISH_OPTIONS : undefined,
       )
+      if (enable) {
+        tunePublishedScreenShareTracks(room)
+      }
       if (enable && isFirefoxClient()) {
         window.setTimeout(() => {
           const r = roomRef.current
