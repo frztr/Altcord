@@ -59,9 +59,9 @@ function buildScreenShareCaptureOptions() {
 }
 
 const SCREEN_SHARE_AUDIO_CAPTURE = {
-  echoCancellation: true,
+  echoCancellation: false,
   noiseSuppression: false,
-  autoGainControl: true,
+  autoGainControl: false,
   channelCount: 2,
   sampleRate: 48_000,
 }
