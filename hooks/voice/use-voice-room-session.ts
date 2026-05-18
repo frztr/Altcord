@@ -34,7 +34,7 @@ import { notifyError, notifyInfo } from "@/lib/notify"
 const SCREEN_SHARE_PUBLISH_HQ: VideoEncoding = {
   ...ScreenSharePresets.original.encoding,
   maxFramerate: 60,
-  maxBitrate: 25_000_000,
+  maxBitrate: 14_000_000,
 }
 
 const SCREEN_SHARE_CAPTURE_HQ = {

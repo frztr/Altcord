@@ -1,4 +1,3 @@
-/** Колонки и строки для сетки участников на всю область (как в Discord). */
 export function voiceParticipantGridDims(count: number): {
   cols: number
   rows: number

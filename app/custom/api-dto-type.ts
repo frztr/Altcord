@@ -91,7 +91,6 @@ export type ServerInfoDto = {
   id: string
   name: string
   members: ServerMemberDto[]
-  /** Ключ — id голосового канала (нижний регистр), список из GET /servers/get. */
   voiceClientsByChannelId?: Record<string, ActiveVoiceClientBrief[]>
 }
 

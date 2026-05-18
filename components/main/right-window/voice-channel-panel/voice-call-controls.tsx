@@ -12,7 +12,6 @@ type VoiceCallControlsProps = {
   onToggleDeafen: () => void
   onToggleScreenShare: () => void
   onLeave: () => void
-  /** Узкая полоса под стримом — меньше кнопки, больше места под видео */
   compact?: boolean
 }
 

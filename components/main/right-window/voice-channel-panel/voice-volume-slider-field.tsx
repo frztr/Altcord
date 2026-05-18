@@ -4,10 +4,8 @@ import type { CSSProperties } from "react"
 import { cn } from "@/lib/utils"
 
 type VoiceVolumeSliderFieldProps = {
-  /** 0…1 */
   volume: number
   onChange: (volume: number) => void
-  /** Строка «Громкость» и бейдж с % */
   showHeader?: boolean
   className?: string
 }
