@@ -57,6 +57,7 @@ using MediatR;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WebApp.Middleware;
@@ -267,6 +268,12 @@ builder.Services.AddOptions<FormOptions>()
     .Configure<IOptions<MinioStorageOptions>>((form, minio) =>
     {
         form.MultipartBodyLengthLimit = minio.Value.MaxFileBytes;
+    });
+
+builder.Services.AddOptions<KestrelServerOptions>()
+    .Configure<IOptions<MinioStorageOptions>>((kestrel, minio) =>
+    {
+        kestrel.Limits.MaxRequestBodySize = minio.Value.MaxFileBytes;
     });
 
 builder.Services
