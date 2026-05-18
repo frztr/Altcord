@@ -56,6 +56,7 @@ using Infrastructure.Voice;
 using MediatR;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WebApp.Middleware;
@@ -261,6 +262,12 @@ builder.Services.AddOptions<MinioStorageOptions>()
     .Validate(o => !string.IsNullOrWhiteSpace(o.Bucket), "MINIO_BUCKET is required")
     .Validate(o => !string.IsNullOrWhiteSpace(o.Region), "MINIO_REGION is required")
     .ValidateOnStart();
+
+builder.Services.AddOptions<FormOptions>()
+    .Configure<IOptions<MinioStorageOptions>>((form, minio) =>
+    {
+        form.MultipartBodyLengthLimit = minio.Value.MaxFileBytes;
+    });
 
 builder.Services
     .AddOptions<LiveKitOptions>()

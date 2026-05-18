@@ -25,7 +25,6 @@ public sealed class ChatController(
     }
 
     [HttpPost("send")]
-    [RequestFormLimits(MultipartBodyLengthLimit = 100 * 1024 * 1024)]
     public async Task<IActionResult> SendMessage([FromForm] SendMessageFormRequest body, CancellationToken ct)
     {
         if (body is null)
