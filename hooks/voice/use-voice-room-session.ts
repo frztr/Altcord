@@ -276,6 +276,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
       const localDisplayName =
         room.localParticipant.name?.trim() || username
       const local = room.localParticipant
+      const showRemoteSpeaking = !deafenedRef.current
       const next: VoiceMember[] = [
         {
           id: local.identity,
@@ -293,7 +294,9 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
           id: participant.identity,
           name: displayName,
           isLocal: false,
-          isSpeaking: speakingIdsRef.current.has(participant.identity),
+          isSpeaking:
+            showRemoteSpeaking &&
+            speakingIdsRef.current.has(participant.identity),
           screenSharing: participant.isScreenShareEnabled,
           ...readVoicePresence(participant, deafenIdsFromDataRef.current),
         })

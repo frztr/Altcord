@@ -223,7 +223,6 @@ export function useConversationMessages({ channelId, selfName }: UseConversation
       next.push(mapped)
       return next
     })
-    setAutoScrollToBottom(fromId === selfId)
   }, [buildUsersById, channelId, selfName])
 
   useChatMessageCreated(handleRealtimeMessageCreated)

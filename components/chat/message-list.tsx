@@ -17,6 +17,15 @@ type MessageListProps = {
 }
 
 const FLOW_BREAK_MS = 30 * 60 * 1000
+const AT_BOTTOM_THRESHOLD_PX = 2
+
+function isAtBottom(el: HTMLDivElement): boolean {
+  return el.scrollHeight - el.scrollTop - el.clientHeight <= AT_BOTTOM_THRESHOLD_PX
+}
+
+function scrollToBottom(el: HTMLDivElement): void {
+  el.scrollTop = el.scrollHeight
+}
 
 function parseSentAtMs(message: UiMessage): number | null {
   if (!message.sentAt) return null
@@ -35,6 +44,8 @@ export default function MessageList({
   autoScrollToBottom = true,
 }: MessageListProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const atBottomRef = useRef(true)
+  const prevAutoScrollRef = useRef(autoScrollToBottom)
   const [highlightedId, setHighlightedId] = useState<string | null>(null)
   const [previewImageSrc, setPreviewImageSrc] = useState<string | null>(null)
   const [previewImageFailed, setPreviewImageFailed] = useState(false)
@@ -54,12 +65,26 @@ export default function MessageList({
   }, [onContainerReady])
 
   useEffect(() => {
+    const forced = autoScrollToBottom && !prevAutoScrollRef.current
+    prevAutoScrollRef.current = autoScrollToBottom
+    if (!forced) return
+    atBottomRef.current = true
     const el = containerRef.current
     if (!el) return
-    if (autoScrollToBottom) {
-      el.scrollTop = el.scrollHeight
-    }
-  }, [messages, autoScrollToBottom])
+    requestAnimationFrame(() => {
+      if (!containerRef.current) return
+      scrollToBottom(containerRef.current)
+    })
+  }, [autoScrollToBottom])
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el || !atBottomRef.current) return
+    requestAnimationFrame(() => {
+      if (!containerRef.current) return
+      scrollToBottom(containerRef.current)
+    })
+  }, [messages])
 
   useEffect(() => {
     const el = containerRef.current
@@ -84,6 +109,7 @@ export default function MessageList({
   const handleScroll = useCallback(() => {
     const el = containerRef.current
     if (!el) return
+    atBottomRef.current = isAtBottom(el)
     if (el.scrollTop <= 80) {
       onReachTop?.({
         prevScrollHeight: el.scrollHeight,

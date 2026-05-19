@@ -48,13 +48,14 @@ export function VoiceParticipantTile({
       <div
         onContextMenuCapture={onContextMenuCapture}
         className={cn(
-          "flex h-full min-h-0 w-full min-w-0 max-w-full shrink-0 flex-col items-center justify-center rounded-xl border border-black/25",
+          "flex h-full min-h-0 w-full min-w-0 max-w-full shrink-0 flex-col items-center justify-center rounded-xl border border-black/25 transition-shadow",
           dense ? VOICE_TILE_CARD_MIN_H.dense : VOICE_TILE_CARD_MIN_H.normal,
           !member.isLocal && "cursor-context-menu",
           dense
             ? "gap-1 rounded-lg py-2 px-3 sm:gap-1 sm:px-3 sm:py-2"
             : "gap-2 py-3 px-4 sm:gap-2 sm:px-5 sm:py-3",
           VOICE_TILE_BACKGROUNDS[index % VOICE_TILE_BACKGROUNDS.length],
+          member.isSpeaking && "ring-2 ring-emerald-500/70",
         )}
       >
         <div className="relative shrink-0">
@@ -64,7 +65,6 @@ export function VoiceParticipantTile({
               dense
                 ? "size-18 text-xs sm:size-20 sm:text-sm"
                 : "size-24 text-sm sm:size-28 sm:text-base",
-              member.isSpeaking && "ring-2 ring-emerald-500/65",
             )}
           >
             {toInitials(member.name)}

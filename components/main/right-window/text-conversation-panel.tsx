@@ -286,6 +286,7 @@ export default function TextConversationPanel({
       >
         <div className="flex min-h-0 flex-col">
           <MessageList
+            key={channelId}
             messages={visibleMessages}
             onReply={(m) => void handleReply(m)}
             onForward={(m) => void handleForward(m)}
