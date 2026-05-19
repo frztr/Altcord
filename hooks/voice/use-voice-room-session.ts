@@ -123,14 +123,6 @@ function findRemoteParticipantByIdentity(
   return undefined
 }
 
-function setRemoteTrackSubscribed(
-  publication: TrackPublication,
-  subscribed: boolean,
-): void {
-  if (!("setSubscribed" in publication)) return
-  void (publication as RemoteTrackPublication).setSubscribed(subscribed)
-}
-
 const deafenDataEncoder = new TextEncoder()
 const deafenDataDecoder = new TextDecoder()
 
@@ -222,23 +214,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     setDeafened(next)
   }, [])
 
-  const syncRemoteMicSubscriptions = useCallback((room: Room) => {
-    const deaf = deafenedRef.current
-    for (const participant of room.remoteParticipants.values()) {
-      const pub = participant.getTrackPublication(Track.Source.Microphone)
-      if (!pub) continue
-      if (deaf) {
-        if (pub.isSubscribed) void pub.setSubscribed(false)
-      } else if (pub.track && !pub.isSubscribed) {
-        void pub.setSubscribed(true)
-      }
-    }
-  }, [])
-
   const syncRemoteAudioElements = useCallback(() => {
-    const room = roomRef.current
-    if (room) syncRemoteMicSubscriptions(room)
-
     const deaf = deafenedRef.current
     const watch = screenShareWatchParticipantIdRef.current
     for (const [key, el] of audioElsRef.current.entries()) {
@@ -267,7 +243,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
         el.volume = vol
       }
     }
-  }, [syncRemoteMicSubscriptions])
+  }, [])
 
   const setScreenShareWatchTarget = useCallback(
     (id: string | null) => {
@@ -568,8 +544,6 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
         if (publication.source !== Track.Source.Microphone) return
         if (participant.identity === room.localParticipant.identity) {
           setMicMuted(!room.localParticipant.isMicrophoneEnabled)
-        } else if (deafenedRef.current) {
-          setRemoteTrackSubscribed(publication, false)
         }
         syncRemoteAudioElements()
         rebuildMembers(room)
@@ -682,10 +656,6 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
             return
           }
           if (publication.source !== Track.Source.Microphone) return
-          if (deafenedRef.current) {
-            void publication.setSubscribed(false)
-            return
-          }
           const audio = document.createElement("audio")
           audio.autoplay = true
           track.attach(audio)
