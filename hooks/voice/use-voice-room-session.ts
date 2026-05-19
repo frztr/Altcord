@@ -28,7 +28,10 @@ import type { VoiceMember, VoicePhase } from "@/hooks/voice/voice-state"
 import { useVoiceStore } from "@/hooks/voice/voice-state"
 import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
 import { useAuthStore } from "@/hooks/auth/auth-state"
+import { fetchServerInfo } from "@/lib/api/servers"
 import { voiceChannelConnect, voiceDisconnect } from "@/lib/api/voice"
+import { useNavStore } from "@/hooks/nav/nav-state"
+import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { notifyError, notifyInfo } from "@/lib/notify"
 
 const SCREEN_SHARE_PUBLISH_HQ: VideoEncoding = {
@@ -118,6 +121,14 @@ function findRemoteParticipantByIdentity(
     if (p.identity === identity) return p
   }
   return undefined
+}
+
+function setRemoteTrackSubscribed(
+  publication: TrackPublication,
+  subscribed: boolean,
+): void {
+  if (!("setSubscribed" in publication)) return
+  void (publication as RemoteTrackPublication).setSubscribed(subscribed)
 }
 
 const deafenDataEncoder = new TextEncoder()
@@ -211,7 +222,23 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     setDeafened(next)
   }, [])
 
+  const syncRemoteMicSubscriptions = useCallback((room: Room) => {
+    const deaf = deafenedRef.current
+    for (const participant of room.remoteParticipants.values()) {
+      const pub = participant.getTrackPublication(Track.Source.Microphone)
+      if (!pub) continue
+      if (deaf) {
+        if (pub.isSubscribed) void pub.setSubscribed(false)
+      } else if (pub.track && !pub.isSubscribed) {
+        void pub.setSubscribed(true)
+      }
+    }
+  }, [])
+
   const syncRemoteAudioElements = useCallback(() => {
+    const room = roomRef.current
+    if (room) syncRemoteMicSubscriptions(room)
+
     const deaf = deafenedRef.current
     const watch = screenShareWatchParticipantIdRef.current
     for (const [key, el] of audioElsRef.current.entries()) {
@@ -240,7 +267,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
         el.volume = vol
       }
     }
-  }, [])
+  }, [syncRemoteMicSubscriptions])
 
   const setScreenShareWatchTarget = useCallback(
     (id: string | null) => {
@@ -541,7 +568,10 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
         if (publication.source !== Track.Source.Microphone) return
         if (participant.identity === room.localParticipant.identity) {
           setMicMuted(!room.localParticipant.isMicrophoneEnabled)
+        } else if (deafenedRef.current) {
+          setRemoteTrackSubscribed(publication, false)
         }
+        syncRemoteAudioElements()
         rebuildMembers(room)
       })
       room.on(
@@ -652,6 +682,10 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
             return
           }
           if (publication.source !== Track.Source.Microphone) return
+          if (deafenedRef.current) {
+            void publication.setSubscribed(false)
+            return
+          }
           const audio = document.createElement("audio")
           audio.autoplay = true
           track.attach(audio)
@@ -736,7 +770,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
       }
 
       setMicPublished(true)
-      setSession(connectSession)
+      setSession({ ...connectSession, connectClientId: clientId })
       setConnected(true)
       rebuildMembers(room)
       setPhase("connected")
@@ -763,20 +797,49 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
 
   connectToVoiceRef.current = connectToVoice
 
+  const refreshServerVoicePresence = useCallback(() => {
+    const serverId = useNavStore.getState().selectedServerId
+    if (!serverId) return
+    void fetchServerInfo(serverId)
+      .then((info) => {
+        useWorkspaceStore
+          .getState()
+          .setServerMembers(serverId, info.members ?? [], info.voiceClientsByChannelId ?? {})
+      })
+      .catch(() => {})
+  }, [])
+
   const leaveVoice = useCallback(
     async (clientId: string) => {
       userLeftVoiceRef.current = true
       voiceReconnectTargetRef.current = null
       clearVoiceReconnectTimer()
       setPhase("disconnecting")
+      const disconnectClientId =
+        useVoiceStore.getState().session?.connectClientId?.trim() || clientId.trim()
+      if (disconnectClientId) {
+        try {
+          await voiceDisconnect(disconnectClientId)
+        } catch {
+          
+        }
+      }
       await disconnectRoom()
-      await voiceDisconnect(clientId)
+      refreshServerVoicePresence()
       setConnected(false)
       setSession(null)
       setPhase("idle")
       setStatusLine("")
     },
-    [clearVoiceReconnectTimer, disconnectRoom, setConnected, setPhase, setSession, setStatusLine],
+    [
+      clearVoiceReconnectTimer,
+      disconnectRoom,
+      refreshServerVoicePresence,
+      setConnected,
+      setPhase,
+      setSession,
+      setStatusLine,
+    ],
   )
 
   const toggleMicMute = useCallback(async () => {

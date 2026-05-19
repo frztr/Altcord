@@ -98,4 +98,5 @@ export type VoiceConnectResponseDto = {
   liveKitUrl: string
   token: string
   voiceChatId: string
+  connectClientId?: string
 }
