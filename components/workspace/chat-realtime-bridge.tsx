@@ -7,6 +7,8 @@ import { useChatAlertStore } from "@/hooks/chat/chat-alert-state"
 import { useChatInboxStore } from "@/hooks/chat/chat-inbox-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { useChatMessageCreated } from "@/hooks/realtime/use-chat-message-created"
+import { useVoiceStore } from "@/hooks/voice/voice-state"
+import { isVoiceChannelTextChatOpen } from "@/lib/chat/voice-channel-text-chat-open"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
 import { resolveSenderDisplayName } from "@/lib/chat/resolve-sender-display-name"
@@ -146,6 +148,17 @@ export default function ChatRealtimeBridge() {
       const mapped = mapChatMessageCreatedPayload(payload)
       if (!chatId || !mapped) return
 
+      const chatIdKey = chatId.trim().toLowerCase()
+      const isVoiceChannelChat = Object.values(channelsByServerId).some((channels) =>
+        channels.some(
+          (c) => c.kind === "voice" && c.id.trim().toLowerCase() === chatIdKey,
+        ),
+      )
+      const voice = useVoiceStore.getState()
+      const activeVoiceId = voice.session?.voiceChatId?.trim().toLowerCase() ?? ""
+      const inThisVoiceChannel =
+        voice.connected && activeVoiceId === chatIdKey
+
       const fromSelf = mapped.fromUserId.trim().toLowerCase() === selfId
       const sentAt = safeDateIso(mapped.dateTimeSent)
       const previewText = (mapped.text ?? "").trim()
@@ -174,51 +187,58 @@ export default function ChatRealtimeBridge() {
       }
 
       if (!fromSelf) {
-        const chat = chats.find((c) => c.chatId.trim().toLowerCase() === chatId.trim().toLowerCase())
-        if (chat) {
-          const senderName = resolveSenderDisplayName({
-            fromUserId: mapped.fromUserId,
-            author: mapped.author,
-            chat,
-            friends,
-            serverMembers: undefined,
-          })
-          const isGroup = (chat.chatType ?? "").trim().toLowerCase() === "group"
-          const title = isGroup
-            ? `${getChatDisplayLabel(chat, selfUserId)} · ${senderName}`
-            : senderName
-          pushAlert({
-            title,
-            message: previewText || fallback || "Новое сообщение",
-            target: { kind: "dm", chatId: chat.chatId },
-          })
-        } else {
-          for (const [serverId, channels] of Object.entries(channelsByServerId)) {
-            const channel = channels.find(
-              (x) => x.kind === "text" && x.id.trim().toLowerCase() === chatId.trim().toLowerCase(),
-            )
-            if (!channel) continue
-            const serverName = servers.find((s) => s.id === serverId)?.name ?? "Сервер"
-            const members = serverInfoById[serverId]?.members
+        if (!isVoiceChannelChat) {
+          const chat = chats.find((c) => c.chatId.trim().toLowerCase() === chatId.trim().toLowerCase())
+          if (chat) {
             const senderName = resolveSenderDisplayName({
               fromUserId: mapped.fromUserId,
               author: mapped.author,
-              chat: undefined,
+              chat,
               friends,
-              serverMembers: members,
+              serverMembers: undefined,
             })
+            const isGroup = (chat.chatType ?? "").trim().toLowerCase() === "group"
+            const title = isGroup
+              ? `${getChatDisplayLabel(chat, selfUserId)} · ${senderName}`
+              : senderName
             pushAlert({
-              title: `${serverName} · ${senderName}`,
-              message: previewText || `#${channel.name}`,
-              target: { kind: "server-text", serverId, channelId: channel.id },
+              title,
+              message: previewText || fallback || "Новое сообщение",
+              target: { kind: "dm", chatId: chat.chatId },
             })
-            break
+          } else {
+            for (const [serverId, channels] of Object.entries(channelsByServerId)) {
+              const channel = channels.find(
+                (x) =>
+                  x.kind === "text" &&
+                  x.id.trim().toLowerCase() === chatId.trim().toLowerCase(),
+              )
+              if (!channel) continue
+              const serverName = servers.find((s) => s.id === serverId)?.name ?? "Сервер"
+              const members = serverInfoById[serverId]?.members
+              const senderName = resolveSenderDisplayName({
+                fromUserId: mapped.fromUserId,
+                author: mapped.author,
+                chat: undefined,
+                friends,
+                serverMembers: members,
+              })
+              pushAlert({
+                title: `${serverName} · ${senderName}`,
+                message: previewText || `#${channel.name}`,
+                target: { kind: "server-text", serverId, channelId: channel.id },
+              })
+              break
+            }
           }
         }
 
         if (!isActiveChat) {
-          bumpUnread(chatId)
-          if (previewText || hasAttachments) playIncomingSound()
+          const skipUnreadBump =
+            isVoiceChannelChat && isVoiceChannelTextChatOpen(chatIdKey)
+          if (!skipUnreadBump) bumpUnread(chatId)
+          const playSound = !isVoiceChannelChat || inThisVoiceChannel
+          if (playSound && (previewText || hasAttachments)) playIncomingSound()
         }
       }
     },

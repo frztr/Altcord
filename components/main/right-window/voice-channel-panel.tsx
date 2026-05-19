@@ -6,8 +6,10 @@ import { MessageSquare } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
 import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useChatInboxStore } from "@/hooks/chat/chat-inbox-state"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { useChatMessageCreated } from "@/hooks/realtime/use-chat-message-created"
+import { setVoiceChannelTextChatOpen } from "@/lib/chat/voice-channel-text-chat-open"
 import { useVoiceSession } from "@/hooks/voice/voice-session-context"
 import { useVoiceStore } from "@/hooks/voice/voice-state"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
@@ -46,8 +48,11 @@ export default function VoiceChannelPanel({
   mobileBackAction,
 }: VoiceChannelPanelProps) {
   const [textChatOpen, setTextChatOpen] = useState(false)
-  const [chatUnread, setChatUnread] = useState(0)
   const textChatOpenRef = useRef(textChatOpen)
+  const chatUnread = useChatInboxStore(
+    (s) => s.unreadByChatId[channelId.trim().toLowerCase()] ?? 0,
+  )
+  const markRead = useChatInboxStore((s) => s.markRead)
   const clientId = useRealtimeClientStore((s) => s.clientId)
   const username = useAuthStore((s) => s.user?.username ?? "User")
   const selfId = useAuthStore((s) => s.user?.id ?? "")
@@ -99,32 +104,35 @@ export default function VoiceChannelPanel({
   }, [textChatOpen])
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      setChatUnread(0)
-    })
-    return () => cancelAnimationFrame(id)
-  }, [channelId])
+    setVoiceChannelTextChatOpen(textChatOpen ? channelId : null)
+    return () => setVoiceChannelTextChatOpen(null)
+  }, [textChatOpen, channelId])
 
   const handleToggleTextChat = useCallback(() => {
     setTextChatOpen((prev) => {
       const next = !prev
       if (next) {
-        setChatUnread(0)
+        markRead(channelId)
       }
       return next
     })
-  }, [])
+  }, [channelId, markRead])
 
   const onRemoteChatMessage = useCallback(
     (raw: unknown) => {
       const incomingChatId = extractChatIdFromMessageCreatedPayload(raw)
       if (!incomingChatId || incomingChatId.trim().toLowerCase() !== channelIdKey) return
-      if (textChatOpenRef.current) return
+
       const mapped = mapChatMessageCreatedPayload(raw)
       if (!mapped) return
       if (mapped.fromUserId.trim().toLowerCase() === selfIdKey) return
 
-      setChatUnread((n) => n + 1)
+      const voice = useVoiceStore.getState()
+      const activeVoiceId = voice.session?.voiceChatId?.trim().toLowerCase() ?? ""
+      const inThisVoiceSession =
+        voice.connected && activeVoiceId === channelIdKey
+      if (!inThisVoiceSession || textChatOpenRef.current) return
+
       const serverMembers = selectedServerId
         ? serverInfoById[selectedServerId]?.members
         : undefined
