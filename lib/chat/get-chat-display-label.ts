@@ -1,5 +1,4 @@
 import type { SimpleChatDto } from "@/lib/api/dto"
-import { getLocalGroupTitle } from "@/lib/chat/local-group-titles"
 
 export function getChatDisplayLabel(chat: SimpleChatDto, selfUserId: string): string {
   const normalizedSelfUserId = selfUserId.trim().toLowerCase()
@@ -12,7 +11,7 @@ export function getChatDisplayLabel(chat: SimpleChatDto, selfUserId: string): st
       .filter(Boolean)
       .slice(0, 4)
       .join(", ")
-    return names || groupTitle || getLocalGroupTitle(chat.chatId) || `${chat.chatId.slice(0, 8)}`
+    return names || groupTitle || `${chat.chatId.slice(0, 8)}`
   }
 
   const names = chat.users

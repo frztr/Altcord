@@ -37,7 +37,7 @@ import { notifyError, notifyInfo } from "@/lib/notify"
 const SCREEN_SHARE_PUBLISH_HQ: VideoEncoding = {
   ...ScreenSharePresets.original.encoding,
   maxFramerate: 60,
-  maxBitrate: 14_000_000,
+  maxBitrate: 8_388_608,
 }
 
 const SCREEN_SHARE_CAPTURE_HQ = {
@@ -71,7 +71,12 @@ const SCREEN_SHARE_AUDIO_CAPTURE = {
 }
 
 const SCREEN_SHARE_AUDIO_PRESET = {
-  maxBitrate: 328_000,
+  maxBitrate: 96_000,
+  priority: "high" as const,
+}
+
+const MICROPHONE_AUDIO_PRESET = {
+  maxBitrate: 96_000,
   priority: "high" as const,
 }
 
@@ -715,13 +720,15 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
         return
       }
       assertMicrophoneApiAvailable()
-      const useKrisp = shouldUseKrispNoiseFilter(connectSession.liveKitUrl)
+      const useKrisp = true
       const mic = await createLocalAudioTrack({
         echoCancellation: true,
         noiseSuppression: !useKrisp,
       })
       micRef.current = mic
-      await room.localParticipant.publishTrack(mic)
+      await room.localParticipant.publishTrack(mic, {
+        audioPreset: MICROPHONE_AUDIO_PRESET,
+      })
       if (useKrisp) {
         try {
           const krispActive = await tryEnableKrispOnMicrophone(mic, room)
@@ -732,7 +739,6 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
             )
           }
         } catch {
-          /* подключение к каналу важнее, чем Krisp */
         }
       }
       if (!isCurrentOp()) {

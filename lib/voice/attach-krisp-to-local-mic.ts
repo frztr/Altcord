@@ -4,17 +4,8 @@ import type { LocalAudioTrack, Room } from "livekit-client"
 const KRISP_READY_POLL_MS = 40
 const KRISP_READY_MAX_ATTEMPTS = 30
 
-export function isLiveKitCloudUrl(liveKitUrl: string): boolean {
-  try {
-    const host = new URL(liveKitUrl.replace(/^ws/i, "http")).hostname.toLowerCase()
-    return host.endsWith(".livekit.cloud") || host.endsWith(".livekit.run")
-  } catch {
-    return false
-  }
-}
-
-export function shouldUseKrispNoiseFilter(liveKitUrl: string): boolean {
-  return isKrispNoiseFilterSupported() && isLiveKitCloudUrl(liveKitUrl)
+export function shouldUseKrispNoiseFilter(_liveKitUrl: string): boolean {
+  return isKrispNoiseFilterSupported()
 }
 
 export async function tryEnableKrispOnMicrophone(
