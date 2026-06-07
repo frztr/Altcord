@@ -2,9 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import type { ComponentProps } from "react"
 
+import type { AuthField } from "@/app/custom/auth-type"
 import { AuthForm } from "./auth-form"
 
-const fields = [
+const fields: AuthField[] = [
   {
     name: "login",
     label: "Логин",

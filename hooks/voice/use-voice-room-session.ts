@@ -731,13 +731,7 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
       })
       if (useKrisp) {
         try {
-          const krispActive = await tryEnableKrispOnMicrophone(mic, room)
-          if (!krispActive) {
-            notifyInfo(
-              "Krisp не активировался. Используется обычный микрофон.",
-              "Микрофон",
-            )
-          }
+          await tryEnableKrispOnMicrophone(mic, room)
         } catch {
         }
       }
