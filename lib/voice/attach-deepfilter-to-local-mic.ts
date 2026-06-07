@@ -25,6 +25,9 @@ export async function tryEnableDeepFilterOnMicrophone(
     sampleRate: 48_000,
     noiseReductionLevel: options?.noiseReductionLevel ?? 80,
     enabled: true,
+    assetConfig: {
+      cdnUrl: `${window.location.origin}/deepfilternet3`,
+    },
   })
 
   try {
