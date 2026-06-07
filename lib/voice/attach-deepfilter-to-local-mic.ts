@@ -23,7 +23,7 @@ export async function tryEnableDeepFilterOnMicrophone(
   const { DeepFilterNoiseFilter } = await import("deepfilternet3-noise-filter")
   const processor = DeepFilterNoiseFilter({
     sampleRate: 48_000,
-    noiseReductionLevel: options?.noiseReductionLevel ?? 80,
+    noiseReductionLevel: options?.noiseReductionLevel ?? 60,
     enabled: true,
     assetConfig: {
       cdnUrl: `${window.location.origin}/deepfilternet3`,
