@@ -16,17 +16,13 @@ let activeAccessToken: string | null = null
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null
 let reconnectAttempts = 0
 
-const MAX_RECONNECT_ATTEMPTS = 12
+const MAX_RECONNECT_ATTEMPTS = 100
 
 function clearReconnectTimer() {
   if (reconnectTimer) {
     clearTimeout(reconnectTimer)
     reconnectTimer = null
   }
-}
-
-function reconnectDelayMs(attempt: number) {
-  return Math.min(30_000, 500 * 2 ** Math.min(attempt, 6))
 }
 
 function scheduleRealtimeReconnect(reason: string) {
@@ -38,7 +34,7 @@ function scheduleRealtimeReconnect(reason: string) {
     console.error("[SignalR] reconnect attempts exhausted", reason)
     return
   }
-  const delay = reconnectDelayMs(reconnectAttempts)
+  const delay = 150
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null
     if (!activeAccessToken) return
