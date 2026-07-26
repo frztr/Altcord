@@ -1,0 +1,240 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  firewall-init:
+    image: alpine:3.20
+    logging: *default-logging
+    env_file:
+      - .env
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        apk add --no-cache iptables >/dev/null
+        add_tcp() {
+          port="$1"
+          iptables -w 10 -C INPUT -p tcp --dport "$$port" -j ACCEPT 2>/dev/null \
+            || iptables -w 10 -I INPUT -p tcp --dport "$$port" -j ACCEPT
+        }
+        add_udp() {
+          port="$1"
+          iptables -w 10 -C INPUT -p udp --dport "$$port" -j ACCEPT 2>/dev/null \
+            || iptables -w 10 -I INPUT -p udp --dport "$$port" -j ACCEPT
+        }
+        add_udp_range() {
+          range="$1"
+          iptables -w 10 -C INPUT -p udp --dport "$$range" -j ACCEPT 2>/dev/null \
+            || iptables -w 10 -I INPUT -p udp --dport "$$range" -j ACCEPT
+        }
+        add_tcp "${SSH_PORT:-22}"
+        add_tcp "${HTTP_PORT}"
+        add_tcp "${FRONTEND_HTTPS_PORT}"
+        add_tcp "${API_HTTPS_PORT}"
+        add_tcp "${LIVEKIT_HTTPS_PORT}"
+        add_tcp "${MINIO_HTTPS_PORT}"
+        add_tcp "${LIVEKIT_RTC_TCP_PORT}"
+        add_udp_range "${LIVEKIT_RTC_UDP_PORT_START}:${LIVEKIT_RTC_UDP_PORT_END}"
+        add_udp "${LIVEKIT_TURN_UDP_PORT}"
+        add_udp_range "${LIVEKIT_TURN_RELAY_PORT_START}:${LIVEKIT_TURN_RELAY_PORT_END}"
+        iptables -S INPUT | grep -E 'dpt:|dpts:' || true
+    restart: "no"
+    
+  livekit-config:
+    image: alpine:3.20
+    logging: *default-logging
+    env_file:
+      - .env
+    volumes:
+      - ./livekit/livekit.yaml.template:/templates/livekit.yaml.template:ro
+      - livekit_config:/generated
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        apk add --no-cache gettext >/dev/null
+        envsubst '$$LIVEKIT_SIGNALING_PORT $$LIVEKIT_RTC_TCP_PORT $$LIVEKIT_RTC_UDP_PORT_START $$LIVEKIT_RTC_UDP_PORT_END' \
+          < /templates/livekit.yaml.template \
+          > /generated/livekit.yaml
+        echo "Generated LiveKit config:"
+        cat /generated/livekit.yaml
+    restart: "no"
+  
+  certgen:
+    image: alpine:3.20
+    logging: *default-logging
+    env_file:
+      - .env
+    volumes:
+      - certs:/certs
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        apk add --no-cache openssl >/dev/null
+
+        if [ ! -f /certs/altcord.crt ] || [ ! -f /certs/altcord.key ]; then
+          openssl req -x509 -nodes -newkey rsa:2048 -sha256 -days 3650 \
+            -keyout /certs/altcord.key \
+            -out /certs/altcord.crt \
+            -subj "/CN=$${VPS_IP}" \
+            -addext "subjectAltName=IP:$${VPS_IP}"
+        fi
+    restart: "no"
+
+  postgres:
+    image: postgres:16-alpine
+    logging: *default-logging
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    logging: *default-logging
+    env_file:
+      - .env
+    command: server /data --console-address ":${MINIO_CONSOLE_INTERNAL_PORT}"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_SERVER_URL: https://${VPS_IP}:${MINIO_HTTPS_PORT}
+    volumes:
+      - minio_data:/data
+
+  minio-init:
+    image: minio/mc:latest
+    logging: *default-logging
+    env_file:
+      - .env
+    depends_on:
+      - minio
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        until mc alias set local http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}"; do
+          sleep 2
+        done
+
+        mc mb -p "local/$${MINIO_BUCKET}" || true
+    restart: "no"
+
+  livekit:
+    image: livekit/livekit-server:latest
+    logging: *default-logging
+    env_file:
+      - .env
+    command: --config /etc/livekit/livekit.yaml
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+    depends_on:
+      livekit-config:
+        condition: service_completed_successfully
+    volumes:
+      - livekit_config:/etc/livekit:ro
+    ports:
+      - "${LIVEKIT_RTC_TCP_PORT}:${LIVEKIT_RTC_TCP_PORT}/tcp"
+      - "${LIVEKIT_RTC_UDP_PORT_START}-${LIVEKIT_RTC_UDP_PORT_END}:${LIVEKIT_RTC_UDP_PORT_START}-${LIVEKIT_RTC_UDP_PORT_END}/udp"
+      - "${LIVEKIT_TURN_UDP_PORT}:${LIVEKIT_TURN_UDP_PORT}/udp"
+      - "${LIVEKIT_TURN_RELAY_PORT_START}-${LIVEKIT_TURN_RELAY_PORT_END}:${LIVEKIT_TURN_RELAY_PORT_START}-${LIVEKIT_TURN_RELAY_PORT_END}/udp"
+
+  altcord-webapp:
+    image: ${ALTCORD_WEBAPP_IMAGE:-frztr/altcord:dev}
+    logging: *default-logging
+    env_file:
+      - .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:${WEBAPP_INTERNAL_PORT}
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+
+      DB_HOST: postgres
+      DB_PORT: ${POSTGRES_INTERNAL_PORT}
+      
+      JWT_ISSUER: https://${VPS_IP}:${API_HTTPS_PORT}
+      JWT_AUDIENCE: ${JWT_AUDIENCE}
+      JWT_KEY: ${JWT_KEY}
+      JWT_ACCESS_TOKEN_MINUTES: ${JWT_ACCESS_TOKEN_MINUTES}
+      JWT_REFRESH_TOKEN_DAYS: ${JWT_REFRESH_TOKEN_DAYS}
+
+      CORS_ALLOW_ORIGINS: ${FRONTEND_PUBLIC_ORIGIN}
+
+      MINIO_ENDPOINT: http://minio:${MINIO_INTERNAL_PORT}
+      MINIO_PUBLIC_BASE_URL: https://${VPS_IP}:${MINIO_HTTPS_PORT}
+
+      LIVEKIT_URL: wss://${VPS_IP}:${LIVEKIT_HTTPS_PORT}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      livekit:
+        condition: service_started
+
+  altcord-client:
+    image: ${ALTCORD_CLIENT_IMAGE:-frztr/altcord-client:dev}
+    logging: *default-logging
+    env_file:
+      - .env
+    environment:
+      PORT: ${CLIENT_INTERNAL_PORT}
+      HOSTNAME: 0.0.0.0
+      API_BASE_URL: https://${VPS_IP}:${API_HTTPS_PORT}
+      NEXT_PUBLIC_API_BASE_URL: https://${VPS_IP}:${API_HTTPS_PORT}
+      NEXT_PUBLIC_LIVEKIT_URL: wss://${VPS_IP}:${LIVEKIT_HTTPS_PORT}
+  
+  nginx:
+    image: nginx:1.27-alpine
+    logging: *default-logging
+    env_file:
+      - .env
+    depends_on:
+      firewall-init:
+        condition: service_completed_successfully
+      certgen:
+        condition: service_completed_successfully
+      altcord-webapp:
+        condition: service_started
+      altcord-client:
+        condition: service_started
+      livekit:
+        condition: service_started
+      minio:
+        condition: service_started
+    ports:
+      - "${HTTP_PORT}:${HTTP_PORT}"
+      - "${FRONTEND_HTTPS_PORT}:${FRONTEND_HTTPS_PORT}"
+      - "${API_HTTPS_PORT}:${API_HTTPS_PORT}"
+      - "${LIVEKIT_HTTPS_PORT}:${LIVEKIT_HTTPS_PORT}"
+      - "${MINIO_HTTPS_PORT}:${MINIO_HTTPS_PORT}"
+    volumes:
+      - certs:/etc/nginx/certs:ro
+      - ./nginx/default.conf.template:/etc/nginx/default.conf.template:ro
+    command: >
+      /bin/sh -c "envsubst '$$HTTP_PORT $$FRONTEND_HTTPS_PORT $$API_HTTPS_PORT $$LIVEKIT_HTTPS_PORT $$MINIO_HTTPS_PORT $$CLIENT_INTERNAL_PORT $$WEBAPP_INTERNAL_PORT $$LIVEKIT_SIGNALING_PORT $$MINIO_INTERNAL_PORT'
+      < /etc/nginx/default.conf.template > /etc/nginx/conf.d/default.conf
+      && nginx -g 'daemon off;'"
+
+volumes:
+  postgres_data:
+  minio_data:
+  certs:
+  livekit_config:

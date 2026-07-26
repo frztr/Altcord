@@ -1,0 +1,8 @@
+port: ${LIVEKIT_SIGNALING_PORT}
+bind_addresses:
+  - ""
+rtc:
+  tcp_port: ${LIVEKIT_RTC_TCP_PORT}
+  port_range_start: ${LIVEKIT_RTC_UDP_PORT_START}
+  port_range_end: ${LIVEKIT_RTC_UDP_PORT_END}
+  use_external_ip: true
