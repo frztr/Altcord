@@ -23,7 +23,6 @@ public class VoiceChatConnectionContext
     /// </summary>
     /// <param name="voiceChat"><see cref="VoiceChat"/></param>
     /// <param name="client"><see cref="Client"/></param>
-    /// <param name="oldClient"><see cref="OldClient"/></param>
     /// <exception cref="InvalidOperationException">Ошибки создания контекста</exception>
     public VoiceChatConnectionContext(IVoiceChat voiceChat, Client client)
     {

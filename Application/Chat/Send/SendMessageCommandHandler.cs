@@ -74,8 +74,8 @@ public sealed class SendMessageCommandHandler(
         {
             MessageAttachmentType type = dto.Type.ToLowerInvariant() switch
             {
-                "image" => MessageAttachmentType.IMAGE,
-                "file" => MessageAttachmentType.FILE,
+                "image" => MessageAttachmentType.Image,
+                "file" => MessageAttachmentType.File,
                 _ => (MessageAttachmentType)(-1)
             };
 

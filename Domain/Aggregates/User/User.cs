@@ -1,33 +1,21 @@
 using Domain.Aggregates.Server;
-using Domain.Entities;
 using Domain.Specifications;
 using Domain.Utils;
 
 namespace Domain.Aggregates.User;
 
 /// <summary>
-/// Идентификатор <see cref="User"/>
+/// Пользователь
 /// </summary>
-public class UserId : GuidIdentity
-{
-    /// <summary>
-    /// Конструктор
-    /// </summary>
-    /// <param name="id">идентификатор</param>
-    public UserId(Guid id) : base(id)
-    {
-    }
-}
-
 public class User
 {
-    private readonly List<UserId> friends = new();
+    private readonly List<UserId> _friends = new();
 
-    private readonly List<UserId> incomingRequests = new();
+    private readonly List<UserId> _incomingRequests = new();
 
-    private readonly List<UserId> outcomingRequests = new();
+    private readonly List<UserId> _outcomingRequests = new();
 
-    private readonly List<ServerId> servers = new();
+    private readonly List<ServerId> _servers = new();
 
     /// <summary>
     /// Идентификатор пользователя
@@ -47,22 +35,22 @@ public class User
     /// <summary>
     /// Список друзей пользователя
     /// </summary>
-    public IReadOnlyCollection<UserId> Friends => friends;
+    public IReadOnlyCollection<UserId> Friends => _friends;
 
     /// <summary>
     /// Список входящих запросов в друзья
     /// </summary>
-    public IReadOnlyCollection<UserId> IncomingRequests => incomingRequests;
+    public IReadOnlyCollection<UserId> IncomingRequests => _incomingRequests;
 
     /// <summary>
     /// Список исходящих запросов в друзья
     /// </summary>
-    public IReadOnlyCollection<UserId> OutcomingRequests => outcomingRequests;
+    public IReadOnlyCollection<UserId> OutcomingRequests => _outcomingRequests;
 
     /// <summary>
     /// Список серверов пользователя
     /// </summary>
-    public IReadOnlyCollection<ServerId> Servers => servers;
+    public IReadOnlyCollection<ServerId> Servers => _servers;
 
     /// <summary>
     /// Конструктор
@@ -88,13 +76,13 @@ public class User
         Name = name;
         Avatar = avatar;
         if (friends != null)
-            this.friends = friends;
+            this._friends = friends;
         if (incomingRequests != null)
-            this.incomingRequests = incomingRequests;
+            this._incomingRequests = incomingRequests;
         if (outcomingRequests != null)
-            this.outcomingRequests = outcomingRequests;
+            this._outcomingRequests = outcomingRequests;
         if (servers != null)
-            this.servers = servers;
+            this._servers = servers;
     }
 
     private static Result ValidateName(string name)
@@ -159,7 +147,7 @@ public class User
             return Result.Failure("Пользователь уже член сервера.");
         if (Servers.Count + 1 > 200)
             return Result.Failure("Пользователь не может быть участником более 200 серверов.");
-        servers.Add(server.Id);
+        _servers.Add(server.Id);
         return Result.Success();
     }
 
@@ -175,7 +163,7 @@ public class User
             return Result.Failure("Пользователь не является членом сервера.");
         if (Equals(server.Owner, Id))
             return Result.Failure("Владелец сервера не может покинуть сервер.");
-        servers.Remove(server.Id);
+        _servers.Remove(server.Id);
         return Result.Success();
     }
 
@@ -193,7 +181,7 @@ public class User
 
         if (!(Friends.Count < 1000))
             return Result.Failure("Друзей не может быть более 1000.");
-        friends.Add(user.Id);
+        _friends.Add(user.Id);
         return Result.Success();
     }
 
@@ -207,7 +195,7 @@ public class User
         ArgumentNullException.ThrowIfNull(user);
         if (!Friends.Contains(user.Id))
             return Result.Failure("Пользователь в списке друзей не найден.");
-        friends.Remove(user.Id);
+        _friends.Remove(user.Id);
         return Result.Success();
     }
 
@@ -240,7 +228,7 @@ public class User
             return Result.Failure("Заявка от данного пользователя к текущему существует.");
         if (!(IncomingRequests.Count < 500))
             return Result.Failure("Пользователь не может получать заявки.");
-        incomingRequests.Add(from.Id);
+        _incomingRequests.Add(from.Id);
         return Result.Success();
     }
 
@@ -259,7 +247,7 @@ public class User
             return Result.Failure("Заявка данному пользователю уже отправлена.");
         if (!(OutcomingRequests.Count < 500))
             return Result.Failure("Данный пользователь не может отправлять заявки.");
-        outcomingRequests.Add(to.Id);
+        _outcomingRequests.Add(to.Id);
         return Result.Success();
     }
 
@@ -273,7 +261,7 @@ public class User
         ArgumentNullException.ThrowIfNull(from);
         if (!IncomingRequests.Contains(from.Id))
             return Result.Failure("Заявка от данного пользователя не найдена.");
-        incomingRequests.Remove(from.Id);
+        _incomingRequests.Remove(from.Id);
         return Result.Success();
     }
 
@@ -287,7 +275,7 @@ public class User
         ArgumentNullException.ThrowIfNull(to);
         if (!OutcomingRequests.Contains(to.Id))
             return Result.Failure("Заявка к данному пользователю не найдена.");
-        outcomingRequests.Remove(to.Id);
+        _outcomingRequests.Remove(to.Id);
         return Result.Success();
     }
 
@@ -295,5 +283,5 @@ public class User
     /// Убрать сервер из списка пользователя при удалении сервера (в т.ч. для владельца).
     /// </summary>
     public void RemoveServerMembershipForDeletedServer(ServerId serverId) =>
-        servers.Remove(serverId);
+        _servers.Remove(serverId);
 }

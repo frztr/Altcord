@@ -5,6 +5,12 @@ namespace Domain.Services.VoiceConnection;
 /// </summary>
 public enum VoiceConnectionType
 {
-    CHANNEL,
-    CALL
+    /// <summary>
+    /// Голосовое подключение к каналу
+    /// </summary>
+    Channel,
+    /// <summary>
+    /// Голосовое подключение к звонку
+    /// </summary>
+    Call
 }

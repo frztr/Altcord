@@ -73,14 +73,14 @@ public class RoomCallingServiceTests(ITestOutputHelper testOutputHelper, TestFix
             result => Assert.True(result.IsSuccess));
 
         Assert.NotNull(roomConnectionContext1.ActiveCall);
-        Assert.Equal(CallStatus.ACTIVE, roomConnectionContext1.ActiveCall.CallStatus);
+        Assert.Equal(CallStatus.Active, roomConnectionContext1.ActiveCall.CallStatus);
         Assert.Equal(3, ((IVoiceChat)roomConnectionContext1.ActiveCall).Clients.Count);
 
         RoomDisconnectionContext roomDisconnectionContext1 =
             new RoomDisconnectionContext(group, roomConnectionContext1.ActiveCall, client1, null);
         Result callDisconnectionResult1 = RoomCallingService.LeaveCall(roomDisconnectionContext1);
         Assert.True(callDisconnectionResult1.IsSuccess);
-        Assert.Equal(CallStatus.ACTIVE, roomConnectionContext1.ActiveCall.CallStatus);
+        Assert.Equal(CallStatus.Active, roomConnectionContext1.ActiveCall.CallStatus);
         Assert.Equal(2, ((IVoiceChat)roomConnectionContext1.ActiveCall).Clients.Count);
 
         RoomDisconnectionContext roomDisconnectionContext2 =
@@ -88,7 +88,7 @@ public class RoomCallingServiceTests(ITestOutputHelper testOutputHelper, TestFix
         Result callDisconnectionResult2 = RoomCallingService.LeaveCall(roomDisconnectionContext2);
         Assert.True(callDisconnectionResult2.IsSuccess);
         //VoiceConnectionService теперь управляет состоянием звонка
-        Assert.Equal(CallStatus.ACTIVE, roomConnectionContext1.ActiveCall.CallStatus);
+        Assert.Equal(CallStatus.Active, roomConnectionContext1.ActiveCall.CallStatus);
         Assert.Empty(((IVoiceChat)roomConnectionContext1.ActiveCall).Clients);
     }
 }

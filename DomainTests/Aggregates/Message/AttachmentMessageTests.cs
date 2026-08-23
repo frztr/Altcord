@@ -16,8 +16,8 @@ public class AttachmentMessageTests
             new UserId(Guid.NewGuid()),
             DateTime.UtcNow,
             [
-                MessageAttachment.Create(MessageAttachmentType.IMAGE, "src.jpg", 10).Value,
-                MessageAttachment.Create(MessageAttachmentType.FILE, "file.txt", 1).Value
+                MessageAttachment.Create(MessageAttachmentType.Image, "src.jpg", 10).Value,
+                MessageAttachment.Create(MessageAttachmentType.File, "file.txt", 1).Value
             ]);
         Assert.True(result.IsFailure);
         Assert.Equal("Сообщение не может хранить вложения разных типов.", result.Error);
@@ -27,7 +27,7 @@ public class AttachmentMessageTests
     public void AttachmentMessageCreateSuccess()
     {
         List<MessageAttachment> attachments =
-            [MessageAttachment.Create(MessageAttachmentType.IMAGE, "src.jpg", 10).Value];
+            [MessageAttachment.Create(MessageAttachmentType.Image, "src.jpg", 10).Value];
         ImageMessage imageMessage = ImageMessage.Create(
             new MessageId(Guid.NewGuid()),
             new TextChannelId(Guid.NewGuid()),

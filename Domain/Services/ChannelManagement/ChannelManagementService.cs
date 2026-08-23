@@ -19,6 +19,8 @@ namespace Domain.Services.ChannelManagement;
 /// <param name="serverRepository">репозиторий для <see cref="Server"/></param>
 /// <param name="textChannelRepository">репозиторий для <see cref="TextChannel"/></param>
 /// <param name="voiceChannelRepository">репозиторий для <see cref="VoiceChannel"/></param>
+/// <param name="voiceChannelConnectionService"><see cref="VoiceChannelConnectionService"/></param>
+/// <param name="domainEventSink"><see cref="IDomainEventSink"/></param>
 public class ChannelManagementService(
     ServerAuthService serverAuthService,
     IServerRepository serverRepository,
@@ -39,7 +41,7 @@ public class ChannelManagementService(
         var serverAuthResult = UserServerAuth(server, changer);
         if (serverAuthResult.IsFailure)
             return Result.Failure(serverAuthResult.Error);
-        if (!serverAuthResult.Value.Contains(ServerPermission.MANAGING_CHANNELS))
+        if (!serverAuthResult.Value.Contains(ServerPermission.ManagingChannels))
             return Result.Failure("Пользователь не может управлять каналами на данном сервере.");
         return Result.Success();
     }
@@ -211,7 +213,7 @@ public class ChannelManagementService(
             channel.Id,
             channel.Name,
             channel.IsPrivate,
-            ChannelCreatedEventChannelType.TEXTCHANNEL));
+            ChannelCreatedEventChannelType.Textchannel));
         return createTextChannelResult;
     }
 
@@ -248,7 +250,7 @@ public class ChannelManagementService(
             channel.Id,
             channel.Name,
             channel.IsPrivate,
-            ChannelCreatedEventChannelType.VOICECHANNEL));
+            ChannelCreatedEventChannelType.Voicechannel));
         return voiceChannelCreateResult;
     }
 }

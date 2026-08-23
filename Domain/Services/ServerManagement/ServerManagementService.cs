@@ -16,6 +16,9 @@ namespace Domain.Services.ServerManagement;
 /// </summary>
 /// <param name="serverRepository">репозиторий для управления серверами</param>
 /// <param name="serverMembershipService">сервис для управления членством пользователя на сервере</param>
+/// <param name="channelManagementService"><see cref="ChannelManagementService"/></param>
+/// <param name="voiceChannelConnectionService"><see cref="VoiceChannelConnectionService"/></param>
+/// <param name="domainEventSink"><see cref="IDomainEventSink"/></param>
 public class ServerManagementService(
     IServerRepository serverRepository,
     IServerMembershipService serverMembershipService,
@@ -124,6 +127,11 @@ public class ServerManagementService(
         return Result.Success();
     }
 
+    /// <summary>
+    /// Выполнить выход с сервера для пользователя
+    /// </summary>
+    /// <param name="ctx"><see cref="ServerLeaveContext"/></param>
+    /// <returns><see cref="LeaveServerResult"/></returns>
     public Result<LeaveServerResult> LeaveServer(ServerLeaveContext ctx)
     {
         ArgumentNullException.ThrowIfNull(ctx);

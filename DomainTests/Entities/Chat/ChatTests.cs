@@ -72,12 +72,12 @@ public class ChatTests : TestBedWithDI<TestFixture>
 
         List<MessageAttachment> attachments = new List<MessageAttachment>();
         attachments.AddRange(Enumerable.Repeat(MessageAttachment.Create(
-            MessageAttachmentType.IMAGE,
+            MessageAttachmentType.Image,
             "image.jpg",
             1
         ).Value, 15));
         attachments.AddRange(Enumerable.Repeat(MessageAttachment.Create(
-            MessageAttachmentType.FILE,
+            MessageAttachmentType.File,
             "file.txt",
             1
         ).Value, 11));
@@ -107,13 +107,13 @@ public class ChatTests : TestBedWithDI<TestFixture>
             "Hello",
             [
                 MessageAttachment.Create(
-                    MessageAttachmentType.IMAGE,
+                    MessageAttachmentType.Image,
                     "img.jpg",
                     10
                 ).Value,
 
                 MessageAttachment.Create(
-                    MessageAttachmentType.FILE,
+                    MessageAttachmentType.File,
                     "file.txt",
                     20
                 ).Value

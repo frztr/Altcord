@@ -138,7 +138,7 @@ public sealed class LeaveGroupCommandIntegrationTests(PostgresFixture postgresFi
         Db.Calls.Add(new CallEntity
         {
             Id = callId,
-            Status = CallStatus.ACTIVE,
+            Status = CallStatus.Active,
             DateTimeBegan = DateTime.UtcNow,
             DateTimeEnd = null,
             RoomRef = new RoomRefEntity
@@ -181,7 +181,7 @@ public sealed class LeaveGroupCommandIntegrationTests(PostgresFixture postgresFi
         CallEntity? call = await Db.Calls
             .FirstOrDefaultAsync(x => x.Id == callId, TestContext.Current.CancellationToken);
         Assert.NotNull(call);
-        Assert.Equal(CallStatus.ENDED, call!.Status);
+        Assert.Equal(CallStatus.Ended, call!.Status);
         Assert.NotNull(call.DateTimeEnd);
         ClientEntity? actorClient = await Db.Clients
             .FirstAsync(x => x.Id == actorClientId, TestContext.Current.CancellationToken);
@@ -227,7 +227,7 @@ public sealed class LeaveGroupCommandIntegrationTests(PostgresFixture postgresFi
         Db.Calls.Add(new CallEntity
         {
             Id = callId,
-            Status = CallStatus.ACTIVE,
+            Status = CallStatus.Active,
             DateTimeBegan = DateTime.UtcNow,
             DateTimeEnd = null,
             RoomRef = new RoomRefEntity
@@ -281,7 +281,7 @@ public sealed class LeaveGroupCommandIntegrationTests(PostgresFixture postgresFi
             .FirstOrDefaultAsync(x => x.Id == callId, TestContext.Current.CancellationToken);
 
         Assert.NotNull(call);
-        Assert.Equal(CallStatus.ACTIVE, call!.Status);
+        Assert.Equal(CallStatus.Active, call!.Status);
         Assert.Null(call.DateTimeEnd);
 
         ClientEntity actorClient =

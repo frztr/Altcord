@@ -38,6 +38,9 @@ public class TextChannel : Channel
     {
     }
 
+    /// <summary>
+    /// Идентификатор текстового канала
+    /// </summary>
     public TextChannelId Id => (TextChannelId)ChannelId;
 
     /// <summary>

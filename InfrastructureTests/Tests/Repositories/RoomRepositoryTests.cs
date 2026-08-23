@@ -127,7 +127,7 @@ public sealed class RoomRepositoryTests(PostgresFixture postgresFixture) : Repos
         CallId callId = new CallId(Guid.NewGuid());
         Dialogue dialogue = Dialogue.Create(id2, u1.Id, u2.Id, null).Value;
         RoomRepository.Add(dialogue);
-        dialogue.ActiveCallId = Call.Create(callId, CallStatus.ACTIVE, dialogue.Id, DateTime.UtcNow, null).Value.Id;
+        dialogue.ActiveCallId = Call.Create(callId, CallStatus.Active, dialogue.Id, DateTime.UtcNow, null).Value.Id;
         RoomRepository.Save(dialogue);
         Dialogue? loadedDialogue = RoomRepository.FindById(dialogue.Id) as Dialogue;
         Assert.NotNull(loadedDialogue);

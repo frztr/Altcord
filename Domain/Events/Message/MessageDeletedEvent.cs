@@ -7,4 +7,5 @@ namespace Domain.Events.Message;
 /// Событие удаления сообщения
 /// </summary>
 /// <param name="MessageId">Идентификатор сообщения</param>
+/// <param name="ChatId">Идентификатор чата</param>
 public record MessageDeletedEvent(MessageId MessageId, IChatId ChatId) : IDomainEvent;

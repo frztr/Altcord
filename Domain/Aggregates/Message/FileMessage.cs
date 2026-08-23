@@ -32,7 +32,7 @@ public class FileMessage : AttachmentMessage
     private static Result ValidateFileMessageAttachments(List<MessageAttachment> list)
     {
         ArgumentNullException.ThrowIfNull(list);
-        var types = list.Select(x => x.Type).Where(x => x != MessageAttachmentType.FILE).Distinct();
+        var types = list.Select(x => x.Type).Where(x => x != MessageAttachmentType.File).Distinct();
         if (types.Count() > 0)
             return Result.Failure("Данное сообщение может содержать только файлы.");
         if (list.Count > 5)

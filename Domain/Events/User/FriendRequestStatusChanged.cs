@@ -7,10 +7,22 @@ namespace Domain.Events.User;
 /// </summary>
 public enum FriendRequestStatus
 {
-    SENT,
-    ACCEPTED,
-    DECLINED,
-    CANCELLED
+    /// <summary>
+    /// Отправлен
+    /// </summary>
+    Sent,
+    /// <summary>
+    /// Принят
+    /// </summary>
+    Accepted,
+    /// <summary>
+    /// Отклонен получателем
+    /// </summary>
+    Declined,
+    /// <summary>
+    /// Отменен отправителем
+    /// </summary>
+    Cancelled
 }
 
 /// <summary>

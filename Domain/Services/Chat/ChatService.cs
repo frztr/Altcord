@@ -48,8 +48,8 @@ public class ChatService(IMessageRepository messageRepository, IDomainEventSink 
 
         if (attachments is not null)
         {
-            List<MessageAttachment> images = attachments.Where(x => x.Type == MessageAttachmentType.IMAGE).ToList();
-            List<MessageAttachment> files = attachments.Where(x => x.Type == MessageAttachmentType.FILE).ToList();
+            List<MessageAttachment> images = attachments.Where(x => x.Type == MessageAttachmentType.Image).ToList();
+            List<MessageAttachment> files = attachments.Where(x => x.Type == MessageAttachmentType.File).ToList();
 
             while (images.Count > 0)
             {
@@ -144,7 +144,7 @@ public class ChatService(IMessageRepository messageRepository, IDomainEventSink 
     {
         return attachments
             .Select(a => new ChatMessageSentEventAttachment(
-                Type: a.Type == MessageAttachmentType.IMAGE ? "image" : "file",
+                Type: a.Type == MessageAttachmentType.Image ? "image" : "file",
                 Src: a.Src,
                 Size: a.Size))
             .ToList();

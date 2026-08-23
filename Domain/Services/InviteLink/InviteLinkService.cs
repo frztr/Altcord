@@ -32,7 +32,7 @@ public class InviteLinkService(
         var result = serverAuthService.Authorize(new ServerAuthContext(user, server));
         if (result.IsFailure)
             return Result<Aggregates.InviteLink.InviteLink>.Failure(result.Error);
-        if (!result.Value.Contains(ServerPermission.INVITING))
+        if (!result.Value.Contains(ServerPermission.Inviting))
             return Result<Aggregates.InviteLink.InviteLink>.Failure(
                 "Пользователь не может создать приглашение на данном сервере.");
         return Aggregates.InviteLink.InviteLink.Create(

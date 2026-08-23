@@ -45,7 +45,7 @@ public sealed class GetChatMessagesQueryHandler(
         List<ChatMessageDto> messageDtos = new(messages.Count);
         foreach (Message message in messages)
             messageDtos.Add(await ToDtoAsync(message, cancellationToken));
-        long totalCount = messageRepository.CountByChatId(chat.ChatId);
+        long totalCount = messageRepository.GetMessageCountByChatId(chat.ChatId);
         return Result<GetChatMessagesResultDto>.Success(
             new GetChatMessagesResultDto(messageDtos, totalCount));
     }
@@ -89,7 +89,7 @@ public sealed class GetChatMessagesQueryHandler(
         {
             string signedUrl = await fileUrlSigner.GetReadUrlAsync(attachment.Src, ct);
             result.Add(new ChatMessageAttachmentDto(
-                attachment.Type == MessageAttachmentType.IMAGE ? "image" : "file",
+                attachment.Type == MessageAttachmentType.Image ? "image" : "file",
                 signedUrl,
                 attachment.Size
             ));

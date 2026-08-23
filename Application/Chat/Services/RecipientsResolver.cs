@@ -48,7 +48,6 @@ public sealed class RecipientsResolver(
                     if (authorized.Count > 0)
                         yield return authorized;
                 }
-                yield break;
             }
             default:
                 yield break;

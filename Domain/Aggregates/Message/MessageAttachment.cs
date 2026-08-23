@@ -8,8 +8,14 @@ namespace Domain.Aggregates.Message;
 /// </summary>
 public enum MessageAttachmentType
 {
-    IMAGE,
-    FILE
+    /// <summary>
+    /// Изображение
+    /// </summary>
+    Image,
+    /// <summary>
+    /// Файл
+    /// </summary>
+    File
 }
 
 /// <summary>
@@ -21,7 +27,7 @@ public class MessageAttachment
     /// Тип вложения
     /// </summary>
     public MessageAttachmentType Type { get; }
-    
+
     /// <summary>
     /// Ссылка на файл
     /// </summary>
@@ -31,7 +37,7 @@ public class MessageAttachment
     /// Размер файла
     /// </summary>
     public int Size { get; }
-    
+
     /// <summary>
     /// Конструктор
     /// </summary>

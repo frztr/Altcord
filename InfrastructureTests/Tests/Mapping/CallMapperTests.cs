@@ -16,14 +16,14 @@ public sealed class CallMapperTests
         DialogueId roomId = new DialogueId(Guid.NewGuid());
         Call call = Call.Create(
             new CallId(Guid.NewGuid()),
-            CallStatus.ACTIVE,
+            CallStatus.Active,
             roomId,
             DateTime.UtcNow.AddMinutes(-1),
             null
         ).Value;
         CallEntity entity = _mapper.ToEntity(call);
         Assert.Equal(call.Id, entity.Id);
-        Assert.Equal(CallStatus.ACTIVE, entity.Status);
+        Assert.Equal(CallStatus.Active, entity.Status);
         Assert.Equal(roomId.Value, entity.RoomRef.RoomId);
         Assert.Equal(RoomKindEntity.Dialogue, entity.RoomRef.RoomKind);
     }
@@ -35,7 +35,7 @@ public sealed class CallMapperTests
         GroupId roomId = new GroupId(Guid.NewGuid());
         Call domain = Call.Create(
             id,
-            CallStatus.ENDED,
+            CallStatus.Ended,
             roomId,
             DateTime.UtcNow.AddMinutes(-10),
             DateTime.UtcNow
@@ -43,7 +43,7 @@ public sealed class CallMapperTests
         CallEntity tracked = new CallEntity
         {
             Id = id,
-            Status = CallStatus.IDLE,
+            Status = CallStatus.Idle,
             DateTimeBegan = null,
             DateTimeEnd = null,
             RoomRef = new RoomRefEntity
@@ -53,7 +53,7 @@ public sealed class CallMapperTests
             }
         };
         _mapper.ApplyToTracked(domain, tracked);
-        Assert.Equal(CallStatus.ENDED, tracked.Status);
+        Assert.Equal(CallStatus.Ended, tracked.Status);
         Assert.Equal(roomId.Value, tracked.RoomRef.RoomId);
         Assert.Equal(RoomKindEntity.Group, tracked.RoomRef.RoomKind);
         Assert.Equal(domain.DateTimeBegan, tracked.DateTimeBegan);

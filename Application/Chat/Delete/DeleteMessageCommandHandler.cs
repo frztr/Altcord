@@ -41,7 +41,7 @@ public sealed class DeleteMessageCommandHandler(
                 new ChannelAuthContext(actor, server, channel));
             if (auth.IsFailure)
                 return Task.FromResult(Result.Failure(auth.Error));
-            if (!auth.Value.Contains(ChannelPermission.MANAGING_MESSAGES))
+            if (!auth.Value.Contains(ChannelPermission.ManagingMessages))
                 return Task.FromResult(Result.Failure("Недостаточно прав для удаления чужого сообщения."));
         }
 

@@ -23,7 +23,7 @@ public sealed class VoiceChatRepositoryTests(PostgresFixture postgresFixture) : 
         DialogueId dialogueId = new(Guid.NewGuid());
         RoomRepository.Add(Dialogue.Create(dialogueId, u1.Id, u2.Id, null).Value);
         CallId callId = CallRepository.GetNextId();
-        Call call = Call.Create(callId, CallStatus.IDLE, dialogueId).Value;
+        Call call = Call.Create(callId, CallStatus.Idle, dialogueId).Value;
         CallRepository.Add(call);
         IVoiceChat? found = VoiceChatRepository.FindByGuid(callId.Value);
         Assert.NotNull(found);

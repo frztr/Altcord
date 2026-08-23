@@ -7,13 +7,39 @@ using Domain.Entities.VoiceChat;
 
 namespace Domain.Services.ChannelManagement;
 
+/// <summary>
+/// Контекст удаления голосового канала
+/// </summary>
 public sealed class DeleteVoiceChannelContext
 {
+    /// <summary>
+    /// Сервер, в котором выполняется удаление канала
+    /// </summary>
     public Server Server { get; }
+
+    /// <summary>
+    /// Удаляемый канал
+    /// </summary>
     public VoiceChannel Channel { get; }
+
+    /// <summary>
+    /// Пользователь, выполняющий удаление
+    /// </summary>
     public User ActingUser { get; }
+
+    /// <summary>
+    /// Список активных клиентов голосового канала
+    /// </summary>
     public ReadOnlyCollection<Client> ActiveClients { get; }
 
+    /// <summary>
+    /// Конструктор удаления голосового канала
+    /// </summary>
+    /// <param name="server"><see cref="Server"/></param>
+    /// <param name="channel"><see cref="Channel"/></param>
+    /// <param name="actingUser"><see cref="ActingUser"/></param>
+    /// <param name="activeClients"><see cref="ActiveClients"/></param>
+    /// <exception cref="ArgumentException">ошибки при предоставлении аргументов при создании контекста</exception>
     public DeleteVoiceChannelContext(
         Server server,
         VoiceChannel channel,
@@ -38,6 +64,11 @@ public sealed class DeleteVoiceChannelContext
         ActiveClients = new ReadOnlyCollection<Client>(clientsList);
     }
 
+    /// <summary>
+    /// Провалидировать список клиентов на отсутствие дубликатов
+    /// </summary>
+    /// <param name="clients">список клиентов</param>
+    /// <exception cref="ArgumentException">ошибка возникает при наличии двух client с одинаковыми ClientId в списке.</exception>
     private static void ValidateNoDuplicateClientIds(List<Client> clients)
     {
         HashSet<ClientId> seen = [];
@@ -48,6 +79,12 @@ public sealed class DeleteVoiceChannelContext
         }
     }
 
+    /// <summary>
+    /// Провалидировать совпадение списка активных клиентов контекста и активных клиентов голосового чата самого канала
+    /// </summary>
+    /// <param name="channel">голосовой канал</param>
+    /// <param name="activeClients">список активных клиентов</param>
+    /// <exception cref="ArgumentException">ошибка при предоставлении аргументов</exception>
     private static void ValidateVoiceClientsMatchChannel(VoiceChannel channel, List<Client> activeClients)
     {
         ReadOnlyCollection<VoiceChatClient> room = channel.Clients;

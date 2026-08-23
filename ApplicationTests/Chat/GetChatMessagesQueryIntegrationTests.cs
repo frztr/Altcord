@@ -247,7 +247,7 @@ public sealed class GetChatMessagesQueryIntegrationTests(PostgresFixture postgre
                 {
                     Id = Guid.NewGuid(),
                     MessageId = imageMsgId,
-                    Type = MessageAttachmentType.IMAGE,
+                    Type = MessageAttachmentType.Image,
                     Src = "store/img.png",
                     Size = 100
                 }
@@ -268,7 +268,7 @@ public sealed class GetChatMessagesQueryIntegrationTests(PostgresFixture postgre
                 {
                     Id = Guid.NewGuid(),
                     MessageId = fileMsgId,
-                    Type = MessageAttachmentType.FILE,
+                    Type = MessageAttachmentType.File,
                     Src = "store/doc.pdf",
                     Size = 200
                 }

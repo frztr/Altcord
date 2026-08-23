@@ -8,13 +8,38 @@ using Domain.Entities.Channel;
 
 namespace Domain.Services.ServerManagement;
 
+/// <summary>
+/// Контекст удаления сервера
+/// </summary>
 public sealed class DeleteServerContext
 {
+    /// <summary>
+    /// Удаляемый сервер
+    /// </summary>
     public Server Server { get; }
+
+    /// <summary>
+    /// Список голосовых каналов сервера
+    /// </summary>
     public ReadOnlyCollection<VoiceChannel> VoiceChannels { get; }
+
+    /// <summary>
+    /// Список текстовых каналов сервера
+    /// </summary>
     public ReadOnlyCollection<TextChannel> TextChannels { get; }
+
+    /// <summary>
+    /// Список активных голосовых клиентов в голосовых каналах сервера
+    /// </summary>
     public ReadOnlyCollection<Client> ActiveClients { get; }
 
+    /// <summary>
+    /// Конструктор контекста
+    /// </summary>
+    /// <param name="server"><see cref="Server"/></param>
+    /// <param name="voiceChannels"><see cref="VoiceChannels"/></param>
+    /// <param name="textChannels"><see cref="TextChannels"/></param>
+    /// <param name="activeClients"><see cref="ActiveClients"/></param>
     public DeleteServerContext(
         Server server,
         IEnumerable<VoiceChannel> voiceChannels,
@@ -30,7 +55,7 @@ public sealed class DeleteServerContext
         List<TextChannel> textList = textChannels.ToList();
         List<Client> clientsList = activeClients.ToList();
         ValidateChannelsBelongToServer(server, voiceList, textList);
-        ValidateNoDuplicateClientIdsInList(clientsList, nameof(activeClients));
+        ValidateNoDuplicateClientIdsInList(clientsList);
         Dictionary<ClientId, (UserId UserId, VoiceChannelId ChannelId)> fromVoice =
             BuildVoiceChannelClientIndex(voiceList);
         ValidateActiveClientsMatchVoiceState(fromVoice, clientsList);
@@ -40,6 +65,13 @@ public sealed class DeleteServerContext
         ActiveClients = new ReadOnlyCollection<Client>(clientsList);
     }
 
+    /// <summary>
+    /// Валидация принадлежности списка каналов серверу
+    /// </summary>
+    /// <param name="server">сервер</param>
+    /// <param name="voiceChannels">список голосовых каналов</param>
+    /// <param name="textChannels">список текстовых каналов</param>
+    /// <exception cref="ArgumentException">ошибки валидации</exception>
     private static void ValidateChannelsBelongToServer(
         Server server,
         List<VoiceChannel> voiceChannels,
@@ -54,16 +86,27 @@ public sealed class DeleteServerContext
         });
     }
 
-    private static void ValidateNoDuplicateClientIdsInList(List<Client> clients, string paramName)
+    /// <summary>
+    /// Валидация отсутствия клиентов с одинаковыми идентификаторами в списке клиентов.
+    /// </summary>
+    /// <param name="clients">список клиентов</param>
+    /// <exception cref="ArgumentException">ошибки валидации</exception>
+    private static void ValidateNoDuplicateClientIdsInList(List<Client> clients)
     {
         HashSet<ClientId> seen = [];
         foreach (Client c in clients)
         {
             if (!seen.Add(c.Id))
-                throw new ArgumentException("Список клиентов содержит дубликат ClientId.", paramName);
+                throw new ArgumentException("Список клиентов содержит дубликат ClientId.");
         }
     }
 
+    /// <summary>
+    /// Построить список клиент-(пользователь-канал)
+    /// </summary>
+    /// <param name="voiceChannels"></param>
+    /// <returns></returns>
+    /// <exception cref="ArgumentException"></exception>
     private static Dictionary<ClientId, (UserId UserId, VoiceChannelId ChannelId)> BuildVoiceChannelClientIndex(
         List<VoiceChannel> voiceChannels)
     {
@@ -85,19 +128,25 @@ public sealed class DeleteServerContext
         return map;
     }
 
+    /// <summary>
+    /// Валидация соответствия списка активных клиентов контекста и клиентов голосовых каналов сервера
+    /// </summary>
+    /// <param name="clientUserAndChannelDictionary">список клиент-(пользователь+канал)</param>
+    /// <param name="activeClients">список активных клиентов</param>
+    /// <exception cref="ArgumentException">ошибки валидации</exception>
     private static void ValidateActiveClientsMatchVoiceState(
-        Dictionary<ClientId, (UserId UserId, VoiceChannelId ChannelId)> fromVoice,
+        Dictionary<ClientId, (UserId UserId, VoiceChannelId ChannelId)> clientUserAndChannelDictionary,
         List<Client> activeClients)
     {
-        if (fromVoice.Count != activeClients.Count)
+        if (clientUserAndChannelDictionary.Count != activeClients.Count)
         {
             throw new ArgumentException(
-                $"Число активных клиентов ({activeClients.Count}) не совпадает с числом записей в голосовых каналах ({fromVoice.Count}).",
+                $"Число активных клиентов ({activeClients.Count}) не совпадает с числом записей в голосовых каналах ({clientUserAndChannelDictionary.Count}).",
                 nameof(activeClients));
         }
 
         Dictionary<ClientId, Client> byId = activeClients.ToDictionary(c => c.Id);
-        foreach (KeyValuePair<ClientId, (UserId UserId, VoiceChannelId ChannelId)> kv in fromVoice)
+        foreach (KeyValuePair<ClientId, (UserId UserId, VoiceChannelId ChannelId)> kv in clientUserAndChannelDictionary)
         {
             ClientId clientId = kv.Key;
             (UserId expectedUserId, VoiceChannelId expectedChannelId) = kv.Value;

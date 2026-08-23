@@ -8,8 +8,14 @@ namespace Domain.Events.VoiceChannel;
 /// </summary>
 public enum VoiceChatConnectionState
 {
-    CONNECTED,
-    DISCONNECTED
+    /// <summary>
+    /// Подключен
+    /// </summary>
+    Connected,
+    /// <summary>
+    /// Отключен
+    /// </summary>
+    Disconnected
 }
 
 /// <summary>

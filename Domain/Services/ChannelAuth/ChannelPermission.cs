@@ -5,6 +5,12 @@ namespace Domain.Services.ChannelAuth;
 /// </summary>
 public enum ChannelPermission
 {
-    SENDING_MESSAGES,
-    MANAGING_MESSAGES
+    /// <summary>
+    /// Отправка сообщений
+    /// </summary>
+    SendingMessages,
+    /// <summary>
+    /// Управление сообщениями
+    /// </summary>
+    ManagingMessages
 }

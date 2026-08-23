@@ -25,9 +25,9 @@ public sealed class ServerAuthService
 
         var permissions = new List<ServerPermission>();
         if (Equals(server.Owner, user.Id))
-            permissions.Add(ServerPermission.MANAGING_CHANNELS);
+            permissions.Add(ServerPermission.ManagingChannels);
 
-        permissions.Add(ServerPermission.INVITING);
+        permissions.Add(ServerPermission.Inviting);
 
         return Result<List<ServerPermission>>.Success(permissions);
     }

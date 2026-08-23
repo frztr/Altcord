@@ -25,7 +25,7 @@ public class VoiceChatConnectionService(IDomainEventSink domainEventSink)
             new VoiceChatConnectionStateEvent(
                 connectionContext.VoiceChat.Id,
                 connectionContext.Client.Id,
-                VoiceChatConnectionState.CONNECTED
+                VoiceChatConnectionState.Connected
             )
         );
         return Result.Success();
@@ -48,7 +48,7 @@ public class VoiceChatConnectionService(IDomainEventSink domainEventSink)
             new VoiceChatConnectionStateEvent(
                 disconnectionContext.VoiceChat.Id,
                 disconnectionContext.Client.Id,
-                VoiceChatConnectionState.DISCONNECTED
+                VoiceChatConnectionState.Disconnected
             )
         );
         return Result.Success();

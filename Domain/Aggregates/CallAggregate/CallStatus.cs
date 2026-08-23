@@ -5,7 +5,16 @@ namespace Domain.Aggregates.CallAggregate;
 /// </summary>
 public enum CallStatus
 {
-    IDLE,
-    ACTIVE,
-    ENDED
+    /// <summary>
+    /// Ожидает начала
+    /// </summary>
+    Idle,
+    /// <summary>
+    /// Активен
+    /// </summary>
+    Active,
+    /// <summary>
+    /// Закончен
+    /// </summary>
+    Ended
 }

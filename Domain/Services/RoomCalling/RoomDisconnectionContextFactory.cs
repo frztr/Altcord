@@ -8,6 +8,11 @@ using Domain.Utils;
 
 namespace Domain.Services.RoomCalling;
 
+/// <summary>
+/// Фабрика создания контекста отключения от комнаты
+/// </summary>
+/// <param name="callRepository"><see cref="ICallRepository"/></param>
+/// <param name="clientRepository"><see cref="IClientRepository"/></param>
 public class RoomDisconnectionContextFactory(
     ICallRepository callRepository,
     IClientRepository clientRepository
@@ -15,6 +20,13 @@ public class RoomDisconnectionContextFactory(
 {
     private const string ClientNotFound = $"Не найден клиент данного пользователя в текущем звонке комнаты";
 
+    /// <summary>
+    /// Создание контекста
+    /// </summary>
+    /// <param name="room">комната, от которой выполняется отключение</param>
+    /// <param name="user">пользователь, отключающийся от комнаты</param>
+    /// <returns>результат создания контекста</returns>
+    /// <exception cref="InvalidOperationException">ошибка при определении оставшегося пользователя звонка</exception>
     public Result<RoomDisconnectionContext> Create(
         IRoom room,
         User user)

@@ -12,12 +12,12 @@ public class CallTests
     {
         Call call = Call.Create(
             new CallId(Guid.NewGuid()),
-            CallStatus.ENDED,
+            CallStatus.Ended,
             new GroupId(Guid.NewGuid()),
             DateTime.UtcNow
         ).Value;
 
-        Assert.Equal(CallStatus.ENDED, call.CallStatus);
+        Assert.Equal(CallStatus.Ended, call.CallStatus);
 
         Result connectResult = call.Connect(Client.Create(
             new ClientId(Guid.NewGuid()),
@@ -39,7 +39,7 @@ public class CallTests
     {
         Call call = Call.Create(
             new CallId(Guid.NewGuid()),
-            CallStatus.ENDED,
+            CallStatus.Ended,
             new GroupId(Guid.NewGuid()),
             DateTime.UtcNow
         ).Value;
@@ -56,12 +56,12 @@ public class CallTests
         var roomId = new GroupId(Guid.NewGuid());
         Call call = Call.Create(
             callId,
-            CallStatus.IDLE,
+            CallStatus.Idle,
             roomId
         ).Value;
-        Assert.Equal(CallStatus.IDLE, call.CallStatus);
+        Assert.Equal(CallStatus.Idle, call.CallStatus);
         call.Begin();
-        Assert.Equal(CallStatus.ACTIVE, call.CallStatus);
+        Assert.Equal(CallStatus.Active, call.CallStatus);
         Client client = Client.Create(
             new ClientId(Guid.NewGuid()),
             new UserId(Guid.NewGuid())
@@ -72,7 +72,7 @@ public class CallTests
         call.Disconnect(client);
         Assert.DoesNotContain(client.Id, ((IVoiceChat)call).Clients.Select(x => x.ClientId));
         //Состояние звонка управляется через VoiceConnectionService. ENDED выставляется лишь после вызова End();
-        Assert.Equal(CallStatus.ACTIVE, call.CallStatus);
+        Assert.Equal(CallStatus.Active, call.CallStatus);
         Assert.Equal(callId, call.Id);
         Assert.Equal(callId, ((IVoiceChat)call).Id);
         Assert.Null(call.DateTimeEnd);
@@ -84,7 +84,7 @@ public class CallTests
     {
         Result<Call> callCreateResult = Call.Create(
             null,
-            CallStatus.IDLE,
+            CallStatus.Idle,
             new GroupId(Guid.NewGuid())
         );
         Assert.True(callCreateResult.IsFailure);
@@ -92,7 +92,7 @@ public class CallTests
 
         callCreateResult = Call.Create(
             new CallId(Guid.NewGuid()),
-            CallStatus.IDLE,
+            CallStatus.Idle,
             null
         );
         Assert.True(callCreateResult.IsFailure);
@@ -106,12 +106,12 @@ public class CallTests
         var roomId = new GroupId(Guid.NewGuid());
         Call call = Call.Create(
             callId,
-            CallStatus.ENDED,
+            CallStatus.Ended,
             roomId
         ).Value;
         Call call2 = Call.Create(
             callId,
-            CallStatus.IDLE,
+            CallStatus.Idle,
             roomId
         ).Value;
         Result callEndResult = call.End();
@@ -130,7 +130,7 @@ public class CallTests
         var roomId = new GroupId(Guid.NewGuid());
         Call call = Call.Create(
             callId,
-            CallStatus.ACTIVE,
+            CallStatus.Active,
             roomId
         ).Value;
         

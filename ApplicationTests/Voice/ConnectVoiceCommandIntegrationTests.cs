@@ -99,7 +99,7 @@ public sealed class ConnectVoiceCommandIntegrationTests(PostgresFixture postgres
         Db.Calls.Add(new CallEntity
         {
             Id = callId,
-            Status = CallStatus.ACTIVE,
+            Status = CallStatus.Active,
             DateTimeBegan = DateTime.UtcNow,
             RoomRef = new RoomRefEntity { RoomId = groupId, RoomKind = RoomKindEntity.Group },
             Clients = []
@@ -258,7 +258,7 @@ public sealed class ConnectVoiceCommandIntegrationTests(PostgresFixture postgres
         Db.Calls.Add(new CallEntity
         {
             Id = callId,
-            Status = CallStatus.ACTIVE,
+            Status = CallStatus.Active,
             DateTimeBegan = DateTime.UtcNow,
             RoomRef = new RoomRefEntity { RoomId = groupId, RoomKind = RoomKindEntity.Group },
             Clients = []
@@ -297,7 +297,7 @@ public sealed class ConnectVoiceCommandIntegrationTests(PostgresFixture postgres
         Db.Calls.Add(new CallEntity
         {
             Id = callId,
-            Status = CallStatus.ACTIVE,
+            Status = CallStatus.Active,
             DateTimeBegan = DateTime.UtcNow,
             RoomRef = new RoomRefEntity { RoomId = groupId, RoomKind = RoomKindEntity.Group },
             Clients =

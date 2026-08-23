@@ -37,7 +37,7 @@ public class VoiceChatConnectionServiceTests(ITestOutputHelper testOutputHelper,
         Sink.Verify(
             s => s.Enqueue(It.Is<VoiceChatConnectionStateEvent>(e =>
                 e.ClientId.Equals(newClient.Id)
-                && e.ConnectionState == VoiceChatConnectionState.CONNECTED)),
+                && e.ConnectionState == VoiceChatConnectionState.Connected)),
             Times.Once);
     }
 }

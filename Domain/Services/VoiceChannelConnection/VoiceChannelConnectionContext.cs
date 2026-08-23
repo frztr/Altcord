@@ -15,14 +15,17 @@ public class VoiceChannelConnectionContext : VoiceChatConnectionContext
     /// </summary>
     public VoiceChannel VoiceChannel { get; }
 
+    /// <summary>
+    /// Сервер голосового канала, к которому выполняется подключение
+    /// </summary>
     public Server Server { get; }
 
     /// <summary>
     /// Контекст подключения к голосовому каналу
     /// </summary>
+    /// <param name="server"><see cref="Server"/></param>
     /// <param name="voiceChannel"><see cref="VoiceChannel"/></param>
     /// <param name="client">Клиент, выполняющий подключение</param>
-    /// <param name="oldClient">Клиент, того же пользователя в данный момент подключенный к голосовому каналу</param>
     public VoiceChannelConnectionContext(Server server, VoiceChannel voiceChannel, Client client) : base(
         voiceChannel, client)
     {

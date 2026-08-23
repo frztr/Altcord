@@ -89,7 +89,7 @@ public sealed class DisconnectVoiceCommandIntegrationTests(PostgresFixture postg
         Db.Calls.Add(new CallEntity
         {
             Id = callId,
-            Status = CallStatus.ACTIVE,
+            Status = CallStatus.Active,
             DateTimeBegan = DateTime.UtcNow,
             RoomRef = new RoomRefEntity { RoomId = groupId.Value, RoomKind = RoomKindEntity.Group },
             Clients =
@@ -119,7 +119,7 @@ public sealed class DisconnectVoiceCommandIntegrationTests(PostgresFixture postg
         Assert.NotNull(loadedClient);
         Assert.Null(loadedClient!.VoiceChatId);
         var loadedCall = CallRepository.GetById(callId);
-        Assert.Equal(CallStatus.ENDED, loadedCall.CallStatus);
+        Assert.Equal(CallStatus.Ended, loadedCall.CallStatus);
         var loadedRoom = RoomRepository.GetById(groupId);
         Assert.Null(loadedRoom.ActiveCallId);
     }
@@ -149,7 +149,7 @@ public sealed class DisconnectVoiceCommandIntegrationTests(PostgresFixture postg
         Db.Calls.Add(new CallEntity
         {
             Id = callId,
-            Status = CallStatus.ACTIVE,
+            Status = CallStatus.Active,
             DateTimeBegan = DateTime.UtcNow,
             RoomRef = new RoomRefEntity { RoomId = groupId.Value, RoomKind = RoomKindEntity.Group },
             Clients =
@@ -196,7 +196,7 @@ public sealed class DisconnectVoiceCommandIntegrationTests(PostgresFixture postg
         Assert.Null(loadedActor!.VoiceChatId);
         Assert.Null(loadedOther!.VoiceChatId);
         Call loadedCall = CallRepository.GetById(callId);
-        Assert.Equal(CallStatus.ENDED, loadedCall.CallStatus);
+        Assert.Equal(CallStatus.Ended, loadedCall.CallStatus);
         var loadedRoom = RoomRepository.GetById(groupId);
         Assert.Null(loadedRoom.ActiveCallId);
     }

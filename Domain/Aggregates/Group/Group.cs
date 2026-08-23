@@ -61,6 +61,13 @@ public class Group(GroupId id, List<UserId> users, CallId? activeCallId) : Room<
         return Result.Success();
     }
 
+    /// <summary>
+    /// Восстановление созданной группы
+    /// </summary>
+    /// <param name="id">идентификатор группы</param>
+    /// <param name="users">список идентификаторов пользователей группы</param>
+    /// <param name="activeCall">идентификатор активного звонка</param>
+    /// <returns>результат восстановления созданной группы</returns>
     public static Result<Group> Rehydrate(
         GroupId id,
         List<UserId> users,

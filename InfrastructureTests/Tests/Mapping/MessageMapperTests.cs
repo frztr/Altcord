@@ -48,7 +48,7 @@ public sealed class MessageMapperTests
                 new()
                 {
                     Id = Guid.NewGuid(),
-                    Type = MessageAttachmentType.IMAGE,
+                    Type = MessageAttachmentType.Image,
                     Src = "https://image",
                     Size = 123
                 }
@@ -67,7 +67,7 @@ public sealed class MessageMapperTests
     public void ApplyToTrackedUpdatesTypeAndPayload()
     {
         MessageAttachment attachment = MessageAttachment.Create(
-            MessageAttachmentType.FILE,
+            MessageAttachmentType.File,
             "https://file",
             999
         ).Value;
@@ -100,7 +100,7 @@ public sealed class MessageMapperTests
     public void ToEntityMapsImageMessage()
     {
         MessageAttachment imageAttachment = MessageAttachment.Create(
-            MessageAttachmentType.IMAGE,
+            MessageAttachmentType.Image,
             "https://image",
             123
         ).Value;
@@ -117,7 +117,7 @@ public sealed class MessageMapperTests
         Assert.Null(entity.Text);
         Assert.Single(entity.Attachments);
         MessageAttachmentEntity storedAttachment = entity.Attachments.First();
-        Assert.Equal(MessageAttachmentType.IMAGE, storedAttachment.Type);
+        Assert.Equal(MessageAttachmentType.Image, storedAttachment.Type);
         Assert.Equal("https://image", storedAttachment.Src);
         Assert.Equal(123, storedAttachment.Size);
         Assert.Equal(message.IsDeleted, entity.IsDeleted);
@@ -127,7 +127,7 @@ public sealed class MessageMapperTests
     public void ToEntityMapsFileMessage()
     {
         MessageAttachment fileAttachment = MessageAttachment.Create(
-            MessageAttachmentType.FILE,
+            MessageAttachmentType.File,
             "https://file",
             999
         ).Value;
@@ -144,7 +144,7 @@ public sealed class MessageMapperTests
         Assert.Null(entity.Text);
         Assert.Single(entity.Attachments);
         MessageAttachmentEntity storedAttachment = entity.Attachments.First();
-        Assert.Equal(MessageAttachmentType.FILE, storedAttachment.Type);
+        Assert.Equal(MessageAttachmentType.File, storedAttachment.Type);
         Assert.Equal("https://file", storedAttachment.Src);
         Assert.Equal(999, storedAttachment.Size);
         Assert.Equal(message.IsDeleted, entity.IsDeleted);

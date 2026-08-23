@@ -52,7 +52,7 @@ public class RoomDisconnectionContextTests(ITestOutputHelper testOutputHelper, T
         group.BeginNewCall();
         Call otherCall = Call.Create(
             new CallId(Guid.NewGuid()),
-            CallStatus.ACTIVE,
+            CallStatus.Active,
             group.Id
         ).Value;
         Client client = Client.Create(new ClientId(Guid.NewGuid()), userId, null).Value;

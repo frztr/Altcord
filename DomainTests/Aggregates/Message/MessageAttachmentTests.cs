@@ -9,7 +9,7 @@ public class MessageAttachmentTests
     public void MessageAttachmentCreateFailNoPath()
     {
         Result<MessageAttachment> attachment = MessageAttachment.Create(
-            MessageAttachmentType.FILE,
+            MessageAttachmentType.File,
             "",
             1
         );
@@ -21,7 +21,7 @@ public class MessageAttachmentTests
     public void MessageAttachmentCreateFailBadSize()
     {
         Result<MessageAttachment> attachmentResult = MessageAttachment.Create(
-            MessageAttachmentType.FILE,
+            MessageAttachmentType.File,
             "path_to_file",
             -1
         );
@@ -33,7 +33,7 @@ public class MessageAttachmentTests
     public void MessageAttachmentCreateFailTooLargeSize()
     {
         Result<MessageAttachment> attachment = MessageAttachment.Create(
-            MessageAttachmentType.FILE,
+            MessageAttachmentType.File,
             "path_to_file",
             1000000000
         );
@@ -45,7 +45,7 @@ public class MessageAttachmentTests
     public void MessageAttachmentCreateSuccess()
     {
         MessageAttachment attachment = MessageAttachment.Create(
-            MessageAttachmentType.IMAGE,
+            MessageAttachmentType.Image,
             "src.jpg",
             10000
         ).Value;

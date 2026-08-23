@@ -32,7 +32,7 @@ public class ImageMessage : AttachmentMessage
     /// <returns><see cref="Result">Результат валидации</see></returns>
     private static Result ValidateImageMessageAttachments(List<MessageAttachment> list)
     {
-        var types = list.Select(x => x.Type).Where(x => x != MessageAttachmentType.IMAGE).Distinct();
+        var types = list.Select(x => x.Type).Where(x => x != MessageAttachmentType.Image).Distinct();
         if (types.Count() > 0)
             return Result.Failure("Данное сообщение может содержать только изображения.");
         if (list.Count > 10)

@@ -1,5 +1,4 @@
 using System.Threading.Channels;
-using ApplicationLayer.Socket.Server;
 using ApplicationLayer.Socket.Server.BroadcastJob;
 using Domain;
 using Domain.Events.TextChannel;
@@ -14,8 +13,8 @@ public sealed class ChannelCreatedEventSubscriber(
     {
         string channelType = @event.ChannelType switch
         {
-            ChannelCreatedEventChannelType.TEXTCHANNEL => "textchannel",
-            ChannelCreatedEventChannelType.VOICECHANNEL => "voicechannel",
+            ChannelCreatedEventChannelType.Textchannel => "textchannel",
+            ChannelCreatedEventChannelType.Voicechannel => "voicechannel",
             _ => throw new ArgumentOutOfRangeException("Invalid channel type")
         };
 

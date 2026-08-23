@@ -70,7 +70,7 @@ public sealed class VoiceChatConnectionStateEventSubscriberIntegrationTests(Post
         await VoiceChatConnectionStateEventSubscriber.Handle(new VoiceChatConnectionStateEvent(
             new VoiceChannelId(voiceChannelId),
             actorClientId,
-            VoiceChatConnectionState.CONNECTED));
+            VoiceChatConnectionState.Connected));
         Assert.True(VoiceChannel.Reader.TryRead(out VoiceChatConnectionStateNotification? n));
         Assert.NotNull(n);
         Assert.Equal("voice.member.connected", n!.HubMethod);
@@ -81,7 +81,7 @@ public sealed class VoiceChatConnectionStateEventSubscriberIntegrationTests(Post
         Assert.Equal(actorClientId.Value, n.Payload.ClientId);
         Assert.Equal(actorUserId.Value, n.Payload.User.Id);
         Assert.Equal("alice", n.Payload.User.Name);
-        Assert.Equal(nameof(VoiceChatConnectionState.CONNECTED), n.Payload.State);
+        Assert.Equal(nameof(VoiceChatConnectionState.Connected), n.Payload.State);
         Assert.False(VoiceChannel.Reader.TryRead(out _));
     }
 }

@@ -85,7 +85,7 @@ public class ChannelAuthTests(ITestOutputHelper testOutputHelper, TestFixture fi
             ChannelAuthService.Authorize(new ChannelAuthContext(user, server, channel));
 
         Assert.True(authResult.IsSuccess);
-        Assert.Contains(ChannelPermission.SENDING_MESSAGES, authResult.Value);
+        Assert.Contains(ChannelPermission.SendingMessages, authResult.Value);
     }
 
     [Fact]
@@ -113,8 +113,8 @@ public class ChannelAuthTests(ITestOutputHelper testOutputHelper, TestFixture fi
         Result<List<ChannelPermission>> authResult =
             ChannelAuthService.Authorize(new ChannelAuthContext(owner, server, channel));
         Assert.True(authResult.IsSuccess);
-        Assert.Contains(ChannelPermission.SENDING_MESSAGES, authResult.Value);
-        Assert.Contains(ChannelPermission.MANAGING_MESSAGES, authResult.Value);
+        Assert.Contains(ChannelPermission.SendingMessages, authResult.Value);
+        Assert.Contains(ChannelPermission.ManagingMessages, authResult.Value);
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public class ChannelAuthTests(ITestOutputHelper testOutputHelper, TestFixture fi
         Result<List<ChannelPermission>> authResult =
             ChannelAuthService.Authorize(new ChannelAuthContext(member, server, channel));
         Assert.True(authResult.IsSuccess);
-        Assert.Contains(ChannelPermission.SENDING_MESSAGES, authResult.Value);
-        Assert.DoesNotContain(ChannelPermission.MANAGING_MESSAGES, authResult.Value);
+        Assert.Contains(ChannelPermission.SendingMessages, authResult.Value);
+        Assert.DoesNotContain(ChannelPermission.ManagingMessages, authResult.Value);
     }
 }

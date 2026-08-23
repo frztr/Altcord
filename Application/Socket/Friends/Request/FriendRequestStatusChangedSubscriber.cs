@@ -18,10 +18,10 @@ public sealed class FriendRequestStatusChangedSubscriber(
     {
         return @event.Status switch
         {
-            FriendRequestStatus.SENT => PushFriendRequestReceivedAsync(@event),
-            FriendRequestStatus.ACCEPTED => PushFriendRequestChangedAsync(@event.From, @event.To, "accepted"),
-            FriendRequestStatus.DECLINED => PushFriendRequestChangedAsync(@event.From, @event.To, "declined"),
-            FriendRequestStatus.CANCELLED => PushFriendRequestChangedAsync(@event.To, @event.From, "cancelled"),
+            FriendRequestStatus.Sent => PushFriendRequestReceivedAsync(@event),
+            FriendRequestStatus.Accepted => PushFriendRequestChangedAsync(@event.From, @event.To, "accepted"),
+            FriendRequestStatus.Declined => PushFriendRequestChangedAsync(@event.From, @event.To, "declined"),
+            FriendRequestStatus.Cancelled => PushFriendRequestChangedAsync(@event.To, @event.From, "cancelled"),
             _ => Task.CompletedTask
         };
     }

@@ -6,12 +6,39 @@ using Domain.Entities.VoiceChat;
 
 namespace Domain.Services.ServerManagement;
 
+/// <summary>
+/// Контекст выхода пользователя с сервера
+/// </summary>
 public sealed class ServerLeaveContext
 {
+    /// <summary>
+    /// Пользователь, покидающий сервер
+    /// </summary>
     public User LeavingUser { get; }
+
+    /// <summary>
+    /// Сервер, с которого выполняется выход пользователя
+    /// </summary>
     public Server Server { get; }
+
+    /// <summary>
+    /// Список голосовых каналов сервера
+    /// </summary>
     public IReadOnlyList<VoiceChannel> VoiceChannels { get; }
+
+    /// <summary>
+    /// Список активных клиентов выходящего с сервера пользователя
+    /// </summary>
     public IReadOnlyList<Client> ActiveClients { get; }
+
+    /// <summary>
+    /// Конструктор контекста
+    /// </summary>
+    /// <param name="leavingUser"><see cref="LeavingUser"/></param>
+    /// <param name="server"><see cref="Server"/></param>
+    /// <param name="voiceChannels"><see cref="VoiceChannels"/></param>
+    /// <param name="activeClients"><see cref="ActiveClients"/></param>
+    /// <exception cref="ArgumentException">ошибки валидации</exception>
     public ServerLeaveContext(
         User leavingUser,
         Server server,

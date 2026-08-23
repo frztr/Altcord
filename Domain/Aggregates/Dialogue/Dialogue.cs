@@ -16,6 +16,14 @@ public class Dialogue : Room<DialogueId>
         : base(id, users, activeCallId)
     {
     }
+    /// <summary>
+    /// Создание диалога
+    /// </summary>
+    /// <param name="id">идентификатор диалога</param>
+    /// <param name="firstUser">идентификатор первого пользователя диалога</param>
+    /// <param name="secondUser">идентификатор второго пользователя диалога</param>
+    /// <param name="activeCall">ссылка на активный звонок диалога</param>
+    /// <returns>результат создания диалога</returns>
     public static Result<Dialogue> Create(
         DialogueId id,
         UserId firstUser,
@@ -36,6 +44,14 @@ public class Dialogue : Room<DialogueId>
         return Result<Dialogue>.Success(new Dialogue(id, new List<UserId> { firstUser, secondUser }, activeCall));
     }
 
+    /// <summary>
+    /// Восстановить созданный диалог
+    /// </summary>
+    /// <param name="id">идентификатор диалога</param>
+    /// <param name="firstUserId">идентификатор первого пользователя диалога</param>
+    /// <param name="secondUserId">идентификатор второго пользователя диалога</param>
+    /// <param name="activeCall">идентификатор активного звонка диалога</param>
+    /// <returns>результат восстановления созданного диалога</returns>
     public static Result<Dialogue> Rehydrate(
         DialogueId id,
         UserId firstUserId,

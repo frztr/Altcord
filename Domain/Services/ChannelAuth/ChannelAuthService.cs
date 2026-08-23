@@ -26,15 +26,15 @@ public class ChannelAuthService(
         if (serverAuthResult.IsFailure)
             return Result<List<ChannelPermission>>.Failure(serverAuthResult.Error);
 
-        bool canManageChannels = serverAuthResult.Value.Contains(ServerPermission.MANAGING_CHANNELS);
+        bool canManageChannels = serverAuthResult.Value.Contains(ServerPermission.ManagingChannels);
 
         if (channel.IsPrivate && !channel.AllowedUsers.Contains(user.Id) && !canManageChannels)
             return Result<List<ChannelPermission>>.Failure(
                 $"Пользователь {user.Name} не имеет доступа к данному каналу.");
 
-        List<ChannelPermission> channelPermissions = [ChannelPermission.SENDING_MESSAGES];
+        List<ChannelPermission> channelPermissions = [ChannelPermission.SendingMessages];
         if (canManageChannels)
-            channelPermissions.Add(ChannelPermission.MANAGING_MESSAGES);
+            channelPermissions.Add(ChannelPermission.ManagingMessages);
 
         return Result<List<ChannelPermission>>.Success(channelPermissions);
     }

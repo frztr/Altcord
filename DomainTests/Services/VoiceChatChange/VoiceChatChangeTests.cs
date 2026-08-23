@@ -123,7 +123,7 @@ public class VoiceChatChangeTests(ITestOutputHelper testOutputHelper, TestFixtur
         Result connectionResult = VoiceConnectionService.Connect(ctx);
         Assert.True(connectionResult.IsSuccess);
         Assert.Empty(((IVoiceChat)activeCall).Clients);
-        Assert.Equal(CallStatus.ENDED, activeCall.CallStatus);
+        Assert.Equal(CallStatus.Ended, activeCall.CallStatus);
         Assert.Null(group.ActiveCallId);
         Assert.NotNull(client.VoiceChatId);
         Assert.Equal(voiceChannelId.Value, client.VoiceChatId.Value);

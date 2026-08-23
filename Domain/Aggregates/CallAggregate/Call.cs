@@ -93,7 +93,7 @@ public class Call : IVoiceChat
     /// <returns><see cref="Result">Результат подключения</see></returns>
     public Result Connect(Client.Client client)
     {
-        if (CallStatus == CallStatus.ENDED)
+        if (CallStatus == CallStatus.Ended)
             return Result.Failure("Звонок завершён.");
         return voiceChat.Connect(client);
     }
@@ -105,7 +105,7 @@ public class Call : IVoiceChat
     /// <returns><see cref="Result">Результат отключения от канала</see></returns>
     public Result Disconnect(Client.Client client)
     {
-        if (CallStatus == CallStatus.ENDED)
+        if (CallStatus == CallStatus.Ended)
             return Result.Failure("Звонок завершён.");
         Result disconnectionResult = voiceChat.Disconnect(client);
         if (disconnectionResult.IsFailure)
@@ -120,10 +120,10 @@ public class Call : IVoiceChat
     /// <returns><see cref="Result">Результат операции</see></returns>
     public Result Begin()
     {
-        if (CallStatus != CallStatus.IDLE)
+        if (CallStatus != CallStatus.Idle)
             return Result.Failure("Нельзя начать звонок повторно.");
         DateTimeBegan = DateTime.UtcNow;
-        CallStatus = CallStatus.ACTIVE;
+        CallStatus = CallStatus.Active;
         return Result.Success();
     }
 
@@ -133,10 +133,10 @@ public class Call : IVoiceChat
     /// <returns>результат операции</returns>
     public Result End()
     {
-        if (CallStatus != CallStatus.ACTIVE)
+        if (CallStatus != CallStatus.Active)
             return Result.Failure("Нельзя завершить неактивный звонок.");
         DateTimeEnd = DateTime.UtcNow;
-        CallStatus = CallStatus.ENDED;
+        CallStatus = CallStatus.Ended;
         return Result.Success();
     }
 
@@ -148,6 +148,7 @@ public class Call : IVoiceChat
     /// <param name="roomId"><see cref="RoomId">Идентификатор комнаты</see></param>
     /// <param name="dateTimeBegan"><see cref="DateTimeBegan">Дата и время начала звонка</see></param>
     /// <param name="dateTimeEnd"><see cref="DateTimeEnd">Дата и время окончания звонка</see></param>
+    /// <param name="activeClients">Список активных клиентов звонка</param>
     /// <returns>звонок</returns>
     public static Result<Call> Create(
         CallId id,

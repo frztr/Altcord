@@ -42,7 +42,7 @@ public sealed class ServerBroadcastSubscribersTests(PostgresFixture postgresFixt
             channelId,
             "general",
             false,
-            ChannelCreatedEventChannelType.TEXTCHANNEL);
+            ChannelCreatedEventChannelType.Textchannel);
         await ChannelCreatedEventSubscriber.Handle(ev);
         Assert.True(Channel.Reader.TryRead(out ServerBroadcastJob? job));
         ChannelCreatedBroadcastJob created = Assert.IsType<ChannelCreatedBroadcastJob>(job);

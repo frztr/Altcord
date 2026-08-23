@@ -67,8 +67,8 @@ public sealed class VoiceChatConnectionStateEventSubscriber(
     private static string GetEventName(VoiceChatConnectionState state) =>
         state switch
         {
-            VoiceChatConnectionState.CONNECTED => "voice.member.connected",
-            VoiceChatConnectionState.DISCONNECTED => "voice.member.disconnected",
+            VoiceChatConnectionState.Connected => "voice.member.connected",
+            VoiceChatConnectionState.Disconnected => "voice.member.disconnected",
             _ => "voice.member.state"
         };
 }

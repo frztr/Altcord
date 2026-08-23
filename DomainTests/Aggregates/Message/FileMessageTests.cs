@@ -16,7 +16,7 @@ public class FileMessageTests
             new UserId(Guid.NewGuid()),
             DateTime.UtcNow,
             Enumerable.Repeat(MessageAttachment.Create(
-                MessageAttachmentType.FILE,
+                MessageAttachmentType.File,
                 "image.src",
                 1
             ).Value, 6).ToList()
@@ -34,7 +34,7 @@ public class FileMessageTests
             new UserId(Guid.NewGuid()),
             DateTime.UtcNow,
             Enumerable.Repeat(MessageAttachment.Create(
-                MessageAttachmentType.IMAGE,
+                MessageAttachmentType.Image,
                 "image.jpg",
                 1
             ).Value, 11).ToList()

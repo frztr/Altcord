@@ -8,12 +8,12 @@ namespace Infrastructure.Persistence.Repositories;
 public sealed class VoiceChatRepository(ICallRepository callRepository, IVoiceChannelRepository voiceChannelRepository)
     : IVoiceChatRepository
 {
-    public IVoiceChat? FindByGuid(Guid voiceChatId)
+    public IVoiceChat? FindByGuid(Guid guid)
     {
-        Call? call = callRepository.FindById(new CallId(voiceChatId));
+        Call? call = callRepository.FindById(new CallId(guid));
         if (call is not null)
             return call;
-        VoiceChannel? channel = voiceChannelRepository.FindById(new VoiceChannelId(voiceChatId));
+        VoiceChannel? channel = voiceChannelRepository.FindById(new VoiceChannelId(guid));
         return channel;
     }
 

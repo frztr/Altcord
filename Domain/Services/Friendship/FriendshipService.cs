@@ -28,7 +28,7 @@ public class FriendshipService(IDomainEventSink domainEventSink)
         }.GetResultOrFirstFailure();
         if (addFriendResult.IsFailure)
             return addFriendResult;
-        domainEventSink.Enqueue(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.ACCEPTED));
+        domainEventSink.Enqueue(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.Accepted));
         return Result.Success();
     }
 
@@ -49,7 +49,7 @@ public class FriendshipService(IDomainEventSink domainEventSink)
         }.GetResultOrFirstFailure();
         if (sendFriendRequest.IsFailure)
             return sendFriendRequest;
-        domainEventSink.Enqueue(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.SENT));
+        domainEventSink.Enqueue(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.Sent));
         return Result.Success();
     }
 
@@ -66,7 +66,7 @@ public class FriendshipService(IDomainEventSink domainEventSink)
         Result remove = RemovePendingFriendRequest(from, to);
         if (remove.IsFailure)
             return remove;
-        domainEventSink.Enqueue(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.DECLINED));
+        domainEventSink.Enqueue(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.Declined));
         return Result.Success();
     }
 
@@ -83,7 +83,7 @@ public class FriendshipService(IDomainEventSink domainEventSink)
         Result remove = RemovePendingFriendRequest(from, to);
         if (remove.IsFailure)
             return remove;
-        domainEventSink.Enqueue(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.CANCELLED));
+        domainEventSink.Enqueue(new FriendRequestStatusChanged(from.Id, to.Id, FriendRequestStatus.Cancelled));
         return Result.Success();
     }
 

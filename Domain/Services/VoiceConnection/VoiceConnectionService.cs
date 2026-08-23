@@ -124,6 +124,11 @@ public class VoiceConnectionService(
         return Result.Success();
     }
 
+    /// <summary>
+    /// Выполнить отключение голосового подключения
+    /// </summary>
+    /// <param name="context"><see cref="VoiceDisconnectionContext"/></param>
+    /// <returns>результат отключения</returns>
     public Result Disconnect(VoiceDisconnectionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -142,6 +147,12 @@ public class VoiceConnectionService(
         return Result.Success();
     }
 
+    /// <summary>
+    /// Согласование состояния звонка с состоянием комнаты.
+    /// </summary>
+    /// <param name="call"><see cref="Call"/></param>
+    /// <param name="room">комната, в которой выполняется звонок</param>
+    /// <returns>результат согласования</returns>
     private Result PersistCallRoomState(Call call, IRoom room)
     {
         if (((IVoiceChat)call).Clients.Count == 0)

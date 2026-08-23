@@ -77,5 +77,5 @@ public sealed class MessageRepository(AppDbContext db, MessageMapper mapper) : I
             .ToList();
     }
 
-    public int CountByChatId(IChatId chatId) => GetByChatIdOrderByDesc(chatId).Count();
+    public int GetMessageCountByChatId(IChatId chatId) => GetByChatIdOrderByDesc(chatId).Count();
 }

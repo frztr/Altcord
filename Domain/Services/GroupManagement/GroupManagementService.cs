@@ -5,10 +5,20 @@ using Domain.Utils;
 
 namespace Domain.Services.GroupManagement;
 
+/// <summary>
+/// Сервис управления группами
+/// </summary>
+/// <param name="voiceConnectionService"><see cref="VoiceConnectionService"/></param>
+/// <param name="domainEventSink"><see cref="IDomainEventSink"/></param>
 public sealed class GroupManagementService(
     VoiceConnectionService voiceConnectionService,
     IDomainEventSink domainEventSink)
 {
+    /// <summary>
+    /// Выполнить выход пользователя из группы
+    /// </summary>
+    /// <param name="groupLeaveContext"><see cref="GroupLeaveContext"/></param>
+    /// <returns><see cref="LeaveGroupResult"/></returns>
     public Result<LeaveGroupResult> Leave(GroupLeaveContext groupLeaveContext)
     {
         ArgumentNullException.ThrowIfNull(groupLeaveContext);
@@ -49,6 +59,11 @@ public sealed class GroupManagementService(
         return Result<LeaveGroupResult>.Success(new LeaveGroupResult(shouldDeleteGroup));
     }
 
+    /// <summary>
+    /// Добавление пользователя в группу
+    /// </summary>
+    /// <param name="groupAddUserContext"><see cref="GroupLeaveContext"/></param>
+    /// <returns>результат добавления пользователя в группу</returns>
     public Result AddUser(GroupAddUserContext groupAddUserContext)
     {
         ArgumentNullException.ThrowIfNull(groupAddUserContext);

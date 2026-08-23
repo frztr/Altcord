@@ -31,6 +31,7 @@ public abstract class AbstractIdentity<T>(T id) : IIdentity<T>
     /// </summary>
     public T Value { get; } = id;
 
+    /// <inheritdoc />
     public override bool Equals(object? obj)
     {
         if (obj == null || GetType() != obj.GetType()) return false;
@@ -39,6 +40,7 @@ public abstract class AbstractIdentity<T>(T id) : IIdentity<T>
         return value is not null && value.Equals(((AbstractIdentity<T>)obj).Value);
     }
 
+    /// <inheritdoc />
     public override int GetHashCode()
     {
         return EqualityComparer<T>.Default.GetHashCode(Value ?? throw new InvalidOperationException());

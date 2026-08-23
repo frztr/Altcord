@@ -20,12 +20,12 @@ public sealed class CallRepositoryTests(PostgresFixture postgresFixture) : Repos
         DialogueId dialogueId = new DialogueId(Guid.NewGuid());
         RoomRepository.Add(Dialogue.Create(dialogueId, u1.Id, u2.Id, null).Value);
         CallId id = CallRepository.GetNextId();
-        Call call = Call.Create(id, CallStatus.IDLE, dialogueId).Value;
+        Call call = Call.Create(id, CallStatus.Idle, dialogueId).Value;
         CallRepository.Add(call);
         Call? loaded = CallRepository.FindById(id);
         Assert.NotNull(loaded);
         Assert.Equal(dialogueId.Value, loaded!.RoomId.Value);
-        Assert.Equal(CallStatus.IDLE, loaded.CallStatus);
+        Assert.Equal(CallStatus.Idle, loaded.CallStatus);
     }
 
     [Fact]
@@ -48,11 +48,11 @@ public sealed class CallRepositoryTests(PostgresFixture postgresFixture) : Repos
         RoomRepository.Add(Dialogue.Create(d2, SeedUser("c3").Id, SeedUser("c4").Id, null).Value);
         CallId id1 = CallRepository.GetNextId();
         CallId id2 = CallRepository.GetNextId();
-        CallRepository.Add(Call.Create(id1, CallStatus.IDLE, d1).Value);
-        CallRepository.Add(Call.Create(id2, CallStatus.IDLE, d2).Value);
+        CallRepository.Add(Call.Create(id1, CallStatus.Idle, d1).Value);
+        CallRepository.Add(Call.Create(id2, CallStatus.Idle, d2).Value);
         List<Call> list = CallRepository.GetAllById([id1, id2]).ToList();
         Assert.Equal(2, list.Count);
-        Assert.All(list, call => Assert.Equal(CallStatus.IDLE, call.CallStatus));
+        Assert.All(list, call => Assert.Equal(CallStatus.Idle, call.CallStatus));
     }
 
     [Fact]
@@ -62,11 +62,11 @@ public sealed class CallRepositoryTests(PostgresFixture postgresFixture) : Repos
         User u2 = SeedUser("y");
         DialogueId d = new DialogueId(Guid.NewGuid());
         RoomRepository.Add(Dialogue.Create(d, u1.Id, u2.Id, null).Value);
-        Call call = Call.Create(CallRepository.GetNextId(), CallStatus.IDLE, d).Value;
+        Call call = Call.Create(CallRepository.GetNextId(), CallStatus.Idle, d).Value;
         CallRepository.Add(call);
         Assert.True(call.Begin().IsSuccess);
         CallRepository.Save(call);
-        Assert.Equal(CallStatus.ACTIVE, CallRepository.GetById(call.Id).CallStatus);
+        Assert.Equal(CallStatus.Active, CallRepository.GetById(call.Id).CallStatus);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class CallRepositoryTests(PostgresFixture postgresFixture) : Repos
         User u2 = SeedUser("q");
         DialogueId d = new DialogueId(Guid.NewGuid());
         RoomRepository.Add(Dialogue.Create(d, u1.Id, u2.Id, null).Value);
-        Call call = Call.Create(CallRepository.GetNextId(), CallStatus.IDLE, d).Value;
+        Call call = Call.Create(CallRepository.GetNextId(), CallStatus.Idle, d).Value;
         CallRepository.Add(call);
         CallRepository.Delete(call);
         Assert.Null(CallRepository.FindById(call.Id));
@@ -88,7 +88,7 @@ public sealed class CallRepositoryTests(PostgresFixture postgresFixture) : Repos
         User u1 = SeedUser();
         DialogueId d = new DialogueId(Guid.NewGuid());
         RoomRepository.Add(Dialogue.Create(d, u1.Id, SeedUser("z").Id, null).Value);
-        CallRepository.Delete(Call.Create(new CallId(Guid.NewGuid()), CallStatus.IDLE, d).Value);
+        CallRepository.Delete(Call.Create(new CallId(Guid.NewGuid()), CallStatus.Idle, d).Value);
     }
 
     [Fact]
@@ -99,6 +99,6 @@ public sealed class CallRepositoryTests(PostgresFixture postgresFixture) : Repos
         DialogueId d = new DialogueId(Guid.NewGuid());
         RoomRepository.Add(Dialogue.Create(d, u1.Id, u2.Id, null).Value);
         Assert.Throws<EntityNotFoundException>(() =>
-            CallRepository.Save(Call.Create(new CallId(Guid.NewGuid()), CallStatus.IDLE, d).Value));
+            CallRepository.Save(Call.Create(new CallId(Guid.NewGuid()), CallStatus.Idle, d).Value));
     }
 }

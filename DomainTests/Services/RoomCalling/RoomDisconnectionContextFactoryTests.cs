@@ -43,7 +43,7 @@ public sealed class RoomDisconnectionContextFactoryTests(ITestOutputHelper testO
         Assert.True(RoomCallingService.JoinCall(new RoomConnectionContext(group, null, otherClient)).IsSuccess);
         CallId activeCallId = group.ActiveCallId!;
         CallRepository.Setup(r => r.GetById(activeCallId)).Returns(
-            Call.Create(activeCallId, CallStatus.ACTIVE, group.Id, DateTime.UtcNow, null, [otherClient]).Value);
+            Call.Create(activeCallId, CallStatus.Active, group.Id, DateTime.UtcNow, null, [otherClient]).Value);
         var result = RoomDisconnectionContextFactory.Create(group, actor);
         Assert.True(result.IsFailure);
         Assert.Equal("Не найден клиент данного пользователя в текущем звонке комнаты", result.Error);

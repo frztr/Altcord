@@ -88,7 +88,7 @@ public sealed class GroupManagementServiceTests(ITestOutputHelper testOutputHelp
         Assert.True(result.IsSuccess);
         Assert.False(result.Value.ShouldDeleteGroup);
         Assert.DoesNotContain(userA.Id, group.Users);
-        Assert.Equal(CallStatus.ENDED, activeCall.CallStatus);
+        Assert.Equal(CallStatus.Ended, activeCall.CallStatus);
         Assert.Null(group.ActiveCallId);
         DomainEventSink.Verify(x => x.Enqueue(It.IsAny<GroupMemberLeftEvent>()), Times.Once);
         DomainEventSink.Verify(x => x.Enqueue(It.IsAny<ChatDestroyEvent>()), Times.Never);
