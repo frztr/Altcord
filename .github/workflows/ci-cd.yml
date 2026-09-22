@@ -7,6 +7,8 @@ on:
     branches:
       - 'Client-*'
       - 'client-*'
+  workflow_dispatch:
+  
 jobs:
   test:
     if: true
