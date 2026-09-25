@@ -12,6 +12,7 @@ import { useNavStore } from "@/hooks/nav/nav-state"
 import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { readStoredMessages } from "@/components/main/right-window/message-storage"
+import { Users } from "lucide-react"
 
 export default function NewChatsFriends() {
   const [isNewChatOpen, setIsNewChatOpen] = useState(false)
@@ -74,10 +75,12 @@ export default function NewChatsFriends() {
       <div className="flex items-center gap-2 border-b border-border pb-3">
         <Button
           type="button"
-          size="sm"
+          size="lg"
+          className="font-bold"
           variant={mainView === "friends" ? "secondary" : "ghost"}
           onClick={() => setSelectedDmChat(null)}
         >
+          <Users />
           Друзья
         </Button>
         <Button
@@ -92,7 +95,7 @@ export default function NewChatsFriends() {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <p className="px-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
           Личные сообщения
         </p>
         {chatItems.length > 0 ? (
