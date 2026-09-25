@@ -203,7 +203,7 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
       <header className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-2 text-sm">
           {mobileBackAction}
-          <span className="font-semibold">Друзья</span>
+          <span className="font-semibold text-lg">Друзья</span>
           <Button
             type="button"
             size="xs"
@@ -224,7 +224,7 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
                 "inline-flex min-w-5 items-center justify-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
                 incomingCount > 0
                   ? "bg-[#ed4245] text-white"
-                  : "bg-muted text-muted-foreground",
+                  : "text-foreground bg-background",
               )}
             >
               {stats.pending}

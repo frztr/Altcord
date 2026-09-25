@@ -139,7 +139,7 @@ export default function LeftWindow() {
   }
 
   return (
-    <section className="flex h-[100svh] w-full overflow-hidden border-0 bg-card text-card-foreground sm:h-[calc(100svh-2rem)] sm:w-[320px] sm:rounded-xl sm:border sm:border-border">
+    <section className="flex h-[100svh] w-full overflow-hidden border-0 bg-card text-card-foreground sm:w-[320px] sm:border sm:border-border">
       <ServerRail
         servers={serverItems}
         selectedServerId={selectedServerId}
@@ -175,8 +175,8 @@ export default function LeftWindow() {
 
 function AllChatsPanel({ username }: { username: string }) {
   return (
-    <div className="flex min-h-0 w-64 min-w-0 flex-1 flex-col border-r border-border bg-muted/40">
-      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+    <div className="flex min-h-0 w-64 min-w-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         <NewChatsFriends />
       </div>
       <UserPresenceBar username={username} />

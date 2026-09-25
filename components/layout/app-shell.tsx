@@ -66,7 +66,7 @@ export default function AppShell() {
   ])
 
   return (
-    <div className="relative flex min-h-svh items-start gap-0 p-0 sm:gap-4 sm:p-4">
+    <div className="relative flex min-h-svh items-start gap-0 p-0 h-full w-full">
       <UserDataBootstrap />
       <ClientRecoveryBootstrap />
       <ChatRealtimeBridge />

@@ -194,7 +194,7 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
 
       <div className="flex-1 space-y-4 overflow-y-auto px-3 py-3">
         <ChannelGroup
-          title="Текстовые Каналы"
+          title="Текстовые каналы"
           icon={<Hash className="size-3.5 text-muted-foreground" />}
           items={textChannels}
           selectedId={selectedChannelId}
@@ -206,7 +206,7 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
           unreadByChatId={unreadByChatId}
         />
         <ChannelGroup
-          title="Голосовые Каналы" 
+          title="Голосовые каналы"
           icon={<Mic className="size-3.5 text-muted-foreground" />}
           items={voiceChannels}
           selectedId={selectedChannelId}

@@ -14,7 +14,7 @@ import TextConversationPanel from "./right-window/text-conversation-panel"
 import VoiceChannelPanel from "./right-window/voice-channel-panel"
 
 const panelShell =
-  "flex h-[100svh] min-w-0 flex-1 flex-col overflow-hidden border-0 bg-card text-card-foreground sm:h-[calc(100svh-2rem)] sm:rounded-xl sm:border sm:border-border"
+  "flex h-[100svh] min-w-0 flex-1 flex-col overflow-hidden border-0 bg-card text-card-foreground"
 
 export default function RightWindow({
   onMobileBack,

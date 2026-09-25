@@ -4,6 +4,7 @@ import { MoreHorizontal } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { UserRoundPlus } from "lucide-react"
 
 type ServerHeaderProps = {
   serverName: string
@@ -47,16 +48,18 @@ export function ChannelSidebarServerHeader({
 
   return (
     <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-3">
-      <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{serverName}</h1>
+      <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">
+        {serverName}
+      </h1>
       <div className="flex items-center gap-1" ref={actionsMenuRef}>
         <Button
           type="button"
-          size="xs"
-          variant="secondary"
+          size="lg"
+          variant="ghost"
           disabled={busy}
           onClick={onOpenInvite}
         >
-          +
+          <UserRoundPlus size={36} />
         </Button>
         {!canManageServer ? (
           <Button
@@ -73,7 +76,7 @@ export function ChannelSidebarServerHeader({
           <div className="relative">
             <button
               type="button"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border-0 bg-transparent p-0 text-muted-foreground shadow-none outline-none transition hover:bg-accent/40 hover:text-foreground"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md border-0 bg-transparent p-0 text-muted-foreground shadow-none transition outline-none hover:bg-accent/40 hover:text-foreground"
               disabled={busy}
               onClick={() => setServerActionsOpen((v) => !v)}
               aria-haspopup="menu"

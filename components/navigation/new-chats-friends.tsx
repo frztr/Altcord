@@ -12,7 +12,7 @@ import { useNavStore } from "@/hooks/nav/nav-state"
 import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { readStoredMessages } from "@/components/main/right-window/message-storage"
-import { Users } from "lucide-react"
+import { Users, MessageSquare } from "lucide-react"
 
 export default function NewChatsFriends() {
   const [isNewChatOpen, setIsNewChatOpen] = useState(false)
@@ -85,12 +85,11 @@ export default function NewChatsFriends() {
         </Button>
         <Button
           type="button"
-          size="sm"
-          variant="outline"
+          variant="ghost"
           className="ml-auto"
           onClick={() => setIsNewChatOpen(true)}
         >
-          +
+          <MessageSquare strokeWidth={2} size={36} />
         </Button>
       </div>
 

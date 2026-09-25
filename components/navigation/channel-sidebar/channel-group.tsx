@@ -52,13 +52,13 @@ export function ChannelGroup({
 }: ChannelGroupProps) {
   return (
     <section>
-      <p className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wide text-muted-foreground">
+      <p className="mb-2 flex items-center gap-1.5 text-xs tracking-wide text-muted-foreground">
         {icon}
         {title}
       </p>
       <div className="space-y-1">
         {items.length === 0 && showEmptyPlaceholder ? (
-          <p className="text-xs text-muted-foreground">Пусто</p>
+          <p className="text-xs text-muted-foreground"></p>
         ) : items.length > 0 ? (
           items.map((ch) => {
             const active = ch.id === selectedId
