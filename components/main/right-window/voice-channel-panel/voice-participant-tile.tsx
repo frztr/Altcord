@@ -61,7 +61,7 @@ export function VoiceParticipantTile({
         <div className="relative shrink-0">
           <div
             className={cn(
-              "relative flex items-center justify-center rounded-full bg-[#23262b] font-semibold text-white",
+              "relative flex items-center justify-center rounded-full bg-card font-semibold text-white",
               dense
                 ? "size-18 text-xs sm:size-20 sm:text-sm"
                 : "size-24 text-sm sm:size-28 sm:text-base",
