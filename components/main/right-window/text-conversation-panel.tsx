@@ -264,7 +264,7 @@ export default function TextConversationPanel({
       <div
         className={cn(
           "flex items-center gap-2 border-b px-4 py-3 text-sm font-medium",
-          embedMode ? "border-black/40 bg-[#141517]" : "border-border",
+          embedMode ? "border-black/40 backdrop-blur-2xl" : "border-border",
         )}
       >
         {!embedMode ? mobileBackAction : null}

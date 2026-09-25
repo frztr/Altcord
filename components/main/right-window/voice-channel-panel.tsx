@@ -288,7 +288,7 @@ export default function VoiceChannelPanel({
             title={chatPanelTitle}
             channelId={channelId}
             selfName={selfName}
-            className="h-full min-h-0 w-full flex-1 flex-col overflow-hidden border-0 bg-[#161719] text-[#dbdee1] shadow-none sm:rounded-none"
+            className="h-full min-h-0 w-full flex-1 flex-col overflow-hidden border-0 shadow-none sm:rounded-none"
           />
         </div>
       ) : null}
