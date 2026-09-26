@@ -47,6 +47,19 @@ export default function VoiceChannelPanel({
   channelId,
   mobileBackAction,
 }: VoiceChannelPanelProps) {
+
+  const {
+    busy,
+    micReady,
+    members,
+    toggleScreenShare,
+    leaveVoice,
+    micAvailable,
+    toggleMic,
+    headphonesOn,
+    toggleHeadphones,
+  } = useVoiceSession()
+
   const [textChatOpen, setTextChatOpen] = useState(false)
   const textChatOpenRef = useRef(textChatOpen)
   const chatUnread = useChatInboxStore(
@@ -64,19 +77,10 @@ export default function VoiceChannelPanel({
 
   const session = useVoiceStore((s) => s.session)
   const {
-    busy,
-    micMuted,
     connected,
-    members,
     phase,
     run,
     connectToVoice,
-    leaveVoice,
-    toggleMicMute,
-    toggleDeafen,
-    toggleScreenShare,
-    micReady,
-    deafened,
     remoteScreenVideos,
     localScreenVideoTrack,
     setScreenShareWatchTarget,
@@ -193,7 +197,7 @@ export default function VoiceChannelPanel({
       className={cn(
         "flex min-h-0 flex-1 flex-col bg-[#2f3136] text-[#dbdee1]",
         textChatOpen && "lg:flex-row lg:items-stretch",
-        className,
+        className
       )}
     >
       <div className="flex min-h-0 flex-1 flex-col">
@@ -220,12 +224,14 @@ export default function VoiceChannelPanel({
             <span className="relative inline-flex">
               <MessageSquare className="size-4 shrink-0" aria-hidden />
               {chatUnread > 0 ? (
-                <span className="absolute -top-2 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#ed4245] px-1 text-[10px] font-bold leading-none text-white shadow-sm">
+                <span className="absolute -top-2 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#ed4245] px-1 text-[10px] leading-none font-bold text-white shadow-sm">
                   {chatUnread > 99 ? "99+" : chatUnread}
                 </span>
               ) : null}
             </span>
-            <span className="hidden sm:inline">{textChatOpen ? "Скрыть чат" : "Чат"}</span>
+            <span className="hidden sm:inline">
+              {textChatOpen ? "Скрыть чат" : "Чат"}
+            </span>
           </Button>
         </div>
 
@@ -244,20 +250,20 @@ export default function VoiceChannelPanel({
             phaseLabel={phaseLabel}
             members={members}
             showConnectingDots={showConnectingDots}
-            micMuted={micMuted}
-            deafened={deafened}
+            micMuted={!micAvailable}
+            deafened={!headphonesOn}
             busy={busy}
             clientId={clientId}
             micReady={micReady}
             localScreenSharing={Boolean(
-              members.find((m) => m.isLocal)?.screenSharing,
+              members.find((m) => m.isLocal)?.screenSharing
             )}
             localScreenVideoTrack={localScreenVideoTrack}
             remoteScreenVideos={remoteScreenVideos}
             localScreenShareLabel={`${username} (вы)`}
             toInitials={toInitials}
-            onToggleMute={toggleMicMute}
-            onToggleDeafen={toggleDeafen}
+            onToggleMute={() => void toggleMic()}
+            onToggleDeafen={() => void toggleHeadphones()}
             onToggleScreenShare={toggleScreenShare}
             setScreenShareWatchTarget={setScreenShareWatchTarget}
             participantChannelVolumes={participantChannelVolumes}
@@ -279,7 +285,7 @@ export default function VoiceChannelPanel({
           id="voice-channel-text-chat"
           className={cn(
             "flex min-h-0 flex-col border-black/30 max-lg:h-[min(42vh,360px)] max-lg:max-h-[50vh] max-lg:flex-shrink-0 max-lg:border-t",
-            "lg:h-auto lg:min-h-0 lg:w-[min(480px,42%)] lg:min-w-[280px] lg:flex-none lg:border-l",
+            "lg:h-auto lg:min-h-0 lg:w-[min(480px,42%)] lg:min-w-[280px] lg:flex-none lg:border-l"
           )}
         >
           <TextConversationPanel

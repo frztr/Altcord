@@ -176,7 +176,7 @@ export default function ChannelSidebar({ serverId, serverName }: ChannelSidebarP
   }
 
   return (
-    <aside className="flex h-full w-64 min-h-0 flex-col border-r border-border bg-card">
+    <aside className="flex h-full w-full min-h-0 flex-col border-r border-border bg-card">
       <ChannelSidebarServerHeader
         serverName={serverName}
         busy={busy}

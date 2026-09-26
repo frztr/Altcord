@@ -1,3 +1,5 @@
+import { TooltipProvider } from "@/components/ui/tooltip"
+
 export const dynamic = 'force-dynamic';
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
@@ -39,7 +41,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <TooltipProvider>{children}</TooltipProvider>
           <NotificationCenter />
         </ThemeProvider>
       </body>

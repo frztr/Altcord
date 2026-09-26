@@ -2,6 +2,9 @@
 
 import type { ReactNode } from "react"
 import { Plus, Volume2, CirclePlus } from "lucide-react"
+import { TooltipTrigger } from "@radix-ui/react-tooltip"
+import { Tooltip, TooltipContent } from "@/components/ui/tooltip"
+import { Button } from "@/components/ui/button"
 
 type Server = {
   id: string
@@ -63,14 +66,21 @@ export default function ServerRail({
         <div className="mt-1 h-px w-full bg-border" />
 
         {onAddServer ? (
-          <button
-            type="button"
-            className="mt-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-background text-foreground transition hover:bg-foreground hover:text-accent"
-            onClick={onAddServer}
-            aria-label="Создать сервер"
-          >
-            <CirclePlus className="text-inherit" />
-          </button>
+          <Tooltip>
+            <TooltipTrigger>
+              <button
+                type="button"
+                className="mt-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-background text-foreground transition hover:bg-foreground hover:text-accent"
+                onClick={onAddServer}
+                aria-label="Создать сервер"
+              >
+                <CirclePlus className="text-inherit" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side={"bottom"}>
+              <p>Создать сервер</p>
+            </TooltipContent>
+          </Tooltip>
         ) : null}
 
         <div className="mt-2 flex w-full flex-col items-center gap-2">

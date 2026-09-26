@@ -94,7 +94,7 @@ export default function NewChatsFriends() {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <p className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+        <p className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           Личные сообщения
         </p>
         {chatItems.length > 0 ? (

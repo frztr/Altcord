@@ -1,7 +1,7 @@
 "use client"
 
 import { type ReactNode, useMemo, useState } from "react"
-import { UserMinus } from "lucide-react"
+import { Trash, UserPlus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -29,6 +29,11 @@ import { findChatWithFriendUser } from "@/lib/chat/find-chat-with-friend"
 import { notifyError, notifySuccess } from "@/lib/notify"
 import { cn } from "@/lib/utils"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 type FriendsViewProps = {
   className: string
@@ -203,10 +208,10 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
       <header className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-2 text-sm">
           {mobileBackAction}
-          <span className="font-semibold text-lg">Друзья</span>
+          <span className="text-lg font-semibold">Друзья</span>
           <Button
             type="button"
-            size="xs"
+            size="lg"
             variant={tab === "all" ? "secondary" : "ghost"}
             onClick={() => setTab("all")}
           >
@@ -214,7 +219,7 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
           </Button>
           <Button
             type="button"
-            size="xs"
+            size="lg"
             variant={tab === "pending" ? "secondary" : "ghost"}
             onClick={() => setTab("pending")}
           >
@@ -224,25 +229,30 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
                 "inline-flex min-w-5 items-center justify-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
                 incomingCount > 0
                   ? "bg-[#ed4245] text-white"
-                  : "text-foreground bg-background",
+                  : "bg-background text-foreground"
               )}
             >
               {stats.pending}
             </span>
           </Button>
-          <Button
-            type="button"
-            size="xs"
-            variant={tab === "add" ? "secondary" : "ghost"}
-            onClick={() => setTab("add")}
-          >
-            <span className="sm:hidden">+</span>
-            <span className="hidden sm:inline">Добавить в друзья</span>
-          </Button>
+          <Tooltip>
+            <TooltipTrigger>
+              <Button
+                type="button"
+                size="lg"
+                variant={"secondary"}
+                onClick={() => setTab("add")}
+              >
+                <UserPlus />
+                <span className="hidden sm:inline">Добавить в друзья</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Добавить в друзья</TooltipContent>
+          </Tooltip>
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-0 lg:grid-cols-[1fr_280px]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-0">
         <div className="min-h-0 border-r border-border p-4">
           {tab === "all" ? (
             <div className="flex h-full min-h-0 flex-col">
@@ -278,9 +288,11 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
                         className="text-muted-foreground hover:text-destructive"
                         disabled={busyId === f.id}
                         aria-label={`Удалить из друзей ${f.name}`}
-                        onClick={() => setRemoveFriendTarget({ id: f.id, name: f.name })}
+                        onClick={() =>
+                          setRemoveFriendTarget({ id: f.id, name: f.name })
+                        }
                       >
-                        <UserMinus className="size-3.5" />
+                        <Trash className="size-4.5" />
                       </Button>
                     </div>
                   ))
@@ -292,12 +304,14 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
           {tab === "pending" ? (
             <div className="min-h-0 space-y-4">
               <section>
-                <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
+                <p className="mb-2 text-xs font-semibold text-muted-foreground uppercase">
                   Входящие
                 </p>
                 <div className="space-y-2">
                   {incoming.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">Нет входящих заявок</p>
+                    <p className="text-sm text-muted-foreground">
+                      Нет входящих заявок
+                    </p>
                   ) : (
                     incoming.map((u) => (
                       <div
@@ -310,7 +324,13 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
                             type="button"
                             size="xs"
                             disabled={busyId === u.id}
-                            onClick={() => void run(u.id, () => acceptInvite(u.id), "Заявка принята")}
+                            onClick={() =>
+                              void run(
+                                u.id,
+                                () => acceptInvite(u.id),
+                                "Заявка принята"
+                              )
+                            }
                           >
                             Принять
                           </Button>
@@ -319,7 +339,9 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
                             size="xs"
                             variant="outline"
                             disabled={busyId === u.id}
-                            onClick={() => void run(u.id, () => declineInvite(u.id))}
+                            onClick={() =>
+                              void run(u.id, () => declineInvite(u.id))
+                            }
                           >
                             Отклонить
                           </Button>
@@ -331,12 +353,14 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
               </section>
 
               <section>
-                <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
+                <p className="mb-2 text-xs font-semibold text-muted-foreground uppercase">
                   Исходящие
                 </p>
                 <div className="space-y-2">
                   {outgoing.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">Нет исходящих заявок</p>
+                    <p className="text-sm text-muted-foreground">
+                      Нет исходящих заявок
+                    </p>
                   ) : (
                     outgoing.map((u) => (
                       <div
@@ -349,7 +373,9 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
                           size="xs"
                           variant="outline"
                           disabled={busyId === u.id}
-                          onClick={() => void run(u.id, () => cancelInvite(u.id))}
+                          onClick={() =>
+                            void run(u.id, () => cancelInvite(u.id))
+                          }
                         >
                           Отменить
                         </Button>
@@ -402,27 +428,6 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
             </div>
           ) : null}
         </div>
-
-        <aside className="hidden min-h-0 flex-col p-4 lg:flex">
-          <p className="mb-2 text-sm font-semibold">Активные контакты</p>
-          <div className="space-y-2">
-            {onlineFriends.slice(0, 4).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className="w-full rounded-md border border-border/70 px-3 py-2 text-left text-sm transition-colors hover:bg-accent/40"
-                disabled={openingChatId === f.id}
-                onClick={() => void openChatWithFriend(f.id, f.name)}
-                aria-label={`Открыть чат с ${f.name}`}
-              >
-                {f.name}
-              </button>
-            ))}
-            {onlineFriends.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Сейчас пусто</p>
-            ) : null}
-          </div>
-        </aside>
       </div>
 
       <Dialog
@@ -435,8 +440,8 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
           <DialogHeader>
             <DialogTitle>Удалить из друзей?</DialogTitle>
             <DialogDescription>
-              Пользователь «{removeFriendTarget?.name ?? "…"}» будет удалён из списка друзей. Вы
-              сможете снова отправить заявку позже.
+              Пользователь «{removeFriendTarget?.name ?? "…"}» будет удалён из
+              списка друзей. Вы сможете снова отправить заявку позже.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -454,7 +459,9 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
               disabled={busyId === removeFriendTarget?.id}
               onClick={() => void confirmRemoveFriend()}
             >
-              {busyId === removeFriendTarget?.id ? "Удаление…" : "Удалить из друзей"}
+              {busyId === removeFriendTarget?.id
+                ? "Удаление…"
+                : "Удалить из друзей"}
             </Button>
           </DialogFooter>
         </DialogContent>

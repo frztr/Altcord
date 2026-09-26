@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { SendHorizonal } from "lucide-react"
 
 type MessageInputProps = {
   onSend: (text: string, files?: File[]) => void | Promise<void>
@@ -141,6 +142,7 @@ export default function MessageInput({
           disabled={disabled || (!value.trim() && files.length === 0)}
         >
           Отправить
+          <SendHorizonal size="4" />
         </Button>
       </form>
       {files.length > 0 ? (

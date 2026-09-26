@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
   DisconnectReason,
   Room,
@@ -164,12 +164,20 @@ export type VoiceRoomSessionControllerValue = {
   setParticipantChannelVolume: (participantId: string, volume: number) => void
   screenShareChannelVolumes: Record<string, number>
   setScreenShareChannelVolume: (participantId: string, volume: number) => void
+  micAvailable: boolean
+  toggleMic: () => void
+  headphonesOn: boolean
+  toggleHeadphones: () => void
 }
 
 export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue {
   const [busy, setBusy] = useState(false)
   const [micMuted, setMicMuted] = useState(false)
   const [deafened, setDeafened] = useState(false)
+
+  const [micOn, setMicOn] = useState(true);
+  const [headphonesOn, setHeadphonesOn] = useState(true)
+
   const [micPublished, setMicPublished] = useState(false)
   const [remoteScreenVideos, setRemoteScreenVideos] = useState<
     RemoteScreenShareVideo[]
@@ -228,6 +236,18 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     deafenedRef.current = next
     setDeafened(next)
   }, [])
+
+  const toggleMic = () => {
+    if (!headphonesOn)
+      setHeadphonesOn(true);
+    setMicOn(!micOn);
+  }
+
+  const toggleHeadphones = () => {
+    const nextState = !headphonesOn;
+    setHeadphonesOn(nextState);
+    setMicOn(nextState)
+  }
 
   const syncRemoteAudioElements = useCallback(() => {
     const deaf = deafenedRef.current
@@ -892,6 +912,35 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     ]
   )
 
+  useEffect(() => {
+    const room = roomRef.current
+    if (!room || !connected) return
+    const localId = room.localParticipant.identity;
+    async function tryChangeUserMicStateInRoom(room: Room) {
+      try {
+        await room.localParticipant.setMicrophoneEnabled(micOn)
+        setMicMuted(!micOn)
+        if (micOn && deafenedRef.current) {
+          await room.localParticipant.publishData(encodeDeafenPayload(false), {
+            reliable: true,
+          })
+          deafenIdsFromDataRef.current.delete(localId)
+          setDeafenedState(false)
+          syncRemoteAudioElements()
+        }
+        rebuildMembers(room)
+      } catch (e) {
+        notifyError(
+          e instanceof Error ? e.message : "Не удалось переключить микрофон"
+        )
+      }
+    }
+
+    tryChangeUserMicStateInRoom(room)
+
+  }, [micOn, connected]);
+
+
   const toggleMicMute = useCallback(async () => {
     const room = roomRef.current
     if (!room || !connected) return
@@ -949,6 +998,39 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
       )
     }
   }, [syncRemoteAudioElements, connected, rebuildMembers, setDeafenedState])
+
+  useEffect(() => {
+    const room = roomRef.current
+    if (!room || !connected) return
+
+    async function tryChangeUserHeadphonesState(room: Room) {
+      const localId = room.localParticipant.identity
+      const nextDeafened = !headphonesOn
+      try {
+        if (nextDeafened) {
+          await room.localParticipant.setMicrophoneEnabled(false)
+          setMicMuted(true)
+        }
+        await room.localParticipant.publishData(
+          encodeDeafenPayload(nextDeafened),
+          {
+            reliable: true,
+          }
+        )
+        if (nextDeafened) deafenIdsFromDataRef.current.add(localId)
+        else deafenIdsFromDataRef.current.delete(localId)
+        setDeafenedState(nextDeafened)
+        syncRemoteAudioElements()
+        rebuildMembers(room)
+      } catch (e) {
+        notifyError(
+          e instanceof Error ? e.message : "Не удалось переключить звук канала"
+        )
+      }
+    }
+
+    tryChangeUserHeadphonesState(room)
+  }, [headphonesOn, connected])
 
   const toggleScreenShare = useCallback(async () => {
     const room = roomRef.current
@@ -1044,5 +1126,9 @@ export function useVoiceRoomSessionController(): VoiceRoomSessionControllerValue
     setParticipantChannelVolume,
     screenShareChannelVolumes,
     setScreenShareChannelVolume,
+    micAvailable: micOn && headphonesOn,
+    headphonesOn: headphonesOn,
+    toggleHeadphones,
+    toggleMic,
   }
 }
