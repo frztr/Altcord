@@ -5,6 +5,7 @@ import { Plus, Volume2, CirclePlus } from "lucide-react"
 import { TooltipTrigger } from "@radix-ui/react-tooltip"
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip"
 import { Button } from "@/components/ui/button"
+import Logo from "@/components/main/logo"
 
 type Server = {
   id: string
@@ -57,10 +58,7 @@ export default function ServerRail({
               {homeBadgeTotal > 99 ? "99+" : homeBadgeTotal}
             </span>
           ) : null}
-          <span className="text-50px fonts relative block h-5 w-5 leading-none font-black">
-            <span className="absolute top-0 left-0 z-0">A</span>
-            <span className="absolute top-[3.5px] left-[8px] z-10">C</span>
-          </span>
+          <Logo />
         </button>
 
         <div className="mt-1 h-px w-full bg-border" />
