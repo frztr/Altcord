@@ -79,7 +79,7 @@ export default function ForwardDialog({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             onClick={() => onOpenChange(false)}
             disabled={forwarding}
           >

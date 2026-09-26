@@ -96,21 +96,22 @@ export function ChannelGroup({
                   <Button
                     type="button"
                     variant={active ? "secondary" : "ghost"}
-                    className="relative min-w-0 flex-1 justify-start truncate"
+                    className="relative flex min-w-0 flex-1 flex-row items-center justify-between truncate"
                     disabled={busy}
                     onClick={() => onSelect(ch)}
                   >
-                    {ch.kind === "voice" && activeVoiceChannelIds?.has(chKey) ? (
-                      <span className="absolute top-1 right-2 flex size-5 items-center justify-center rounded-md bg-muted">
+                    {ch.name}
+                    {ch.kind === "voice" &&
+                    activeVoiceChannelIds?.has(chKey) ? (
+                      <span className="flex size-5 items-center justify-center rounded-md bg-transparent">
                         <Volume2 className="size-3 text-emerald-400" />
                       </span>
                     ) : null}
                     {ch.kind === "text" && unreadCount > 0 ? (
-                      <span className="absolute top-1 right-2 min-w-4 rounded-full bg-[#ed4245] px-1 text-center text-[10px] font-semibold text-white">
+                      <span className="min-w-4 rounded-full bg-[#ed4245] px-1 text-center text-[10px] font-semibold">
                         {unreadCount > 99 ? "99+" : unreadCount}
                       </span>
                     ) : null}
-                    {ch.name}
                   </Button>
                   {canDelete ? (
                     <Button
@@ -128,7 +129,7 @@ export function ChannelGroup({
                 </div>
                 {voiceParticipants.length > 0 ? (
                   <ul
-                    className="mb-1 mt-0.5 flex flex-col gap-px py-0.5"
+                    className="mt-0.5 mb-1 flex flex-col gap-px py-0.5"
                     aria-label={`Участники канала ${ch.name}`}
                   >
                     {voiceParticipants.map((m) => {
@@ -139,13 +140,13 @@ export function ChannelGroup({
                           <div
                             className={cn(
                               "flex w-full max-w-full items-center gap-1.5 rounded-md border border-transparent px-1.5 py-1 text-left text-xs leading-tight transition-colors",
-                              "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                              "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                             )}
                           >
                             <span
                               className={cn(
                                 "flex size-7 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold",
-                                "bg-muted text-muted-foreground",
+                                "bg-muted text-muted-foreground"
                               )}
                             >
                               {initials}
@@ -166,7 +167,9 @@ export function ChannelGroup({
                                   className="flex shrink-0 items-center gap-0.5 text-muted-foreground"
                                   aria-label={
                                     [
-                                      m.micMuted && !m.deafened ? "микрофон выкл." : null,
+                                      m.micMuted && !m.deafened
+                                        ? "микрофон выкл."
+                                        : null,
                                       m.deafened ? "звук канала выкл." : null,
                                     ]
                                       .filter(Boolean)
@@ -174,10 +177,16 @@ export function ChannelGroup({
                                   }
                                 >
                                   {m.micMuted && !m.deafened ? (
-                                    <MicOff className="size-3.5 shrink-0" aria-hidden />
+                                    <MicOff
+                                      className="size-3.5 shrink-0"
+                                      aria-hidden
+                                    />
                                   ) : null}
                                   {m.deafened ? (
-                                    <HeadphoneOff className="size-3.5 shrink-0" aria-hidden />
+                                    <HeadphoneOff
+                                      className="size-3.5 shrink-0"
+                                      aria-hidden
+                                    />
                                   ) : null}
                                 </span>
                               ) : null}

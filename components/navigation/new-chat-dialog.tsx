@@ -104,7 +104,7 @@ export default function NewChatDialog({
           </SelectTrigger>
           <SelectContent position="popper" className="min-w-44">
             <SelectItem value="dialogue">Открыть существующий чат</SelectItem>
-              <SelectItem value="group">Создать группу</SelectItem>
+            <SelectItem value="group">Создать группу</SelectItem>
           </SelectContent>
         </Select>
 
@@ -135,7 +135,9 @@ export default function NewChatDialog({
             </p>
             <div className="max-h-44 space-y-1 overflow-y-auto rounded-md border border-border p-2">
               {friends.length === 0 ? (
-                <p className="text-xs text-muted-foreground">Нет друзей для выбора</p>
+                <p className="text-xs text-muted-foreground">
+                  Нет друзей для выбора
+                </p>
               ) : (
                 friends.map((f) => {
                   const selected = groupParticipantIds.includes(f.id)
@@ -144,22 +146,31 @@ export default function NewChatDialog({
                       key={f.id}
                       type="button"
                       className={`w-full rounded px-2 py-1 text-left text-sm ${
-                        selected ? "bg-primary/15 text-foreground" : "hover:bg-accent/40"
+                        selected
+                          ? "bg-primary/15 text-foreground"
+                          : "hover:bg-accent/40"
                       }`}
                       onClick={() => toggleGroupUser(f.id)}
                     >
-                      {selected ? "✓ " : ""}{f.name}
+                      {selected ? "✓ " : ""}
+                      {f.name}
                     </button>
                   )
                 })
               )}
             </div>
-            {groupError ? <p className="text-xs text-destructive">{groupError}</p> : null}
+            {groupError ? (
+              <p className="text-xs text-destructive">{groupError}</p>
+            ) : null}
           </div>
         )}
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => handleOpen(false)}>
+          <Button
+            type="button"
+            variant="default"
+            onClick={() => handleOpen(false)}
+          >
             Отмена
           </Button>
           {mode === "dialogue" ? (

@@ -42,9 +42,14 @@ export default function InviteToGroupDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Пригласить в группу</DialogTitle>
-          <DialogDescription>Выберите друга, которого хотите добавить</DialogDescription>
+          <DialogDescription>
+            Выберите друга, которого хотите добавить
+          </DialogDescription>
         </DialogHeader>
-        <Select value={inviteUserId || undefined} onValueChange={onInviteUserIdChange}>
+        <Select
+          value={inviteUserId || undefined}
+          onValueChange={onInviteUserIdChange}
+        >
           <SelectTrigger className="w-full">
             <SelectValue placeholder="Пользователь..." />
           </SelectTrigger>
@@ -57,13 +62,24 @@ export default function InviteToGroupDialog({
           </SelectContent>
         </Select>
         {inviteCandidates.length === 0 ? (
-          <p className="text-xs text-muted-foreground">Все друзья уже добавлены в эту группу</p>
+          <p className="text-xs text-muted-foreground">
+            Все друзья уже добавлены в эту группу
+          </p>
         ) : null}
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={inviteBusy}>
+          <Button
+            type="button"
+            variant="default"
+            onClick={() => onOpenChange(false)}
+            disabled={inviteBusy}
+          >
             Отмена
           </Button>
-          <Button type="button" onClick={onSubmit} disabled={!inviteUserId || inviteBusy}>
+          <Button
+            type="button"
+            onClick={onSubmit}
+            disabled={!inviteUserId || inviteBusy}
+          >
             {inviteBusy ? "Добавление..." : "Добавить"}
           </Button>
         </DialogFooter>

@@ -104,8 +104,7 @@ export default function AddFriendDialog({ open, onOpenChange }: AddFriendDialogP
       <DialogContent className="max-h-[min(90vh,560px)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Добавить в друзья</DialogTitle>
-          <DialogDescription>
-          </DialogDescription>
+          <DialogDescription></DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -175,7 +174,7 @@ export default function AddFriendDialog({ open, onOpenChange }: AddFriendDialogP
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             onClick={() => onOpenChange(false)}
             disabled={loading}
           >

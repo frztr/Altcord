@@ -1,8 +1,8 @@
 export const VOICE_TILE_BACKGROUNDS = [
-  "bg-secondary-foreground",
-  "bg-secondary-foreground",
-  "bg-secondary-foreground",
-  "bg-secondary-foreground",
+  "bg-card",
+  "bg-card",
+  "bg-card",
+  "bg-card",
 ] as const
 
 export const VOICE_STRIP_TILE_CELL =

@@ -29,14 +29,25 @@ export default function LeaveGroupDialog({
         <DialogHeader>
           <DialogTitle>Выйти из группы?</DialogTitle>
           <DialogDescription>
-            После выхода вы перестанете видеть сообщения этой группы, пока вас снова не пригласят.
+            После выхода вы перестанете видеть сообщения этой группы, пока вас
+            снова не пригласят.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={leaveBusy}>
+          <Button
+            type="button"
+            variant="default"
+            onClick={() => onOpenChange(false)}
+            disabled={leaveBusy}
+          >
             Отмена
           </Button>
-          <Button type="button" variant="destructive" onClick={onConfirm} disabled={leaveBusy}>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={onConfirm}
+            disabled={leaveBusy}
+          >
             {leaveBusy ? "Выход..." : "Выйти"}
           </Button>
         </DialogFooter>

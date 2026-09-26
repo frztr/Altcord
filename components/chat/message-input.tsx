@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { SendHorizonal } from "lucide-react"
+import { Paperclip, SendHorizonal } from "lucide-react"
 
 type MessageInputProps = {
   onSend: (text: string, files?: File[]) => void | Promise<void>
@@ -99,8 +99,8 @@ export default function MessageInput({
               e.currentTarget.value = ""
             }}
           />
-          <Button type="button" variant="outline" disabled={disabled} asChild>
-            <span>+</span>
+          <Button className="p-1.5" type="button" variant="ghost" disabled={disabled} asChild>
+            <Paperclip size={44} />
           </Button>
         </label>
         <Input
@@ -133,7 +133,7 @@ export default function MessageInput({
             files.length > 0 ? "Подпись к файлу (необязательно)…" : placeholder
           }
           disabled={disabled}
-          className="h-8 min-w-0 flex-1"
+          className="h-10 min-w-0 flex-1"
         />
         <Button
           type="submit"
@@ -148,7 +148,10 @@ export default function MessageInput({
       {files.length > 0 ? (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           {files.map((file, idx) => (
-            <span key={`${file.name}-${idx}`} className="rounded bg-muted px-2 py-1">
+            <span
+              key={`${file.name}-${idx}`}
+              className="rounded bg-muted px-2 py-1"
+            >
               {file.name}
             </span>
           ))}

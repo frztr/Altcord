@@ -67,7 +67,7 @@ export function VoiceStreamWatchTile({
           />
           <p
             className={cn(
-              "w-full truncate text-center font-medium text-white",
+              "w-full truncate text-center font-medium text-foreground",
               dense ? "text-[10px] sm:text-xs leading-tight" : "text-xs sm:text-sm",
             )}
           >

@@ -73,19 +73,25 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
         return (
           <div key={field.name} className="space-y-1.5">
             <Label htmlFor={field.name}>{field.label}</Label>
-            <div className={isPasswordField ? "flex items-center gap-2" : undefined}>
+            <div
+              className={
+                isPasswordField ? "flex items-center gap-2" : undefined
+              }
+            >
               <Input
                 id={field.name}
                 type={isPasswordField && isVisible ? "text" : field.type}
                 placeholder={field.placeholder}
                 autoComplete={field.autoComplete}
                 value={values[field.name] ?? ""}
-                onChange={(event) => handleChange(field.name, event.target.value)}
+                onChange={(event) =>
+                  handleChange(field.name, event.target.value)
+                }
               />
               {isPasswordField ? (
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="default"
                   size="icon"
                   onClick={() => togglePasswordVisibility(field.name)}
                   aria-label={isVisible ? "Скрыть пароль" : "Показать пароль"}
@@ -114,14 +120,14 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
           <div className="absolute inset-0 flex items-center" aria-hidden>
             <span className="w-full border-t border-border" />
           </div>
-          <div className="relative flex justify-center text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <div className="relative flex justify-center text-xs font-medium tracking-wide text-muted-foreground uppercase">
             <span className="bg-card px-3">{switchText}</span>
           </div>
         </div>
 
         <Button
           type="button"
-          variant="outline"
+          variant="default"
           size="lg"
           className="h-11 w-full text-base font-medium"
           asChild

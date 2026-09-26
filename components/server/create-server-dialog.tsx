@@ -68,19 +68,25 @@ export default function CreateServerDialog({
             placeholder="Мой сервер"
             disabled={creating}
           />
-          {createError ? <p className="text-sm text-destructive">{createError}</p> : null}
+          {createError ? (
+            <p className="text-sm text-destructive">{createError}</p>
+          ) : null}
         </div>
 
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             onClick={() => onOpenChange(false)}
             disabled={creating}
           >
             Отмена
           </Button>
-          <Button type="button" onClick={() => void handleSubmit()} disabled={creating}>
+          <Button
+            type="button"
+            onClick={() => void handleSubmit()}
+            disabled={creating}
+          >
             {creating ? "Создание…" : "Создать"}
           </Button>
         </DialogFooter>

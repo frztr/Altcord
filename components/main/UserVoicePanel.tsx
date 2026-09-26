@@ -12,6 +12,13 @@ import { Button } from "@/components/ui/button"
 import { useVoiceSession } from "@/hooks/voice/voice-session-context"
 import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
 import { useVoiceStore } from "@/hooks/voice/voice-state"
+import MainMenu from "@/components/navigation/main-menu"
+import { useNavStore } from "@/hooks/nav/nav-state"
+import { useRouter } from "next/navigation"
+import { useTheme } from "next-themes"
+import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import { useAuthStore } from "@/hooks/auth/auth-state"
+
 
 export function UserVoicePanel() {
   const {
@@ -26,6 +33,35 @@ export function UserVoicePanel() {
     toggleHeadphones,
   } = useVoiceSession()
 
+  const setMenuValue = useNavStore((s) => s.setMenuValue)
+
+  const menuValue = useNavStore((s) => s.menuValue)
+
+  const { resolvedTheme, setTheme } = useTheme()
+
+  const resetWorkspace = useWorkspaceStore((s) => s.reset)
+
+  const resetNavigation = useNavStore((s) => s.resetNavigation)
+
+  const logout = useAuthStore((state) => state.logout)
+
+  const router = useRouter()
+
+
+  const handleMenuAction = (value: string) => {
+    setMenuValue(value)
+
+    if (value === "theme") {
+      setTheme(resolvedTheme === "dark" ? "light" : "dark")
+    } else if (value === "logout") {
+      resetWorkspace()
+      resetNavigation()
+      logout()
+      router.replace("/auth/login")
+    }
+    setTimeout(() => setMenuValue(""), 0)
+  }
+
   const screenSharing = Boolean(members.find((m) => m.isLocal)?.screenSharing)
 
   const clientId = useRealtimeClientStore.getState().clientId
@@ -33,7 +69,7 @@ export function UserVoicePanel() {
   const connected = useVoiceStore((s) => s.connected)
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 bg-transparent px-3 py-2 sm:gap-2.5 sm:py-2.5">
+    <div className="flex shrink-0 flex-wrap items-center justify-center gap-1 bg-transparent px-1 py-1">
       <Button
         variant={"ghost"}
         type="button"
@@ -109,6 +145,7 @@ export function UserVoicePanel() {
           <PhoneOff className={"size-5"} />
         </Button>
       ) : null}
+      <MainMenu menuValue={menuValue} onMenuValueChange={handleMenuAction} />
     </div>
   )
 }

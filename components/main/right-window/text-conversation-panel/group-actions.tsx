@@ -20,7 +20,7 @@ export default function GroupActions({
       <Button
         type="button"
         size="sm"
-        variant="outline"
+        variant="default"
         onClick={onInviteClick}
         disabled={inviteBusy || leaveBusy}
       >

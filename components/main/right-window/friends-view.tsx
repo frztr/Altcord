@@ -337,7 +337,7 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
                           <Button
                             type="button"
                             size="xs"
-                            variant="outline"
+                            variant="default"
                             disabled={busyId === u.id}
                             onClick={() =>
                               void run(u.id, () => declineInvite(u.id))
@@ -371,7 +371,7 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
                         <Button
                           type="button"
                           size="xs"
-                          variant="outline"
+                          variant="default"
                           disabled={busyId === u.id}
                           onClick={() =>
                             void run(u.id, () => cancelInvite(u.id))
@@ -447,7 +447,7 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="default"
               disabled={busyId === removeFriendTarget?.id}
               onClick={() => setRemoveFriendTarget(null)}
             >

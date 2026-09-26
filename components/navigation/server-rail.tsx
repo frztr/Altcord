@@ -65,15 +65,15 @@ export default function ServerRail({
 
         {onAddServer ? (
           <Tooltip>
-            <TooltipTrigger>
-              <button
+            <TooltipTrigger asChild>
+              <Button
                 type="button"
                 className="mt-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-background text-foreground transition hover:bg-foreground hover:text-accent"
                 onClick={onAddServer}
                 aria-label="Создать сервер"
               >
-                <CirclePlus className="text-inherit" />
-              </button>
+                <CirclePlus className="text-inherit size-md" />
+              </Button>
             </TooltipTrigger>
             <TooltipContent side={"bottom"}>
               <p>Создать сервер</p>
@@ -121,7 +121,7 @@ export default function ServerRail({
         </div>
       </div>
 
-      <div className="flex shrink-0 flex-col items-center gap-2 border-t border-border px-2 py-2">
+      <div className="flex shrink-0 flex-col items-center gap-2 border-t border-border">
         {footer ? <div className="flex justify-center">{footer}</div> : null}
       </div>
     </aside>

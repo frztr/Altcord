@@ -58,7 +58,7 @@ export function VoiceCallControls({
           "flex items-center justify-center rounded-full transition-colors",
           compact ? "size-10 sm:size-11" : "size-14",
           micAvailable
-            ? "bg-[#4e5058] text-white hover:bg-[#5d6169]"
+            ? "bg-card text-foreground hover:bg-accent"
             : "bg-[#ed4245] text-white hover:bg-[#c03537]"
         )}
       >
@@ -81,7 +81,7 @@ export function VoiceCallControls({
           "flex items-center justify-center rounded-full transition-colors",
           compact ? "size-10 sm:size-11" : "size-14",
           headphonesOn
-            ? "bg-[#4e5058] text-white hover:bg-[#5d6169]"
+            ? "bg-card text-foreground hover:bg-accent"
             : "bg-[#ed4245] text-white hover:bg-[#c03537]"
         )}
       >

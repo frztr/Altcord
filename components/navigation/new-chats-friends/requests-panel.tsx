@@ -50,7 +50,7 @@ export default function RequestsPanel({
               <Button
                 type="button"
                 size="xs"
-                variant="outline"
+                variant="default"
                 disabled={busyId === u.id}
                 onClick={() => onDecline?.(u.id)}
               >
@@ -61,7 +61,7 @@ export default function RequestsPanel({
             <Button
               type="button"
               size="xs"
-              variant="outline"
+              variant="default"
               className="shrink-0"
               disabled={busyId === u.id}
               onClick={() => onCancel?.(u.id)}

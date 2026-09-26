@@ -56,14 +56,14 @@ export function ChannelSidebarDialogs({
           <DialogHeader>
             <DialogTitle>Удалить сервер?</DialogTitle>
             <DialogDescription>
-              Сервер «{serverName}» будет удалён без возможности восстановления. Все каналы и
-              данные на нём пропадут.
+              Сервер «{serverName}» будет удалён без возможности восстановления.
+              Все каналы и данные на нём пропадут.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="default"
               disabled={busy}
               onClick={() => onDeleteServerOpenChange(false)}
             >
@@ -89,13 +89,14 @@ export function ChannelSidebarDialogs({
           <DialogHeader>
             <DialogTitle>Удалить канал?</DialogTitle>
             <DialogDescription>
-              Канал «{deleteChannelTarget?.name ?? "…"}» будет удалён без возможности восстановления.
+              Канал «{deleteChannelTarget?.name ?? "…"}» будет удалён без
+              возможности восстановления.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="default"
               disabled={busy}
               onClick={() => onDeleteChannelOpenChange(false)}
             >
@@ -118,14 +119,14 @@ export function ChannelSidebarDialogs({
           <DialogHeader>
             <DialogTitle>Выйти с сервера?</DialogTitle>
             <DialogDescription>
-              Вы уверены, что хотите выйти с сервера «{serverName}»? Вы будете удалены из всех
-              каналов и не сможете вернуться без приглашения.
+              Вы уверены, что хотите выйти с сервера «{serverName}»? Вы будете
+              удалены из всех каналов и не сможете вернуться без приглашения.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="default"
               disabled={busy}
               onClick={() => onLeaveServerOpenChange(false)}
             >
@@ -154,7 +155,9 @@ export function ChannelSidebarDialogs({
           </DialogHeader>
           <div className="max-h-72 space-y-2 overflow-y-auto">
             {inviteCandidates.length === 0 ? (
-              <p className="text-sm text-muted-foreground">нет друзей для приглашения</p>
+              <p className="text-sm text-muted-foreground">
+                нет друзей для приглашения
+              </p>
             ) : (
               inviteCandidates.map((f) => (
                 <div

@@ -82,13 +82,17 @@ export default function CreateChannelDialog({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             onClick={() => onOpenChange(false)}
             disabled={loading}
           >
             Отмена
           </Button>
-          <Button type="button" onClick={() => void handleSubmit()} disabled={loading}>
+          <Button
+            type="button"
+            onClick={() => void handleSubmit()}
+            disabled={loading}
+          >
             {loading ? "Создание…" : "Создать"}
           </Button>
         </DialogFooter>

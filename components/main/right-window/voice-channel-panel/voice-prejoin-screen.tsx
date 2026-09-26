@@ -56,7 +56,7 @@ export function VoicePrejoinScreen({
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 p-8">
       <div className="relative">
-        <div className="flex size-20 items-center justify-center rounded-full bg-[#3f4248] text-lg font-semibold text-[#b5bac1]">
+        <div className="flex size-20 items-center justify-center rounded-full bg-card text-lg font-semibold text-foreground">
           {initials}
         </div>
         {showConnectingDots ? (
@@ -66,7 +66,9 @@ export function VoicePrejoinScreen({
         ) : null}
       </div>
       <div className="text-center">
-        <h2 className="text-xl font-bold tracking-tight text-white">{channelTitle}</h2>
+        <h2 className="text-xl font-bold tracking-tight text-primary">
+          {channelTitle}
+        </h2>
         {phaseLabel ? (
           <p className="mt-2 max-w-sm text-sm text-[#b5bac1]">{phaseLabel}</p>
         ) : null}
@@ -76,7 +78,7 @@ export function VoicePrejoinScreen({
           type="button"
           variant="secondary"
           size="lg"
-          className="rounded-full bg-[#4e5058] px-8 text-white hover:bg-[#5d6169]"
+          className="rounded-full hover:bg-popover px-8 text-secondary-foreground hover:text-foreground"
           disabled={busy}
           onClick={() => void handleJoinClick()}
         >

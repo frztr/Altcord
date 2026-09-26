@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import { useTheme } from "next-themes"
 
 import UserPresenceBar from "@/components/layout/user-presence-bar"
 import MainMenu from "@/components/navigation/main-menu"
@@ -22,20 +21,14 @@ export default function LeftWindow() {
   const selectedChannelKind = useNavStore((s) => s.selectedChannelKind)
   const setSelectedServerId = useNavStore((s) => s.setSelectedServerId)
   const setSelectedChannel = useNavStore((s) => s.setSelectedChannel)
-  const menuValue = useNavStore((s) => s.menuValue)
-  const setMenuValue = useNavStore((s) => s.setMenuValue)
-  const resetNavigation = useNavStore((s) => s.resetNavigation)
   const servers = useWorkspaceStore((s) => s.servers)
   const chats = useWorkspaceStore((s) => s.chats)
   const channelsByServerId = useWorkspaceStore((s) => s.channelsByServerId)
   const serverInfoById = useWorkspaceStore((s) => s.serverInfoById)
   const unreadByChatId = useChatInboxStore((s) => s.unreadByChatId)
   const incomingFriendRequests = useWorkspaceStore((s) => s.incomingFriendRequests)
-  const resetWorkspace = useWorkspaceStore((s) => s.reset)
-  const logout = useAuthStore((state) => state.logout)
   const username = useAuthStore((s) => s.user?.username ?? "…")
-  const { resolvedTheme, setTheme } = useTheme()
-  const router = useRouter()
+
   const [createServerOpen, setCreateServerOpen] = useState(false)
 
   const serverItems = useMemo(
@@ -124,20 +117,6 @@ export default function LeftWindow() {
     setSelectedChannel,
   ])
 
-  const handleMenuAction = (value: string) => {
-    setMenuValue(value)
-
-    if (value === "theme") {
-      setTheme(resolvedTheme === "dark" ? "light" : "dark")
-    } else if (value === "logout") {
-      resetWorkspace()
-      resetNavigation()
-      logout()
-      router.replace("/auth/login")
-    }
-    setTimeout(() => setMenuValue(""), 0)
-  }
-
   return (
     <section className="flex h-[100svh] w-full overflow-hidden border-0 bg-card text-card-foreground w-sm sm:border sm:border-border">
       <ServerRail
@@ -150,12 +129,6 @@ export default function LeftWindow() {
         onSelectServer={(id) => setSelectedServerId(id)}
         onBack={() => setSelectedServerId(null)}
         onAddServer={() => setCreateServerOpen(true)}
-        footer={
-          <MainMenu
-            menuValue={menuValue}
-            onMenuValueChange={handleMenuAction}
-          />
-        }
       />
       {selectedServer ? (
         <ChannelSidebar

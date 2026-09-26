@@ -221,15 +221,15 @@ export default function VoiceChannelPanel({
             }
             onClick={handleToggleTextChat}
           >
-            <span className="relative inline-flex">
+            <span className="relative inline-flex text-foreground">
               <MessageSquare className="size-4 shrink-0" aria-hidden />
               {chatUnread > 0 ? (
-                <span className="absolute -top-2 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#ed4245] px-1 text-[10px] leading-none font-bold text-white shadow-sm">
+                <span className="absolute -top-2 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#ed4245] px-1 text-[10px] leading-none font-bold text-foreground shadow-sm">
                   {chatUnread > 99 ? "99+" : chatUnread}
                 </span>
               ) : null}
             </span>
-            <span className="hidden sm:inline">
+            <span className="hidden sm:inline text-foreground">
               {textChatOpen ? "Скрыть чат" : "Чат"}
             </span>
           </Button>

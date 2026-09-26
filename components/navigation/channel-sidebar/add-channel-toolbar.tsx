@@ -13,11 +13,23 @@ type AddChannelToolbarProps = {
 export function ChannelSidebarAddToolbar({ busy, onAddText, onAddVoice }: AddChannelToolbarProps) {
   return (
     <div className="flex flex-wrap gap-1 border-b border-border px-2 py-2">
-      <Button type="button" size="xs" variant="outline" disabled={busy} onClick={onAddText}>
+      <Button
+        type="button"
+        size="xs"
+        variant="default"
+        disabled={busy}
+        onClick={onAddText}
+      >
         <Plus className="size-3" />
         Текст
       </Button>
-      <Button type="button" size="xs" variant="outline" disabled={busy} onClick={onAddVoice}>
+      <Button
+        type="button"
+        size="xs"
+        variant="default"
+        disabled={busy}
+        onClick={onAddVoice}
+      >
         <Plus className="size-3" />
         Голос
       </Button>
