@@ -109,7 +109,7 @@ export function VoiceCallControls({
           compact ? "size-10 sm:size-11" : "size-14",
           screenSharing
             ? "bg-[#23a559] text-white hover:bg-[#1e8f4d]"
-            : "bg-[#4e5058] text-white hover:bg-[#5d6169]"
+            : "bg-card text-foreground hover:bg-accent"
         )}
       >
         {screenSharing ? (
