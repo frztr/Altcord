@@ -41,7 +41,7 @@ import {
 const SCREEN_SHARE_PUBLISH_HQ: VideoEncoding = {
   ...ScreenSharePresets.original.encoding,
   maxFramerate: 60,
-  maxBitrate: 8388608,
+  maxBitrate: 14_000_000,
 }
 
 const SCREEN_SHARE_CAPTURE_HQ = {
@@ -73,7 +73,7 @@ const SCREEN_SHARE_AUDIO_CAPTURE = {
   noiseSuppression: false,
   autoGainControl: true,
   channelCount: 2,
-  sampleRate: 48000,
+  sampleRate: 328_000,
 }
 
 const SCREEN_SHARE_PUBLISH_OPTIONS = {
