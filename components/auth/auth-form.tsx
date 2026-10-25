@@ -87,6 +87,7 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
                 onChange={(event) =>
                   handleChange(field.name, event.target.value)
                 }
+                className="text-lg h-11"
               />
               {isPasswordField ? (
                 <Button

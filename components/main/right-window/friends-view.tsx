@@ -1,7 +1,7 @@
 "use client"
 
 import { type ReactNode, useMemo, useState } from "react"
-import { Trash, UserPlus } from "lucide-react"
+import { Search, Trash, UserPlus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -34,6 +34,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group"
 
 type FriendsViewProps = {
   className: string
@@ -256,46 +261,64 @@ export default function FriendsView({ className, mobileBackAction }: FriendsView
         <div className="min-h-0 border-r border-border p-4">
           {tab === "all" ? (
             <div className="flex h-full min-h-0 flex-col">
-              <Input
-                value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-                placeholder="Поиск"
-              />
+              <InputGroup className="bg-background">
+                <InputGroupInput
+                  value={searchValue}
+                  onChange={(e) => setSearchValue(e.target.value)}
+                  placeholder="Поиск"
+                  className="font-semibold text-lg"
+                />
+                <InputGroupAddon>
+                  <Search />
+                </InputGroupAddon>
+              </InputGroup>
               <div className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
                 {filteredFriends.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
                     Список друзей пуст.
                   </p>
                 ) : (
-                  filteredFriends.map((f) => (
-                    <div
-                      key={f.id}
-                      className="flex items-center gap-2 rounded-md border border-border/70 px-2 py-2"
-                    >
-                      <button
-                        type="button"
-                        className="min-w-0 flex-1 text-left"
-                        aria-label={`Открыть чат с ${f.name}`}
-                        disabled={openingChatId === f.id}
-                        onClick={() => void openChatWithFriend(f.id, f.name)}
+                  <div className="grid grid-cols-4 gap-2">
+                    {filteredFriends.map((f) => (
+                      <div
+                        key={f.id}
+                        className="flex items-center gap-2 rounded-md border border-border/70 bg-background px-3 py-3"
                       >
-                        <p className="truncate text-sm font-medium">{f.name}</p>
-                      </button>
-                      <Button
-                        type="button"
-                        size="icon-xs"
-                        variant="ghost"
-                        className="text-muted-foreground hover:text-destructive"
-                        disabled={busyId === f.id}
-                        aria-label={`Удалить из друзей ${f.name}`}
-                        onClick={() =>
-                          setRemoveFriendTarget({ id: f.id, name: f.name })
-                        }
-                      >
-                        <Trash className="size-4.5" />
-                      </Button>
-                    </div>
-                  ))
+                        <button
+                          type="button"
+                          className="min-w-0 flex-1 text-left"
+                          aria-label={`Открыть чат с ${f.name}`}
+                          disabled={openingChatId === f.id}
+                          onClick={() => void openChatWithFriend(f.id, f.name)}
+                        >
+                          <p className="truncate text-lg font-medium">
+                            {f.name}
+                          </p>
+                        </button>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <Button
+                              type="button"
+                              size="icon-sm"
+                              variant="ghost"
+                              className="text-muted-foreground hover:text-destructive"
+                              disabled={busyId === f.id}
+                              aria-label={`Удалить из друзей ${f.name}`}
+                              onClick={() =>
+                                setRemoveFriendTarget({
+                                  id: f.id,
+                                  name: f.name,
+                                })
+                              }
+                            >
+                              <Trash className="size-5" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Удалить</TooltipContent>
+                        </Tooltip>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
