@@ -78,13 +78,16 @@ services:
       - -ec
       - |
         apk add --no-cache openssl >/dev/null
-
         if [ ! -f /certs/altcord.crt ] || [ ! -f /certs/altcord.key ]; then
+          SAN="DNS:$${PUBLIC_HOST}"
+          if [ -n "$${VPS_IP}" ]; then
+            SAN="$${SAN},IP:$${VPS_IP}"
+          fi
           openssl req -x509 -nodes -newkey rsa:2048 -sha256 -days 3650 \
             -keyout /certs/altcord.key \
             -out /certs/altcord.crt \
-            -subj "/CN=$${VPS_IP}" \
-            -addext "subjectAltName=IP:$${VPS_IP}"
+            -subj "/CN=$${PUBLIC_HOST}" \
+            -addext "subjectAltName=$${SAN}"
         fi
     restart: "no"
 
@@ -115,7 +118,7 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-      MINIO_SERVER_URL: https://${VPS_IP}:${MINIO_HTTPS_PORT}
+      MINIO_SERVER_URL: https://${PUBLIC_HOST}:${MINIO_HTTPS_PORT}
     volumes:
       - minio_data:/data
 
@@ -169,7 +172,7 @@ services:
       DB_HOST: postgres
       DB_PORT: ${POSTGRES_INTERNAL_PORT}
       
-      JWT_ISSUER: https://${VPS_IP}:${API_HTTPS_PORT}
+      JWT_ISSUER: https://${PUBLIC_HOST}:${API_HTTPS_PORT}
       JWT_AUDIENCE: ${JWT_AUDIENCE}
       JWT_KEY: ${JWT_KEY}
       JWT_ACCESS_TOKEN_MINUTES: ${JWT_ACCESS_TOKEN_MINUTES}
@@ -178,9 +181,9 @@ services:
       CORS_ALLOW_ORIGINS: ${FRONTEND_PUBLIC_ORIGIN}
 
       MINIO_ENDPOINT: http://minio:${MINIO_INTERNAL_PORT}
-      MINIO_PUBLIC_BASE_URL: https://${VPS_IP}:${MINIO_HTTPS_PORT}
+      MINIO_PUBLIC_BASE_URL: https://${PUBLIC_HOST}:${MINIO_HTTPS_PORT}
 
-      LIVEKIT_URL: wss://${VPS_IP}:${LIVEKIT_HTTPS_PORT}
+      LIVEKIT_URL: wss://${PUBLIC_HOST}:${LIVEKIT_HTTPS_PORT}
     depends_on:
       postgres:
         condition: service_healthy
@@ -197,9 +200,9 @@ services:
     environment:
       PORT: ${CLIENT_INTERNAL_PORT}
       HOSTNAME: 0.0.0.0
-      API_BASE_URL: https://${VPS_IP}:${API_HTTPS_PORT}
-      NEXT_PUBLIC_API_BASE_URL: https://${VPS_IP}:${API_HTTPS_PORT}
-      NEXT_PUBLIC_LIVEKIT_URL: wss://${VPS_IP}:${LIVEKIT_HTTPS_PORT}
+      API_BASE_URL: https://${PUBLIC_HOST}:${API_HTTPS_PORT}
+      NEXT_PUBLIC_API_BASE_URL: https://${PUBLIC_HOST}:${API_HTTPS_PORT}
+      NEXT_PUBLIC_LIVEKIT_URL: wss://${PUBLIC_HOST}:${LIVEKIT_HTTPS_PORT}
   
   nginx:
     image: nginx:1.27-alpine
