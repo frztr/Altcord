@@ -1,0 +1,84 @@
+.user-voice-panel {
+
+    --white: #fff;
+    --background-primary: var(--white);
+    --background-primary--hover: #ddd;
+    --text-primary: #1d2733;
+    --red-100: #ea5759;
+    --red: #ed4245;
+    --red-500: #c03537;
+    --green: #23a559;
+    --green--500: #1e8f4d;
+}
+
+:global(.dark) .user-voice-panel {
+    --background-primary: #1d2733;
+    --text-primary: #fff;
+    --background-primary--hover: #202c3a;
+}
+
+.user-voice-panel {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: transparent;
+    padding: 0.25rem;
+}
+
+.user-voice-panel-button,
+.user-voice-panel-screen-share-button,
+.user-voice-panel-disconnect-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20%;
+    transition: all 0.3s ease;
+    color: var(--text-primary);
+    padding: 0.5rem;
+}
+
+.user-voice-panel-button:hover,
+.user-voice-panel-screen-share-button:hover {
+    background: var(--background-primary--hover);
+}
+
+.user-voice-panel-screen-share-button {
+    color: var(--green);
+}
+
+.user-voice-panel-screen-share-button:hover {
+    color: var(--green--500);
+}
+
+.user-voice-panel-screen-share-button--off {
+    color: var(--text-primary);
+}
+
+.user-voice-panel-button--off {
+    color: var(--red);
+}
+
+.user-voice-panel-button--off:hover {
+    color: var(--red-500);
+}
+
+.user-voice-panel-disconnect-button {
+    color: var(--white);
+    background: var(--red);
+}
+
+.user-voice-panel-disconnect-button:hover {
+    background: var(--red-500);
+}
+
+.user-voice-panel-disconnect-button:disabled {
+    background: var(--red-100);
+}
+
+.user-voice-panel-button-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+}
