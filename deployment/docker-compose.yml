@@ -110,7 +110,7 @@ services:
       retries: 20
 
   minio:
-    image: minio/minio:latest
+    image: pgsty/minio:latest
     logging: *default-logging
     env_file:
       - .env
@@ -123,7 +123,7 @@ services:
       - minio_data:/data
 
   minio-init:
-    image: minio/mc:latest
+    image: pgsty/mc:latest
     logging: *default-logging
     env_file:
       - .env
