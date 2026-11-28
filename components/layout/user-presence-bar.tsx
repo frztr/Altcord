@@ -1,4 +1,4 @@
-import { UserVoicePanel } from "@/components/main/UserVoicePanel"
+import { UserVoicePanel } from "@/components/main/UserVoicePanel/UserVoicePanel"
 
 type UserPresenceBarProps = {
   username: string
