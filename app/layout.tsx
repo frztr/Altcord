@@ -1,10 +1,10 @@
-import { TooltipProvider } from "@/components/ui/tooltip"
+import { TooltipProvider } from "@/components/ui/Tooltip"
 
 export const dynamic = 'force-dynamic';
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
-import { ThemeProvider } from "@/components/theme-provider"
-import NotificationCenter from "@/components/ui/notification-center"
+import { ThemeProvider } from "@/components/ThemeProvider"
+import NotificationCenter from "@/components/ui/NotificationCenter"
 import "./globals.css"
 import "plyr-react/plyr.css"
 import Script from "next/script"

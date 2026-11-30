@@ -1,7 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import Logo from "@/components/main/logo"
+import Logo from "@/components/main/Logo"
 import styles from "./AuthCard.module.css"
 
 type AuthCardProps = {

@@ -8,7 +8,7 @@ import {
   PhoneOff,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import MainMenu from "@/components/navigation/main-menu"
+import MainMenu from "@/components/navigation/MainMenu"
 import styles from './UserVoicePanel.module.css';
 import { useUserVoicePanel } from "@/components/main/UserVoicePanel/useUserVoicePanel"
 

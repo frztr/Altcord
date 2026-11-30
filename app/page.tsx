@@ -1,4 +1,4 @@
-import AppShell from "@/components/layout/app-shell"
+import AppShell from "@/components/layout/AppShell"
 import { RequireAuth } from "@/components/auth/RequireAuth"
 
 export default function Page() {
