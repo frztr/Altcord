@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { ComponentProps } from "react"
 
 import type { AuthField } from "@/app/custom/auth-type"
-import { AuthForm } from "./auth-form"
+import { AuthForm } from "./AuthForm/AuthForm"
 
 const fields: AuthField[] = [
   {
