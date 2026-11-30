@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
 import type { AuthField } from "@/app/custom/auth-type"
+import styles from "./AuthForm.module.css"
 
 type AuthFormProps = {
   fields: AuthField[]
@@ -65,19 +66,15 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
   }
 
   return (
-    <form className="space-y-4" onSubmit={handleSubmit}>
+    <form className={styles.form} onSubmit={handleSubmit}>
       {fields.map((field) => {
         const isPasswordField = field.type === "password"
         const isVisible = visiblePasswords[field.name] ?? false
 
         return (
-          <div key={field.name} className="space-y-1.5">
+          <div key={field.name} className={styles.field}>
             <Label htmlFor={field.name}>{field.label}</Label>
-            <div
-              className={
-                isPasswordField ? "flex items-center gap-2" : undefined
-              }
-            >
+            <div className={isPasswordField ? styles.passwordRow : undefined}>
               <Input
                 id={field.name}
                 type={isPasswordField && isVisible ? "text" : field.type}
@@ -87,7 +84,7 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
                 onChange={(event) =>
                   handleChange(field.name, event.target.value)
                 }
-                className="text-lg h-11"
+                className={styles.input}
               />
               {isPasswordField ? (
                 <Button
@@ -105,24 +102,24 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
         )
       })}
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? <p className={styles.error}>{error}</p> : null}
 
-      <div className="flex flex-col gap-3 pt-1">
+      <div className={styles.actions}>
         <Button
           type="submit"
           size="lg"
-          className="h-11 w-full text-base font-semibold shadow-sm"
+          className={styles.submitButton}
           disabled={isLoading}
         >
           {isLoading ? loadingText : submitText}
         </Button>
 
-        <div className="relative py-1">
-          <div className="absolute inset-0 flex items-center" aria-hidden>
-            <span className="w-full border-t border-border" />
+        <div className={styles.divider}>
+          <div className={styles.dividerLine} aria-hidden>
+            <span className={styles.dividerLineInner} />
           </div>
-          <div className="relative flex justify-center text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            <span className="bg-card px-3">{switchText}</span>
+          <div className={styles.dividerLabel}>
+            <span className={styles.dividerLabelInner}>{switchText}</span>
           </div>
         </div>
 
@@ -130,7 +127,7 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
           type="button"
           variant="default"
           size="lg"
-          className="h-11 w-full text-base font-medium"
+          className={styles.switchButton}
           asChild
         >
           <Link href={switchHref}>{switchLinkText}</Link>

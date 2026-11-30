@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import Logo from "@/components/main/logo"
+import styles from "./AuthCard.module.css"
 
 type AuthCardProps = {
   title: string
@@ -12,18 +13,18 @@ type AuthCardProps = {
 
 export function AuthCard({ title, description, children, footer }: AuthCardProps) {
   return (
-    <section className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-sm">
-      <header className="mb-5 flex-col items-start space-y-1">
-        <div className="flex w-full flex-row justify-between gap-2">
-          <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
-          <Logo size={32} className="w-min self-end" />
+    <section className={styles.section}>
+      <header className={styles.header}>
+        <div className={styles.headerRow}>
+          <h1 className={styles.title}>{title}</h1>
+          <Logo size={32} className={styles.logo} />
         </div>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        <p className={styles.description}>{description}</p>
       </header>
 
       {children}
 
-      {footer ? <footer className="mt-5">{footer}</footer> : null}
+      {footer ? <footer className={styles.footer}>{footer}</footer> : null}
     </section>
   )
 }
