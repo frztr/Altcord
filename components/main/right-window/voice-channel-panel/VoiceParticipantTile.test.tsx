@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 
 import type { VoiceMember } from "@/hooks/voice/voice-state"
-import { VoiceParticipantTile } from "./VoiceParticipantTile"
+import { VoiceParticipantTile } from "./VoiceParticipantTile/VoiceParticipantTile"
 
 function member(overrides: Partial<VoiceMember> = {}): VoiceMember {
   return {

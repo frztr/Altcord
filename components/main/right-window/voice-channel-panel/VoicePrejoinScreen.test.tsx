@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import type { ComponentProps } from "react"
 
-import { VoicePrejoinScreen } from "./VoicePrejoinScreen"
+import { VoicePrejoinScreen } from "./VoicePrejoinScreen/VoicePrejoinScreen"
 
 type MediaDevicesMock = {
   getUserMedia?: ReturnType<typeof vi.fn>

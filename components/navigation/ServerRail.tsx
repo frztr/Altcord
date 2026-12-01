@@ -5,7 +5,7 @@ import { Plus, Volume2, CirclePlus } from "lucide-react"
 import { TooltipTrigger } from "@radix-ui/react-tooltip"
 import { Tooltip, TooltipContent } from "@/components/ui/Tooltip"
 import { Button } from "@/components/ui/Button"
-import Logo from "@/components/main/Logo"
+import Logo from "@/components/main/Logo/Logo"
 
 type Server = {
   id: string

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import type { ComponentProps } from "react"
 
-import { VoiceCallControls } from "./VoiceCallControls"
+import { VoiceCallControls } from "./VoiceCallControls/VoiceCallControls"
 
 function renderControls(overrides: Partial<ComponentProps<typeof VoiceCallControls>> = {}) {
   const props: ComponentProps<typeof VoiceCallControls> = {

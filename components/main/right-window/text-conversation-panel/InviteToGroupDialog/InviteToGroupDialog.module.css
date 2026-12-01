@@ -1,0 +1,13 @@
+.trigger {
+    width: 100%;
+}
+
+.content {
+    min-width: 11rem;
+}
+
+.empty {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--muted-foreground);
+}

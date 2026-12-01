@@ -1,0 +1,26 @@
+.panelShell {
+    display: flex;
+    height: 100svh;
+    min-width: 0;
+    flex: 1 1 0%;
+    flex-direction: column;
+    overflow: hidden;
+    border: 0;
+    background-color: var(--card);
+    color: var(--card-foreground);
+}
+
+.backButton {
+    display: inline-flex;
+}
+
+.backIcon {
+    width: 1rem;
+    height: 1rem;
+}
+
+@media (min-width: 640px) {
+    .backButton {
+        display: none;
+    }
+}

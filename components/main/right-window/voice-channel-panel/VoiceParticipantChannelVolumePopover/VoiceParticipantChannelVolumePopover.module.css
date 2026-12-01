@@ -1,0 +1,23 @@
+.panel {
+    position: fixed;
+    z-index: 300;
+    min-width: 220px;
+    max-width: min(92vw, 280px);
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in oklab, #fff 10%, transparent);
+    background-color: #2b2d31;
+    padding: 0.875rem;
+    color: #dbdee1;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+}
+
+.name {
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    color: #fff;
+}

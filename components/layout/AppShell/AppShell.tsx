@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react"
 
-import LeftWindow from "@/components/main/LeftWindow"
-import RightWindow from "@/components/main/RightWindow"
+import LeftWindow from "@/components/main/LeftWindow/LeftWindow"
+import RightWindow from "@/components/main/RightWindow/RightWindow"
 import ChatAlertsOverlay from "@/components/workspace/ChatAlertsOverlay"
 import ChatRealtimeBridge from "@/components/workspace/ChatRealtimeBridge"
 import { useNavStore } from "@/hooks/nav/nav-state"
