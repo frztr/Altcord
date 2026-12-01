@@ -7,6 +7,7 @@ import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useRecoverOverlayStore } from "@/lib/client/recover-overlay-store"
 import { installStaleBundleRecovery } from "@/lib/client/recover-stale-bundle"
 import { ensureRealtimeConnected } from "@/lib/realtime/signalr-client"
+import styles from "./ClientRecoveryBootstrap.module.css"
 
 export default function ClientRecoveryBootstrap() {
   const token = useAuthStore((s) => s.token)
@@ -31,9 +32,6 @@ export default function ClientRecoveryBootstrap() {
   if (!recoverOverlayVisible) return null
 
   return (
-    <FullScreenLoadingOverlay
-      title="Загрузка…"
-      className="fixed inset-0 z-[2147483647]"
-    />
+    <FullScreenLoadingOverlay title="Загрузка…" className={styles.overlay} />
   )
 }

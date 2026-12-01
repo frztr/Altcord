@@ -8,7 +8,7 @@ import ChatAlertsOverlay from "@/components/workspace/ChatAlertsOverlay"
 import ChatRealtimeBridge from "@/components/workspace/ChatRealtimeBridge"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { VoiceSessionProvider } from "@/hooks/voice/VoiceSessionContext"
-import ClientRecoveryBootstrap from "@/components/client/ClientRecoveryBootstrap"
+import ClientRecoveryBootstrap from "@/components/client/ClientRecoveryBootstrap/ClientRecoveryBootstrap"
 import UserDataBootstrap from "../workspace/UserDataBootstrap"
 
 export default function AppShell() {
