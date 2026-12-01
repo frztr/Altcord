@@ -17,13 +17,17 @@ import { sendFriendRequest } from "@/lib/api/friends"
 import { searchUsers } from "@/lib/api/users"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
 import type { SimpleUserDto } from "@/lib/api/dto"
+import styles from "./AddFriendDialog.module.css"
 
 type AddFriendDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-export default function AddFriendDialog({ open, onOpenChange }: AddFriendDialogProps) {
+export default function AddFriendDialog({
+  open,
+  onOpenChange,
+}: AddFriendDialogProps) {
   const [userId, setUserId] = useState("")
   const [searchQuery, setSearchQuery] = useState("")
   const [searchHits, setSearchHits] = useState<SimpleUserDto[]>([])
@@ -101,14 +105,14 @@ export default function AddFriendDialog({ open, onOpenChange }: AddFriendDialogP
         onOpenChange(o)
       }}
     >
-      <DialogContent className="max-h-[min(90vh,560px)] overflow-y-auto">
+      <DialogContent className={styles.content}>
         <DialogHeader>
           <DialogTitle>Добавить в друзья</DialogTitle>
           <DialogDescription></DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
-          <div className="space-y-2">
+        <div className={styles.body}>
+          <div className={styles.section}>
             <Label htmlFor="friend-id">Id пользователя</Label>
             <Input
               id="friend-id"
@@ -119,7 +123,7 @@ export default function AddFriendDialog({ open, onOpenChange }: AddFriendDialogP
             />
             <Button
               type="button"
-              className="w-full"
+              className={styles.fullWidthButton}
               onClick={() => void handleSubmitById()}
               disabled={loading}
             >
@@ -127,9 +131,9 @@ export default function AddFriendDialog({ open, onOpenChange }: AddFriendDialogP
             </Button>
           </div>
 
-          <div className="space-y-2 border-t border-border pt-4">
+          <div className={styles.searchSection}>
             <Label htmlFor="friend-search">Поиск по имени</Label>
-            <div className="flex gap-2">
+            <div className={styles.searchRow}>
               <Input
                 id="friend-search"
                 placeholder="username"
@@ -147,13 +151,10 @@ export default function AddFriendDialog({ open, onOpenChange }: AddFriendDialogP
               </Button>
             </div>
             {searchHits.length > 0 ? (
-              <ul className="max-h-40 space-y-1 overflow-y-auto rounded-md border border-border p-2">
+              <ul className={styles.hits}>
                 {searchHits.map((u) => (
-                  <li
-                    key={u.id}
-                    className="flex items-center justify-between gap-2 text-sm"
-                  >
-                    <span className="truncate">{u.name}</span>
+                  <li key={u.id} className={styles.hit}>
+                    <span className={styles.hitName}>{u.name}</span>
                     <Button
                       type="button"
                       size="xs"
@@ -169,7 +170,7 @@ export default function AddFriendDialog({ open, onOpenChange }: AddFriendDialogP
           </div>
         </div>
 
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        {error ? <p className={styles.error}>{error}</p> : null}
 
         <DialogFooter>
           <Button

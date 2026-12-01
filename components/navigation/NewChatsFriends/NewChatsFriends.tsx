@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react"
 
-import NewChatDialog from "./NewChatDialog"
-import type { SidebarItem } from "./SidebarList"
-import ChatsPanel from "./new-chats-friends/ChatsPanel"
+import NewChatDialog from "../NewChatDialog/NewChatDialog"
+import type { SidebarItem } from "../SidebarList/SidebarList"
+import ChatsPanel from "../new-chats-friends/ChatsPanel/ChatsPanel"
 import { Button } from "@/components/ui/Button"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useChatInboxStore } from "@/hooks/chat/chat-inbox-state"
@@ -13,6 +13,7 @@ import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { readStoredMessages } from "@/components/main/right-window/message-storage"
 import { Users, MessageSquare } from "lucide-react"
+import styles from "./NewChatsFriends.module.css"
 
 export default function NewChatsFriends() {
   const [isNewChatOpen, setIsNewChatOpen] = useState(false)
@@ -71,12 +72,12 @@ export default function NewChatsFriends() {
   }, [chats, previewByChatId, selfUserId, unreadByChatId])
 
   return (
-    <div className="flex flex-col gap-3 px-3 py-4">
-      <div className="flex items-center gap-2 border-b border-border pb-3">
+    <div className={styles.root}>
+      <div className={styles.header}>
         <Button
           type="button"
           size="lg"
-          className="font-bold"
+          className={styles.friendsButton}
           variant={mainView === "friends" ? "secondary" : "ghost"}
           onClick={() => setSelectedDmChat(null)}
         >
@@ -86,17 +87,15 @@ export default function NewChatsFriends() {
         <Button
           type="button"
           variant="ghost"
-          className="ml-auto"
+          className={styles.newChatButton}
           onClick={() => setIsNewChatOpen(true)}
         >
           <MessageSquare strokeWidth={2} size={36} />
         </Button>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <p className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          Личные сообщения
-        </p>
+      <div className={styles.list}>
+        <p className={styles.sectionTitle}>Личные сообщения</p>
         {chatItems.length > 0 ? (
           <ChatsPanel
             items={chatItems}
@@ -107,9 +106,7 @@ export default function NewChatsFriends() {
             }}
           />
         ) : (
-          <p className="rounded-md border border-border bg-card/70 px-2 py-2 text-sm text-muted-foreground">
-            Нет диалогов
-          </p>
+          <p className={styles.empty}>Нет диалогов</p>
         )}
       </div>
 

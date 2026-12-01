@@ -1,0 +1,12 @@
+.root {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem;
+}
+
+.icon {
+    width: 0.75rem;
+    height: 0.75rem;
+}

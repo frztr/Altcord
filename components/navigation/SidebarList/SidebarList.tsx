@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import styles from "./SidebarList.module.css"
 
 export type SidebarItem = {
   id: string
@@ -27,11 +28,9 @@ export function SidebarSection({
   children: ReactNode
 }) {
   return (
-    <section className="rounded-lg border border-border bg-card/80 px-3 py-3 shadow-sm">
-      <h3 className="mb-3 border-b border-border pb-2 text-[0.65rem] font-semibold uppercase tracking-widest text-muted-foreground">
-        {title}
-      </h3>
-      <div className="space-y-1">{children}</div>
+    <section className={styles.section}>
+      <h3 className={styles.title}>{title}</h3>
+      <div className={styles.children}>{children}</div>
     </section>
   )
 }
@@ -45,23 +44,19 @@ export default function SidebarList({
   return (
     <SidebarSection title={types}>
       {items.length === 0 && emptyText ? (
-        <p className="rounded-md bg-muted/40 py-2.5 px-2.5 text-sm leading-relaxed text-muted-foreground">
-          {emptyText}
-        </p>
+        <p className={styles.empty}>{emptyText}</p>
       ) : null}
       {items.map((item) => (
         <button
           key={item.id}
           type="button"
-          className="flex w-full items-center justify-between rounded-md px-2 py-2 text-left text-sm leading-snug transition-colors hover:bg-accent/80"
+          className={styles.item}
           onClick={() => onItemClick?.(item)}
         >
-          <span className="truncate">{item.label}</span>
-          {item.meta ? (
-            <span className="shrink-0 text-xs text-muted-foreground">{item.meta}</span>
-          ) : null}
+          <span className={styles.label}>{item.label}</span>
+          {item.meta ? <span className={styles.meta}>{item.meta}</span> : null}
           {item.badge ? (
-            <span className="shrink-0 text-xs text-muted-foreground">{item.badge}</span>
+            <span className={styles.badge}>{item.badge}</span>
           ) : null}
         </button>
       ))}

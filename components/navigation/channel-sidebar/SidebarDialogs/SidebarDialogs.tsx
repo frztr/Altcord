@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/Dialog"
 import type { SimpleUserDto } from "@/lib/api/dto"
 import type { ChannelRow } from "@/hooks/workspace/workspace-store"
+import styles from "./SidebarDialogs.module.css"
 
 type SidebarDialogsProps = {
   serverName: string
@@ -153,18 +154,13 @@ export function ChannelSidebarDialogs({
               выбери друга из списка и отправь приглашение в личный чат
             </DialogDescription>
           </DialogHeader>
-          <div className="max-h-72 space-y-2 overflow-y-auto">
+          <div className={styles.inviteList}>
             {inviteCandidates.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                нет друзей для приглашения
-              </p>
+              <p className={styles.empty}>нет друзей для приглашения</p>
             ) : (
               inviteCandidates.map((f) => (
-                <div
-                  key={f.id}
-                  className="flex items-center justify-between gap-2 rounded-md border px-2 py-1.5"
-                >
-                  <span className="truncate text-sm">{f.name}</span>
+                <div key={f.id} className={styles.inviteRow}>
+                  <span className={styles.inviteName}>{f.name}</span>
                   <Button
                     type="button"
                     size="xs"

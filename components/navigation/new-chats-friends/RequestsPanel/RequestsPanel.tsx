@@ -2,7 +2,8 @@
 
 import { Button } from "@/components/ui/Button"
 import type { SimpleUserDto } from "@/lib/api/dto"
-import EmptyLine from "./EmptyLine"
+import EmptyLine from "../EmptyLine/EmptyLine"
+import styles from "./RequestsPanel.module.css"
 
 type RequestsPanelProps = {
   mode: "incoming" | "outgoing"
@@ -30,15 +31,12 @@ export default function RequestsPanel({
   }
 
   return (
-    <ul className="space-y-2">
+    <ul className={styles.list}>
       {users.map((u) => (
-        <li
-          key={u.id}
-          className="flex flex-col gap-2 rounded-md border border-border/60 bg-muted/20 p-2 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <span className="min-w-0 truncate text-sm font-medium">{u.name}</span>
+        <li key={u.id} className={styles.row}>
+          <span className={styles.name}>{u.name}</span>
           {mode === "incoming" ? (
-            <div className="flex shrink-0 flex-wrap gap-1.5">
+            <div className={styles.actions}>
               <Button
                 type="button"
                 size="xs"
@@ -62,7 +60,7 @@ export default function RequestsPanel({
               type="button"
               size="xs"
               variant="default"
-              className="shrink-0"
+              className={styles.cancelButton}
               disabled={busyId === u.id}
               onClick={() => onCancel?.(u.id)}
             >

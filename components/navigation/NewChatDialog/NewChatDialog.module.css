@@ -1,0 +1,54 @@
+.trigger {
+    width: 100%;
+}
+
+.content {
+    min-width: 11rem;
+}
+
+.hint {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--muted-foreground);
+}
+
+.groupRoot {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.friendsList {
+    max-height: 11rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow-y: auto;
+    border-radius: 0.375rem;
+    border: 1px solid var(--border);
+    padding: 0.5rem;
+}
+
+.friendButton {
+    width: 100%;
+    border-radius: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    text-align: left;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.friendButtonSelected {
+    background-color: color-mix(in oklab, var(--primary) 15%, transparent);
+    color: var(--foreground);
+}
+
+.friendButtonIdle:hover {
+    background-color: color-mix(in oklab, var(--accent) 40%, transparent);
+}
+
+.error {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--destructive);
+}

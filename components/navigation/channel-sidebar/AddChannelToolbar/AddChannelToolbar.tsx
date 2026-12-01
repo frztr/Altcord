@@ -3,6 +3,7 @@
 import { Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/Button"
+import styles from "./AddChannelToolbar.module.css"
 
 type AddChannelToolbarProps = {
   busy: boolean
@@ -10,9 +11,13 @@ type AddChannelToolbarProps = {
   onAddVoice: () => void
 }
 
-export function ChannelSidebarAddToolbar({ busy, onAddText, onAddVoice }: AddChannelToolbarProps) {
+export function ChannelSidebarAddToolbar({
+  busy,
+  onAddText,
+  onAddVoice,
+}: AddChannelToolbarProps) {
   return (
-    <div className="flex flex-wrap gap-1 border-b border-border px-2 py-2">
+    <div className={styles.root}>
       <Button
         type="button"
         size="xs"
@@ -20,7 +25,7 @@ export function ChannelSidebarAddToolbar({ busy, onAddText, onAddVoice }: AddCha
         disabled={busy}
         onClick={onAddText}
       >
-        <Plus className="size-3" />
+        <Plus className={styles.icon} />
         Текст
       </Button>
       <Button
@@ -30,7 +35,7 @@ export function ChannelSidebarAddToolbar({ busy, onAddText, onAddVoice }: AddCha
         disabled={busy}
         onClick={onAddVoice}
       >
-        <Plus className="size-3" />
+        <Plus className={styles.icon} />
         Голос
       </Button>
     </div>

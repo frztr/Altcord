@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/Button"
 import { UserRoundPlus } from "lucide-react"
+import styles from "./ServerHeader.module.css"
 
 type ServerHeaderProps = {
   serverName: string
@@ -47,11 +48,9 @@ export function ChannelSidebarServerHeader({
   }, [serverActionsOpen])
 
   return (
-    <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-3">
-      <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">
-        {serverName}
-      </h1>
-      <div className="flex items-center gap-1" ref={actionsMenuRef}>
+    <div className={styles.root}>
+      <h1 className={styles.title}>{serverName}</h1>
+      <div className={styles.actions} ref={actionsMenuRef}>
         <Button
           type="button"
           size="lg"
@@ -73,23 +72,23 @@ export function ChannelSidebarServerHeader({
           </Button>
         ) : null}
         {canManageServer ? (
-          <div className="relative">
+          <div className={styles.menuWrap}>
             <button
               type="button"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border-0 bg-transparent p-0 text-muted-foreground shadow-none transition outline-none hover:bg-accent/40 hover:text-foreground"
+              className={styles.menuButton}
               disabled={busy}
               onClick={() => setServerActionsOpen((v) => !v)}
               aria-haspopup="menu"
               aria-expanded={serverActionsOpen}
               aria-label="Действия сервера"
             >
-              <MoreHorizontal className="size-4" />
+              <MoreHorizontal className={styles.menuIcon} />
             </button>
             {serverActionsOpen ? (
-              <div className="absolute top-8 right-0 z-20 min-w-40 rounded-md border border-border bg-popover p-1 shadow-md">
+              <div className={styles.menu}>
                 <button
                   type="button"
-                  className="flex w-full items-center rounded-sm px-2 py-1.5 text-left text-sm text-destructive hover:bg-accent"
+                  className={styles.menuItem}
                   onClick={() => {
                     onRequestDeleteServer()
                     setServerActionsOpen(false)

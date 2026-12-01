@@ -6,6 +6,8 @@ import { TooltipTrigger } from "@radix-ui/react-tooltip"
 import { Tooltip, TooltipContent } from "@/components/ui/Tooltip"
 import { Button } from "@/components/ui/Button"
 import Logo from "@/components/main/Logo/Logo"
+import { cn } from "@/lib/utils"
+import styles from "./ServerRail.module.css"
 
 type Server = {
   id: string
@@ -41,12 +43,12 @@ export default function ServerRail({
   const homeBadgeTotal = unreadDialogsCount + incomingFriendRequestCount
 
   return (
-    <aside className="flex h-full w-16 shrink-0 flex-col border-r border-border bg-muted">
-      <div className="flex min-h-0 flex-1 flex-col items-center overflow-x-hidden overflow-y-auto px-2 py-3">
+    <aside className={styles.root}>
+      <div className={styles.scrollArea}>
         <button
           type="button"
           onClick={onBack}
-          className="relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-background text-foreground transition hover:bg-foreground hover:text-background"
+          className={styles.homeButton}
           aria-label={
             homeBadgeTotal > 0
               ? `Домой, непрочитано: ${homeBadgeTotal}`
@@ -54,25 +56,25 @@ export default function ServerRail({
           }
         >
           {homeBadgeTotal > 0 ? (
-            <span className="absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-[#ed4245] px-1 py-0.5 text-center text-[10px] font-semibold text-white">
+            <span className={styles.badge}>
               {homeBadgeTotal > 99 ? "99+" : homeBadgeTotal}
             </span>
           ) : null}
           <Logo />
         </button>
 
-        <div className="mt-1 h-px w-full bg-border" />
+        <div className={styles.divider} />
 
         {onAddServer ? (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 type="button"
-                className="mt-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-background text-foreground transition hover:bg-foreground hover:text-accent"
+                className={styles.addButton}
                 onClick={onAddServer}
                 aria-label="Создать сервер"
               >
-                <CirclePlus className="text-inherit size-md" />
+                <CirclePlus className={styles.addIcon} />
               </Button>
             </TooltipTrigger>
             <TooltipContent side={"bottom"}>
@@ -81,7 +83,7 @@ export default function ServerRail({
           </Tooltip>
         ) : null}
 
-        <div className="mt-2 flex w-full flex-col items-center gap-2">
+        <div className={styles.serverList}>
           {servers.map((server) => {
             const isActive = server.id === selectedServerId
             const unreadServerCount = unreadServerCountById?.[server.id] ?? 0
@@ -91,25 +93,24 @@ export default function ServerRail({
                 key={server.id}
                 type="button"
                 onClick={() => onSelectServer(server.id)}
-                className={`relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-sm font-semibold transition ${
-                  isActive
-                    ? "bg-foreground text-accent"
-                    : "bg-background text-foreground hover:bg-foreground hover:text-background"
-                }`}
+                className={cn(
+                  styles.serverButton,
+                  isActive ? styles.serverButtonActive : styles.serverButtonIdle
+                )}
               >
                 {unreadServerCount > 0 ? (
-                  <span className="absolute -top-1.5 -right-1.5 z-10 min-w-5 rounded-full bg-[#ed4245] px-1 py-0.5 text-center text-[10px] font-semibold text-white">
+                  <span className={styles.serverBadge}>
                     {unreadServerCount > 99 ? "99+" : unreadServerCount}
                   </span>
                 ) : null}
                 {server.icon ?? server.label}
                 {hasVoice ? (
                   <span
-                    className="absolute -right-0.5 -bottom-0.5 z-10 flex size-5 items-center justify-center rounded-full bg-[#23a559] text-white shadow-md ring-2 ring-muted"
+                    className={styles.voiceIndicator}
                     aria-label="На сервере кто-то в голосовом канале"
                   >
                     <Volume2
-                      className="size-2.5 shrink-0"
+                      className={styles.voiceIcon}
                       strokeWidth={2.75}
                       aria-hidden
                     />
@@ -121,8 +122,8 @@ export default function ServerRail({
         </div>
       </div>
 
-      <div className="flex shrink-0 flex-col items-center gap-2 border-t border-border">
-        {footer ? <div className="flex justify-center">{footer}</div> : null}
+      <div className={styles.footer}>
+        {footer ? <div className={styles.footerContent}>{footer}</div> : null}
       </div>
     </aside>
   )

@@ -8,6 +8,7 @@ import type { ActiveVoiceClientBrief } from "@/lib/api/dto"
 import type { VoiceMember } from "@/hooks/voice/voice-state"
 import type { ChannelRow } from "@/hooks/workspace/workspace-store"
 import { cn } from "@/lib/utils"
+import styles from "./ChannelGroup.module.css"
 
 type VoiceParticipantRow = {
   id: string
@@ -52,17 +53,18 @@ export function ChannelGroup({
 }: ChannelGroupProps) {
   return (
     <section>
-      <p className="mb-2 flex items-center gap-1.5 text-xs tracking-wide text-muted-foreground">
+      <p className={styles.title}>
         {icon}
         {title}
       </p>
-      <div className="space-y-1">
+      <div className={styles.list}>
         {items.length === 0 && showEmptyPlaceholder ? (
-          <p className="text-xs text-muted-foreground"></p>
+          <p className={styles.empty}></p>
         ) : items.length > 0 ? (
           items.map((ch) => {
             const active = ch.id === selectedId
-            const unreadCount = unreadByChatId?.[ch.id.trim().toLowerCase()] ?? 0
+            const unreadCount =
+              unreadByChatId?.[ch.id.trim().toLowerCase()] ?? 0
             const chKey = ch.id.trim().toLowerCase()
             const fromLiveKit =
               ch.kind === "voice" &&
@@ -86,29 +88,29 @@ export function ChannelGroup({
                 : []
             const voiceParticipants: VoiceParticipantRow[] =
               ch.kind === "voice"
-                ? (fromLiveKit.length > 0 ? fromLiveKit : fromServer).sort((a, b) =>
-                    a.displayName.localeCompare(b.displayName, "ru"),
+                ? (fromLiveKit.length > 0 ? fromLiveKit : fromServer).sort(
+                    (a, b) => a.displayName.localeCompare(b.displayName, "ru")
                   )
                 : []
             return (
-              <div key={ch.id} className="space-y-0">
-                <div className="flex items-center gap-0.5">
+              <div key={ch.id} className={styles.item}>
+                <div className={styles.row}>
                   <Button
                     type="button"
                     variant={active ? "secondary" : "ghost"}
-                    className="relative flex min-w-0 flex-1 flex-row items-center justify-between truncate"
+                    className={styles.channelButton}
                     disabled={busy}
                     onClick={() => onSelect(ch)}
                   >
                     {ch.name}
                     {ch.kind === "voice" &&
                     activeVoiceChannelIds?.has(chKey) ? (
-                      <span className="flex size-5 items-center justify-center rounded-md bg-transparent">
-                        <Volume2 className="size-3 text-emerald-400" />
+                      <span className={styles.voiceActiveIcon}>
+                        <Volume2 className={styles.voiceActiveIconSvg} />
                       </span>
                     ) : null}
                     {ch.kind === "text" && unreadCount > 0 ? (
-                      <span className="min-w-4 rounded-full bg-[#ed4245] px-1 text-center text-[10px] font-semibold">
+                      <span className={styles.unreadBadge}>
                         {unreadCount > 99 ? "99+" : unreadCount}
                       </span>
                     ) : null}
@@ -118,18 +120,18 @@ export function ChannelGroup({
                       type="button"
                       variant="ghost"
                       size="icon-xs"
-                      className="shrink-0 text-muted-foreground hover:text-destructive"
+                      className={styles.deleteButton}
                       disabled={busy}
                       aria-label={`Удалить ${ch.name}`}
                       onClick={() => onDelete(ch)}
                     >
-                      <Trash2 className="size-3.5" />
+                      <Trash2 className={styles.deleteIcon} />
                     </Button>
                   ) : null}
                 </div>
                 {voiceParticipants.length > 0 ? (
                   <ul
-                    className="mt-0.5 mb-1 flex flex-col gap-px py-0.5"
+                    className={styles.participants}
                     aria-label={`Участники канала ${ch.name}`}
                   >
                     {voiceParticipants.map((m) => {
@@ -137,34 +139,24 @@ export function ChannelGroup({
                         m.displayName.trim().slice(0, 2).toUpperCase() || "??"
                       return (
                         <li key={m.id}>
-                          <div
-                            className={cn(
-                              "flex w-full max-w-full items-center gap-1.5 rounded-md border border-transparent px-1.5 py-1 text-left text-xs leading-tight transition-colors",
-                              "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-                            )}
-                          >
-                            <span
-                              className={cn(
-                                "flex size-7 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold",
-                                "bg-muted text-muted-foreground"
-                              )}
-                            >
+                          <div className={cn(styles.participantRow)}>
+                            <span className={cn(styles.participantAvatar)}>
                               {initials}
                             </span>
-                            <span className="flex min-w-0 flex-1 items-center gap-1">
-                              <span className="min-w-0 flex-1">
-                                <span className="block truncate font-medium text-foreground">
+                            <span className={styles.participantBody}>
+                              <span className={styles.participantNames}>
+                                <span className={styles.participantName}>
                                   {m.displayName}
                                 </span>
                                 {m.subtitle ? (
-                                  <span className="block truncate text-[10px] text-muted-foreground">
+                                  <span className={styles.participantSubtitle}>
                                     {m.subtitle}
                                   </span>
                                 ) : null}
                               </span>
                               {m.micMuted || m.deafened ? (
                                 <span
-                                  className="flex shrink-0 items-center gap-0.5 text-muted-foreground"
+                                  className={styles.participantStatus}
                                   aria-label={
                                     [
                                       m.micMuted && !m.deafened
@@ -178,13 +170,13 @@ export function ChannelGroup({
                                 >
                                   {m.micMuted && !m.deafened ? (
                                     <MicOff
-                                      className="size-3.5 shrink-0"
+                                      className={styles.participantStatusIcon}
                                       aria-hidden
                                     />
                                   ) : null}
                                   {m.deafened ? (
                                     <HeadphoneOff
-                                      className="size-3.5 shrink-0"
+                                      className={styles.participantStatusIcon}
                                       aria-hidden
                                     />
                                   ) : null}

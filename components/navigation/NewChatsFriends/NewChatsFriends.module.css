@@ -1,0 +1,49 @@
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem 0.75rem;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.75rem;
+}
+
+.friendsButton {
+    font-weight: 700;
+}
+
+.newChatButton {
+    margin-left: auto;
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.sectionTitle {
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+}
+
+.empty {
+    border-radius: 0.375rem;
+    border: 1px solid var(--border);
+    background-color: color-mix(in oklab, var(--card) 70%, transparent);
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--muted-foreground);
+}

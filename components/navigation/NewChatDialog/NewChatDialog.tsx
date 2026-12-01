@@ -24,6 +24,8 @@ import type { SimpleChatDto, SimpleUserDto } from "@/lib/api/dto"
 import { createGroupChat } from "@/lib/api/chats"
 import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
+import { cn } from "@/lib/utils"
+import styles from "./NewChatDialog.module.css"
 
 type NewChatDialogProps = {
   open: boolean
@@ -67,7 +69,9 @@ export default function NewChatDialog({
 
   const toggleGroupUser = (userId: string) => {
     setGroupParticipantIds((prev) =>
-      prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId],
+      prev.includes(userId)
+        ? prev.filter((id) => id !== userId)
+        : [...prev, userId]
     )
   }
 
@@ -82,7 +86,9 @@ export default function NewChatDialog({
       setSelectedDmChat(created.groupId)
       onOpenChange(false)
     } catch (e) {
-      setGroupError(e instanceof Error ? e.message : "Не удалось создать группу")
+      setGroupError(
+        e instanceof Error ? e.message : "Не удалось создать группу"
+      )
     } finally {
       setGroupBusy(false)
     }
@@ -99,10 +105,10 @@ export default function NewChatDialog({
         </DialogHeader>
 
         <Select value={mode} onValueChange={(v) => setMode(v as ChatMode)}>
-          <SelectTrigger className="w-full">
+          <SelectTrigger className={styles.trigger}>
             <SelectValue />
           </SelectTrigger>
-          <SelectContent position="popper" className="min-w-44">
+          <SelectContent position="popper" className={styles.content}>
             <SelectItem value="dialogue">Открыть существующий чат</SelectItem>
             <SelectItem value="group">Создать группу</SelectItem>
           </SelectContent>
@@ -111,10 +117,10 @@ export default function NewChatDialog({
         {mode === "dialogue" ? (
           <>
             <Select value={chatId || undefined} onValueChange={setChatId}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger className={styles.trigger}>
                 <SelectValue placeholder="Чат…" />
               </SelectTrigger>
-              <SelectContent position="popper" className="min-w-44">
+              <SelectContent position="popper" className={styles.content}>
                 {chats.map((chat) => (
                   <SelectItem key={chat.chatId} value={chat.chatId}>
                     {getChatDisplayLabel(chat, selfUserId)}
@@ -123,21 +129,17 @@ export default function NewChatDialog({
               </SelectContent>
             </Select>
             {chats.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
+              <p className={styles.hint}>
                 Нет чатов. Они появятся из ответа /users/getInfo.
               </p>
             ) : null}
           </>
         ) : (
-          <div className="space-y-2">
-            <p className="text-xs text-muted-foreground">
-              Выбери участников группы
-            </p>
-            <div className="max-h-44 space-y-1 overflow-y-auto rounded-md border border-border p-2">
+          <div className={styles.groupRoot}>
+            <p className={styles.hint}>Выбери участников группы</p>
+            <div className={styles.friendsList}>
               {friends.length === 0 ? (
-                <p className="text-xs text-muted-foreground">
-                  Нет друзей для выбора
-                </p>
+                <p className={styles.hint}>Нет друзей для выбора</p>
               ) : (
                 friends.map((f) => {
                   const selected = groupParticipantIds.includes(f.id)
@@ -145,11 +147,12 @@ export default function NewChatDialog({
                     <button
                       key={f.id}
                       type="button"
-                      className={`w-full rounded px-2 py-1 text-left text-sm ${
+                      className={cn(
+                        styles.friendButton,
                         selected
-                          ? "bg-primary/15 text-foreground"
-                          : "hover:bg-accent/40"
-                      }`}
+                          ? styles.friendButtonSelected
+                          : styles.friendButtonIdle
+                      )}
                       onClick={() => toggleGroupUser(f.id)}
                     >
                       {selected ? "✓ " : ""}
@@ -159,9 +162,7 @@ export default function NewChatDialog({
                 })
               )}
             </div>
-            {groupError ? (
-              <p className="text-xs text-destructive">{groupError}</p>
-            ) : null}
+            {groupError ? <p className={styles.error}>{groupError}</p> : null}
           </div>
         )}
 
