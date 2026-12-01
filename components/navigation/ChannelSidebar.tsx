@@ -3,7 +3,7 @@
 import { Hash, Mic } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
-import UserPresenceBar from "@/components/layout/UserPresenceBar"
+import UserPresenceBar from "@/components/layout/UserPresenceBar/UserPresenceBar"
 import { ChannelGroup } from "@/components/navigation/channel-sidebar/ChannelGroup"
 import { ChannelSidebarAddToolbar } from "@/components/navigation/channel-sidebar/AddChannelToolbar"
 import { ChannelSidebarDialogs } from "@/components/navigation/channel-sidebar/SidebarDialogs"

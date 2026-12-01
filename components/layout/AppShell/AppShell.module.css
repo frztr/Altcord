@@ -1,0 +1,39 @@
+.root {
+    position: relative;
+    display: flex;
+    min-height: 100svh;
+    align-items: flex-start;
+    gap: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+}
+
+.paneVisible {
+    display: flex;
+}
+
+.paneHidden {
+    display: none;
+}
+
+.leftPane {
+    width: 100%;
+}
+
+.rightPane {
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    flex: 1 1 0%;
+}
+
+@media (min-width: 640px) {
+    .paneHidden {
+        display: flex;
+    }
+
+    .leftPane {
+        width: auto;
+    }
+}

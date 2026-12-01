@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 
-import UserPresenceBar from "@/components/layout/UserPresenceBar"
+import UserPresenceBar from "@/components/layout/UserPresenceBar/UserPresenceBar"
 import MainMenu from "@/components/navigation/MainMenu"
 import ChannelSidebar from "@/components/navigation/ChannelSidebar"
 import NewChatsFriends from "@/components/navigation/NewChatsFriends"

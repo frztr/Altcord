@@ -9,7 +9,8 @@ import ChatRealtimeBridge from "@/components/workspace/ChatRealtimeBridge"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { VoiceSessionProvider } from "@/hooks/voice/VoiceSessionContext"
 import ClientRecoveryBootstrap from "@/components/client/ClientRecoveryBootstrap/ClientRecoveryBootstrap"
-import UserDataBootstrap from "../workspace/UserDataBootstrap"
+import UserDataBootstrap from "../../workspace/UserDataBootstrap"
+import styles from "./AppShell.module.css"
 
 export default function AppShell() {
   const [mobilePane, setMobilePane] = useState<"left" | "right">("left")
@@ -66,18 +67,18 @@ export default function AppShell() {
   ])
 
   return (
-    <div className="relative flex min-h-svh items-start gap-0 p-0 h-full w-full">
+    <div className={styles.root}>
       <UserDataBootstrap />
       <ClientRecoveryBootstrap />
       <ChatRealtimeBridge />
       <ChatAlertsOverlay />
       <VoiceSessionProvider>
-        <div className={`${currentMobilePane === "left" ? "flex" : "hidden"} w-full sm:flex sm:w-auto`}>
+        <div className={`${currentMobilePane === "left" ? styles.paneVisible : styles.paneHidden} ${styles.leftPane}`}>
           <LeftWindow />
         </div>
 
         <div
-          className={`${currentMobilePane === "right" ? "flex" : "hidden"} min-h-0 min-w-0 w-full flex-1 sm:flex`}
+          className={`${currentMobilePane === "right" ? styles.paneVisible : styles.paneHidden} ${styles.rightPane}`}
         >
           <RightWindow onMobileBack={() => setMobilePane("left")} />
         </div>
