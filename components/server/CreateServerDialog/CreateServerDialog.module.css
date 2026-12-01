@@ -1,0 +1,17 @@
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.label {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+}
+
+.error {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--destructive);
+}

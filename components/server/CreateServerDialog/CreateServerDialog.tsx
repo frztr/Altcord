@@ -16,6 +16,7 @@ import { createServer } from "@/lib/api/servers"
 import { notifySuccess } from "@/lib/notify"
 import { rememberOwnedServer } from "@/lib/server-permissions"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
+import styles from "./CreateServerDialog.module.css"
 
 type CreateServerDialogProps = {
   open: boolean
@@ -60,17 +61,15 @@ export default function CreateServerDialog({
           <DialogDescription>Создай новый сервер</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-2">
-          <p className="text-sm font-medium">Создать сервер</p>
+        <div className={styles.body}>
+          <p className={styles.label}>Создать сервер</p>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Мой сервер"
             disabled={creating}
           />
-          {createError ? (
-            <p className="text-sm text-destructive">{createError}</p>
-          ) : null}
+          {createError ? <p className={styles.error}>{createError}</p> : null}
         </div>
 
         <DialogFooter>

@@ -8,7 +8,7 @@ import { ChannelGroup } from "@/components/navigation/channel-sidebar/ChannelGro
 import { ChannelSidebarAddToolbar } from "@/components/navigation/channel-sidebar/AddChannelToolbar/AddChannelToolbar"
 import { ChannelSidebarDialogs } from "@/components/navigation/channel-sidebar/SidebarDialogs/SidebarDialogs"
 import { ChannelSidebarServerHeader } from "@/components/navigation/channel-sidebar/ServerHeader/ServerHeader"
-import CreateChannelDialog from "@/components/server/CreateChannelDialog"
+import CreateChannelDialog from "@/components/server/CreateChannelDialog/CreateChannelDialog"
 import { useChatInboxStore } from "@/hooks/chat/chat-inbox-state"
 import {
   createServerInviteLink,

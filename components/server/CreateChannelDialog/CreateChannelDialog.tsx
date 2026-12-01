@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/Input"
 import { createTextChannel, createVoiceChannel } from "@/lib/api/channels"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import styles from "./CreateChannelDialog.module.css"
 
 type CreateChannelDialogProps = {
   open: boolean
@@ -50,7 +51,7 @@ export default function CreateChannelDialog({
         addChannel(serverId, { id, name: trimmed, kind })
       } else {
         setError(
-          "Канал создан, но API не вернул id. Добавьте канал вручную по id или обновите клиент.",
+          "Канал создан, но API не вернул id. Добавьте канал вручную по id или обновите клиент."
         )
         return
       }
@@ -78,7 +79,7 @@ export default function CreateChannelDialog({
           placeholder="general"
           disabled={loading}
         />
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        {error ? <p className={styles.error}>{error}</p> : null}
         <DialogFooter>
           <Button
             type="button"
