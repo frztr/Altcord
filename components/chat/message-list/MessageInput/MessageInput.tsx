@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
 import { Paperclip, SendHorizonal } from "lucide-react"
+import styles from "./MessageInput.module.css"
 
 type MessageInputProps = {
   onSend: (text: string, files?: File[]) => void | Promise<void>
@@ -64,9 +65,9 @@ export default function MessageInput({
   }
 
   return (
-    <div className="border-t border-border p-3">
+    <div className={styles.root}>
       <form
-        className={`flex flex-nowrap items-center gap-2 rounded-md ${dragActive ? "bg-accent/40" : ""}`}
+        className={`${styles.form} ${dragActive ? styles.formDragActive : ""}`}
         onSubmit={onSubmit}
         onDragEnter={(e) => {
           e.preventDefault()
@@ -86,20 +87,26 @@ export default function MessageInput({
           addFiles(e.dataTransfer.files)
         }}
       >
-        <label className="inline-flex shrink-0">
+        <label className={styles.fileLabel}>
           <input
             ref={fileInputRef}
             type="file"
             multiple
             accept="image/*,audio/*,.pdf,.doc,.docx,.zip,.txt"
-            className="hidden"
+            className={styles.fileInput}
             disabled={disabled}
             onChange={(e) => {
               addFiles(e.target.files)
               e.currentTarget.value = ""
             }}
           />
-          <Button className="p-1.5" type="button" variant="ghost" disabled={disabled} asChild>
+          <Button
+            className={styles.attachButton}
+            type="button"
+            variant="ghost"
+            disabled={disabled}
+            asChild
+          >
             <Paperclip size={44} />
           </Button>
         </label>
@@ -133,12 +140,12 @@ export default function MessageInput({
             files.length > 0 ? "Подпись к файлу (необязательно)…" : placeholder
           }
           disabled={disabled}
-          className="h-10 min-w-0 flex-1"
+          className={styles.textInput}
         />
         <Button
           type="submit"
           size="sm"
-          className="shrink-0 px-3"
+          className={styles.sendButton}
           disabled={disabled || (!value.trim() && files.length === 0)}
         >
           Отправить
@@ -146,12 +153,9 @@ export default function MessageInput({
         </Button>
       </form>
       {files.length > 0 ? (
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <div className={styles.filesBar}>
           {files.map((file, idx) => (
-            <span
-              key={`${file.name}-${idx}`}
-              className="rounded bg-muted px-2 py-1"
-            >
+            <span key={`${file.name}-${idx}`} className={styles.fileChip}>
               {file.name}
             </span>
           ))}

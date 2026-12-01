@@ -2,6 +2,7 @@
 
 import { Plyr } from "plyr-react"
 import { memo, useMemo } from "react"
+import styles from "./AudioAttachmentPlayer.module.css"
 
 type AudioAttachmentPlayerProps = {
   src: string
@@ -25,7 +26,7 @@ export const AudioAttachmentPlayer = memo(function AudioAttachmentPlayer({
   )
 
   return (
-    <div className="max-w-lg">
+    <div className={styles.wrapper}>
       <Plyr source={source} options={options} />
     </div>
   )

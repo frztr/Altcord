@@ -1,16 +1,20 @@
 import Image from "next/image"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { MessageActionsMenu } from "./message-list/MessageActionsMenu"
-import { MessageContent } from "./message-list/MessageContent"
-import type { UiMessage } from "./message-list/types"
-export type { UiMessage } from "./message-list/types"
+import { MessageActionsMenu } from "../MessageActionsMenu/MessageActionsMenu"
+import { MessageContent } from "../MessageContent/MessageContent"
+import styles from "./MessageList.module.css"
+import type { UiMessage } from "../types"
+export type { UiMessage } from "../types"
 
 type MessageListProps = {
   messages: UiMessage[]
   onForward?: (message: UiMessage) => void
   onReply?: (message: UiMessage) => void
   onDelete?: (message: UiMessage) => void
-  onReachTop?: (meta: { prevScrollHeight: number; prevScrollTop: number }) => void
+  onReachTop?: (meta: {
+    prevScrollHeight: number
+    prevScrollTop: number
+  }) => void
   onContainerReady?: (el: HTMLDivElement | null) => void
   restoreScrollDelta?: number | null
   autoScrollToBottom?: boolean
@@ -20,7 +24,9 @@ const FLOW_BREAK_MS = 30 * 60 * 1000
 const AT_BOTTOM_THRESHOLD_PX = 2
 
 function isAtBottom(el: HTMLDivElement): boolean {
-  return el.scrollHeight - el.scrollTop - el.clientHeight <= AT_BOTTOM_THRESHOLD_PX
+  return (
+    el.scrollHeight - el.scrollTop - el.clientHeight <= AT_BOTTOM_THRESHOLD_PX
+  )
 }
 
 function scrollToBottom(el: HTMLDivElement): void {
@@ -56,7 +62,7 @@ export default function MessageList({
         const hasText = message.text.trim().length > 0
         return hasAttachments || hasText || message.kind !== "text"
       }),
-    [messages],
+    [messages]
   )
 
   useEffect(() => {
@@ -121,18 +127,27 @@ export default function MessageList({
   const scrollToMessage = useCallback((targetId: string) => {
     const el = containerRef.current
     if (!el) return
-    const target = el.querySelector<HTMLElement>(`[data-message-id="${targetId}"]`)
+    const target = el.querySelector<HTMLElement>(
+      `[data-message-id="${targetId}"]`
+    )
     if (!target) return
     target.scrollIntoView({ behavior: "smooth", block: "center" })
     setHighlightedId(targetId)
-    window.setTimeout(() => setHighlightedId((prev) => (prev === targetId ? null : prev)), 1600)
+    window.setTimeout(
+      () => setHighlightedId((prev) => (prev === targetId ? null : prev)),
+      1600
+    )
   }, [])
 
   return (
-    <div ref={containerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto p-2">
-      <div className="min-h-full flex flex-col justify-end">
+    <div
+      ref={containerRef}
+      onScroll={handleScroll}
+      className={styles.container}
+    >
+      <div className={styles.inner}>
         {orderedMessages.length === 0 ? (
-          <p className="pb-6 text-center text-sm text-muted-foreground">Нет сообщений</p>
+          <p className={styles.empty}>Нет сообщений</p>
         ) : null}
         {orderedMessages.map((message, index) => {
           const prev = index > 0 ? orderedMessages[index - 1] : null
@@ -140,7 +155,9 @@ export default function MessageList({
           const currentMs = parseSentAtMs(message)
           const isSameAuthor = !!prev && prev.author === message.author
           const isWithinFlowWindow =
-            prevMs !== null && currentMs !== null && currentMs - prevMs <= FLOW_BREAK_MS
+            prevMs !== null &&
+            currentMs !== null &&
+            currentMs - prevMs <= FLOW_BREAK_MS
           const isFlowContinuation = isSameAuthor && isWithinFlowWindow
           const showAuthorHeader = !isFlowContinuation
 
@@ -148,16 +165,14 @@ export default function MessageList({
             <div key={`${message.id}-${index}`}>
               <article
                 data-message-id={message.id}
-                className={`group relative flex gap-3 rounded-md px-3 ${showAuthorHeader ? "py-2" : "py-1"
-                  } hover:bg-accent/30 ${highlightedId === message.id ? "ring-1 ring-primary/50 bg-accent/40" : ""
-                  }`}
+                className={`${styles.article} ${showAuthorHeader ? styles.articleWithHeader : styles.articleContinuation} ${highlightedId === message.id ? styles.articleHighlighted : ""}`}
               >
                 {showAuthorHeader ? (
-                  <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
+                  <div className={styles.avatar}>
                     {message.author.slice(0, 2).toUpperCase()}
                   </div>
                 ) : (
-                  <div className="size-9 shrink-0" />
+                  <div className={styles.avatarSpacer} />
                 )}
 
                 <MessageContent
@@ -180,12 +195,12 @@ export default function MessageList({
       </div>
       {previewImageSrc ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/55 p-4 backdrop-blur-md"
+          className={styles.previewOverlay}
           onClick={() => setPreviewImageSrc(null)}
         >
           {previewImageFailed ? (
             <div
-              className="h-[70vh] w-[min(90vw,900px)] rounded-xl"
+              className={styles.previewFallback}
               style={{
                 background:
                   "radial-gradient(circle,rgba(0, 0, 0, 1) 0%, rgba(77, 77, 77, 1) 100%)",
@@ -200,7 +215,7 @@ export default function MessageList({
               height={900}
               unoptimized
               onError={() => setPreviewImageFailed(true)}
-              className="max-h-[90vh] max-w-[90vw] rounded-md object-contain"
+              className={styles.previewImage}
               onClick={(e) => e.stopPropagation()}
             />
           )}

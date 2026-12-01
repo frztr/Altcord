@@ -1,0 +1,58 @@
+.root {
+    border-top: 1px solid var(--border);
+    padding: 0.75rem;
+}
+
+.form {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+}
+
+.formDragActive {
+    background-color: color-mix(in oklab, var(--accent) 40%, transparent);
+}
+
+.fileLabel {
+    display: inline-flex;
+    flex-shrink: 0;
+}
+
+.fileInput {
+    display: none;
+}
+
+.attachButton {
+    padding: 0.375rem;
+}
+
+.textInput {
+    height: 2.5rem;
+    min-width: 0;
+    flex: 1 1 0%;
+}
+
+.sendButton {
+    flex-shrink: 0;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+
+.filesBar {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--muted-foreground);
+}
+
+.fileChip {
+    border-radius: 0.25rem;
+    background-color: var(--muted);
+    padding: 0.25rem 0.5rem;
+}

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import type { ImgHTMLAttributes } from "react"
 
 import type { UiMessage } from "./types"
-import { MessageContent } from "./MessageContent"
+import { MessageContent } from "./MessageContent/MessageContent"
 
 vi.mock("next/image", () => ({
   default: (props: ImgHTMLAttributes<HTMLImageElement>) => {

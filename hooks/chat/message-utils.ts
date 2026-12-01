@@ -1,4 +1,4 @@
-import type { UiMessage } from "@/components/chat/MessageList"
+import type { UiMessage } from "@/components/chat/message-list/MessageList/MessageList"
 import type { ServerMessageHistoryItem } from "@/lib/api/messages"
 
 export function formatTime(d: Date): string {

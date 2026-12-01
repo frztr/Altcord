@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import type { ReachTopMeta, UseConversationMessagesParams } from "@/app/custom/conversation-type"
-import type { UiMessage } from "@/components/chat/MessageList"
+import type { UiMessage } from "@/components/chat/message-list/MessageList/MessageList"
 import { readStoredMessages, writeStoredMessages } from "@/components/main/right-window/message-storage"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useChatMessageCreated } from "@/hooks/realtime/use-chat-message-created"

@@ -4,8 +4,8 @@ import { randomUUID } from "@/lib/random-id"
 
 import { type DragEvent, type ReactNode, useCallback, useEffect, useMemo, useState } from "react"
 
-import MessageInput from "@/components/chat/MessageInput"
-import MessageList, { type UiMessage } from "@/components/chat/MessageList"
+import MessageInput from "@/components/chat/message-list/MessageInput/MessageInput"
+import MessageList, { type UiMessage } from "@/components/chat/message-list/MessageList/MessageList"
 import { readStoredMessages, writeStoredMessages } from "./message-storage"
 import ForwardDialog from "./text-conversation-panel/ForwardDialog"
 import GroupActions from "./text-conversation-panel/GroupActions"

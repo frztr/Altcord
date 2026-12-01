@@ -6,7 +6,8 @@ import {
   SelectValue,
 } from "@/components/ui/Select"
 import { useAuthStore } from "@/hooks/auth/auth-state"
-import type { UiMessage } from "./types"
+import styles from "./MessageActionsMenu.module.css"
+import type { UiMessage } from "../types"
 
 type MessageActionsMenuProps = {
   message: UiMessage
@@ -21,7 +22,7 @@ export function MessageActionsMenu({ message, onForward, onReply, onDelete }: Me
     Boolean(onDelete && message.fromUserId) &&
     message.fromUserId!.trim().toLowerCase() === selfId.trim().toLowerCase()
   return (
-    <div className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100">
+    <div className={styles.wrapper}>
       <Select
         value=""
         onValueChange={(value) => {
@@ -32,7 +33,7 @@ export function MessageActionsMenu({ message, onForward, onReply, onDelete }: Me
       >
         <SelectTrigger
           size="sm"
-          className="h-7 min-w-8 border-transparent bg-transparent px-2 text-muted-foreground shadow-none hover:bg-accent/40 hover:text-foreground [&_svg]:hidden"
+          className={styles.trigger}
         >
           <SelectValue placeholder="..." />
         </SelectTrigger>
