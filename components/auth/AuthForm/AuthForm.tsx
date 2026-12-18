@@ -6,7 +6,6 @@ import { FormEvent, useState } from "react"
 
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
-import { Label } from "@/components/ui/Label"
 
 import type { AuthField } from "@/app/custom/auth-type"
 import styles from "./AuthForm.module.css"
@@ -66,15 +65,24 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <form className={styles["auth-form"]} onSubmit={handleSubmit}>
       {fields.map((field) => {
         const isPasswordField = field.type === "password"
         const isVisible = visiblePasswords[field.name] ?? false
 
         return (
-          <div key={field.name} className={styles.field}>
-            <Label htmlFor={field.name}>{field.label}</Label>
-            <div className={isPasswordField ? styles.passwordRow : undefined}>
+          <div key={field.name} className={styles["auth-form-field-wrapper"]}>
+            <label
+              className={styles["auth-form-field__name"]}
+              htmlFor={field.name}
+            >
+              {field.label}
+            </label>
+            <div
+              className={
+                isPasswordField ? styles["password-field-wrapper"] : undefined
+              }
+            >
               <Input
                 id={field.name}
                 type={isPasswordField && isVisible ? "text" : field.type}
@@ -84,7 +92,7 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
                 onChange={(event) =>
                   handleChange(field.name, event.target.value)
                 }
-                className={styles.input}
+                className={styles["password-field"]}
               />
               {isPasswordField ? (
                 <Button
@@ -102,36 +110,27 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
         )
       })}
 
-      {error ? <p className={styles.error}>{error}</p> : null}
+      {error ? (
+        <p className={styles["auth-form__error-message"]}>{error}</p>
+      ) : null}
 
-      <div className={styles.actions}>
-        <Button
+      <div className={styles["auth-form-actions-wrapper"]}>
+        <button
           type="submit"
-          size="lg"
-          className={styles.submitButton}
+          className={styles["auth-form-submit-button"]}
           disabled={isLoading}
         >
           {isLoading ? loadingText : submitText}
-        </Button>
+        </button>
 
-        <div className={styles.divider}>
-          <div className={styles.dividerLine} aria-hidden>
-            <span className={styles.dividerLineInner} />
-          </div>
-          <div className={styles.dividerLabel}>
-            <span className={styles.dividerLabelInner}>{switchText}</span>
-          </div>
+        <div className={styles["actions-message-wrapper"]}>
+          <span className={styles["actions-message__line"]} />
+          <span className={styles["actions-message__text"]}>{switchText}</span>
         </div>
 
-        <Button
-          type="button"
-          variant="default"
-          size="lg"
-          className={styles.switchButton}
-          asChild
-        >
-          <Link href={switchHref}>{switchLinkText}</Link>
-        </Button>
+        <Link href={switchHref} className={styles["auth-form-switch-button"]}>
+          {switchLinkText}
+        </Link>
       </div>
     </form>
   )
