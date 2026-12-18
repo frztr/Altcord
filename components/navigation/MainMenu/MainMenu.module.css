@@ -1,0 +1,56 @@
+.trigger {
+    height: 2.75rem;
+    width: 2.75rem;
+    cursor: pointer;
+    justify-content: center;
+    border-radius: 0.75rem;
+    border: 0;
+    background-color: transparent;
+    padding: 0;
+    box-shadow: none;
+}
+
+.trigger:hover {
+    background-color: transparent;
+}
+
+.trigger:focus-visible {
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.trigger [data-slot="select-value"] {
+    display: none;
+}
+
+.icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--primary);
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+}
+
+.icon:hover {
+    color: var(--foreground);
+}
+
+.content {
+    min-width: 11rem;
+}
+
+.itemIcon {
+    width: 1rem;
+    height: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    .trigger {
+        background-color: transparent;
+    }
+
+    .trigger:hover {
+        background-color: transparent;
+    }
+}

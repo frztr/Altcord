@@ -1,0 +1,89 @@
+.root {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 0%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 2rem;
+}
+
+.avatarWrap {
+    position: relative;
+}
+
+.avatar {
+    display: flex;
+    width: 5rem;
+    height: 5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: var(--card);
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.connectingDots {
+    position: absolute;
+    bottom: -0.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.header {
+    text-align: center;
+}
+
+.title {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--primary);
+}
+
+.phaseLabel {
+    margin-top: 0.5rem;
+    max-width: 24rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: #b5bac1;
+}
+
+.actions {
+    display: flex;
+    width: 100%;
+    max-width: 24rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.joinButton {
+    border-radius: 9999px;
+    padding-left: 2rem;
+    padding-right: 2rem;
+    color: var(--secondary-foreground);
+}
+
+.joinButton:hover {
+    background-color: var(--popover);
+    color: var(--foreground);
+}
+
+.joinIcon {
+    margin-right: 0.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.hint {
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: color-mix(in oklab, #fbbf24 90%, transparent);
+}

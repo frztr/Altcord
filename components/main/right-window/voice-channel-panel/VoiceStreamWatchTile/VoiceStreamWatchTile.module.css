@@ -1,0 +1,115 @@
+.wrap {
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-shrink: 0;
+    cursor: context-menu;
+}
+
+.tile {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in oklab, #000 25%, transparent);
+    text-align: left;
+    outline: none;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+}
+
+.tile:hover {
+    border-color: color-mix(in oklab, #fff 15%, transparent);
+    filter: brightness(1.05);
+}
+
+.tile:focus-visible {
+    box-shadow: 0 0 0 2px color-mix(in oklab, #fff 25%, transparent);
+}
+
+.tileDense {
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.tileNormal {
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+}
+
+.icon {
+    flex-shrink: 0;
+    color: #dbdee1;
+}
+
+.iconDense {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+.iconNormal {
+    width: 2.75rem;
+    height: 2.75rem;
+}
+
+.label {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+    font-weight: 500;
+    color: var(--foreground);
+}
+
+.labelDense {
+    font-size: 10px;
+    line-height: 1.25;
+}
+
+.labelNormal {
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+@media (min-width: 640px) {
+    .tileDense {
+        gap: 0.25rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .tileNormal {
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+    }
+
+    .iconDense {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .iconNormal {
+        width: 3rem;
+        height: 3rem;
+    }
+
+    .labelDense {
+        font-size: 0.75rem;
+        line-height: 1rem;
+    }
+
+    .labelNormal {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+}
