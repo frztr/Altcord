@@ -6,8 +6,8 @@ import {
   SelectValue,
 } from "@/components/ui/Select"
 import { useAuthStore } from "@/hooks/auth/auth-state"
-import styles from "./MessageActionsMenu.module.css"
 import type { UiMessage } from "../types"
+import styles from "./MessageActionsToggleMenu.module.css"
 
 type MessageActionsMenuProps = {
   message: UiMessage
@@ -16,13 +16,13 @@ type MessageActionsMenuProps = {
   onDelete?: (message: UiMessage) => void
 }
 
-export function MessageActionsMenu({ message, onForward, onReply, onDelete }: MessageActionsMenuProps) {
+export function MessageActionsToggleMenu({ message, onForward, onReply, onDelete }: MessageActionsMenuProps) {
   const selfId = useAuthStore((s) => s.user?.id ?? "")
   const canDelete =
     Boolean(onDelete && message.fromUserId) &&
     message.fromUserId!.trim().toLowerCase() === selfId.trim().toLowerCase()
   return (
-    <div className={styles.wrapper}>
+    <div className={styles["message-actions-toggle-menu-wrapper"]}>
       <Select
         value=""
         onValueChange={(value) => {
@@ -33,13 +33,15 @@ export function MessageActionsMenu({ message, onForward, onReply, onDelete }: Me
       >
         <SelectTrigger
           size="sm"
-          className={styles.trigger}
+          className={styles["message-actions-toggle-menu__show-button"]}
         >
           <SelectValue placeholder="..." />
         </SelectTrigger>
         <SelectContent align="end" position="popper">
           {onReply ? <SelectItem value="reply">Ответить</SelectItem> : null}
-          {onForward ? <SelectItem value="forward">Переслать</SelectItem> : null}
+          {onForward ? (
+            <SelectItem value="forward">Переслать</SelectItem>
+          ) : null}
           {canDelete ? <SelectItem value="delete">Удалить</SelectItem> : null}
         </SelectContent>
       </Select>

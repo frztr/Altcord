@@ -1,12 +1,12 @@
 import Image from "next/image"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { MessageActionsMenu } from "../MessageActionsMenu/MessageActionsMenu"
+import { MessageActionsToggleMenu } from "@/components/chat/message-list/MessageActionsToggleMenu/MessageActionsToggleMenu"
 import { MessageContent } from "../MessageContent/MessageContent"
-import styles from "./MessageList.module.css"
+import styles from "./Chat.module.css"
 import type { UiMessage } from "../types"
 export type { UiMessage } from "../types"
 
-type MessageListProps = {
+type ChatProps = {
   messages: UiMessage[]
   onForward?: (message: UiMessage) => void
   onReply?: (message: UiMessage) => void
@@ -39,7 +39,7 @@ function parseSentAtMs(message: UiMessage): number | null {
   return Number.isNaN(parsed) ? null : parsed
 }
 
-export default function MessageList({
+export default function Chat({
   messages,
   onForward,
   onReply,
@@ -48,7 +48,7 @@ export default function MessageList({
   onContainerReady,
   restoreScrollDelta,
   autoScrollToBottom = true,
-}: MessageListProps) {
+}: ChatProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const atBottomRef = useRef(true)
   const prevAutoScrollRef = useRef(autoScrollToBottom)
@@ -140,14 +140,10 @@ export default function MessageList({
   }, [])
 
   return (
-    <div
-      ref={containerRef}
-      onScroll={handleScroll}
-      className={styles.container}
-    >
-      <div className={styles.inner}>
+    <div ref={containerRef} onScroll={handleScroll} className={styles["chat"]}>
+      <div className={styles["chat-content"]}>
         {orderedMessages.length === 0 ? (
-          <p className={styles.empty}>Нет сообщений</p>
+          <p className={styles["chat-warning--empty"]}>Нет сообщений</p>
         ) : null}
         {orderedMessages.map((message, index) => {
           const prev = index > 0 ? orderedMessages[index - 1] : null
@@ -165,14 +161,14 @@ export default function MessageList({
             <div key={`${message.id}-${index}`}>
               <article
                 data-message-id={message.id}
-                className={`${styles.article} ${showAuthorHeader ? styles.articleWithHeader : styles.articleContinuation} ${highlightedId === message.id ? styles.articleHighlighted : ""}`}
+                className={`${styles["message"]} ${showAuthorHeader ? styles["message--with-header"] : styles["message-continuation"]} ${highlightedId === message.id ? styles["message--highlighted"] : ""}`}
               >
                 {showAuthorHeader ? (
-                  <div className={styles.avatar}>
+                  <div className={styles["message-author-avatar"]}>
                     {message.author.slice(0, 2).toUpperCase()}
                   </div>
                 ) : (
-                  <div className={styles.avatarSpacer} />
+                  <div className={styles["message-author-avatar-space"]} />
                 )}
 
                 <MessageContent
@@ -182,7 +178,7 @@ export default function MessageList({
                   onPreviewImage={handlePreviewImage}
                 />
 
-                <MessageActionsMenu
+                <MessageActionsToggleMenu
                   message={message}
                   onForward={onForward}
                   onReply={onReply}
@@ -195,12 +191,12 @@ export default function MessageList({
       </div>
       {previewImageSrc ? (
         <div
-          className={styles.previewOverlay}
+          className={styles["chat-preview-overlay"]}
           onClick={() => setPreviewImageSrc(null)}
         >
           {previewImageFailed ? (
             <div
-              className={styles.previewFallback}
+              className={styles["chat-preview-fallback"]}
               style={{
                 background:
                   "radial-gradient(circle,rgba(0, 0, 0, 1) 0%, rgba(77, 77, 77, 1) 100%)",
@@ -215,7 +211,7 @@ export default function MessageList({
               height={900}
               unoptimized
               onError={() => setPreviewImageFailed(true)}
-              className={styles.previewImage}
+              className={styles["chat-preview-image"]}
               onClick={(e) => e.stopPropagation()}
             />
           )}

@@ -1,15 +1,15 @@
-import Image from "next/image"
 import { useState } from "react"
-import { isAudioAttachmentUrl } from "@/lib/chat/attachment-utils"
-import { AudioAttachmentPlayer } from "../AudioAttachmentPlayer/AudioAttachmentPlayer"
-import { Button } from "@/components/ui/Button"
-import { joinServerByLink } from "@/lib/api/servers"
-import { notifyError, notifySuccess } from "@/lib/notify"
+import Image from "next/image"
 import { useNavStore } from "@/hooks/nav/nav-state"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import { isAudioAttachmentUrl } from "@/lib/chat/attachment-utils"
+import { Button } from "@/components/ui/Button"
+import { joinServerByLink } from "@/lib/api/servers"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
-import styles from "./MessageContent.module.css"
+import { notifyError, notifySuccess } from "@/lib/notify"
+import { AudioAttachmentPlayer } from "../AudioAttachmentPlayer/AudioAttachmentPlayer"
 import type { UiMessage } from "../types"
+import styles from "./MessageContent.module.css"
 
 type MessageContentProps = {
   message: UiMessage
@@ -69,44 +69,43 @@ export function MessageContent({
   })()
 
   return (
-    <div className={styles.root}>
+    <div className={styles["message-wrapper"]}>
       {showAuthorHeader ? (
-        <div className={styles.authorHeader}>
-          <span className={styles.authorName}>{message.author}</span>
-          <span className={styles.timestamp} title={timestampTitle}>
+        <div className={styles["message-header"]}>
+          <span className={styles["message__author"]}>{message.author}</span>
+          <span className={styles["message__timestamp"]} title={timestampTitle}>
             {message.time}
           </span>
           {message.edited ? (
-            <span className={styles.edited}>(изменено)</span>
+            <span className={styles["message--edited"]}>(изменено)</span>
           ) : null}
         </div>
       ) : null}
       {message.forwarded ? (
-        <div className={styles.forwarded}>
-          переслано от {message.forwardedFromAuthor ?? "неизвестный пользователь"}
+        <div className={styles["message--forwarded"]}>
+          переслано от{" "}
+          {message.forwardedFromAuthor ?? "неизвестный пользователь"}
         </div>
       ) : null}
-      <div className={styles.body}>
+      <div className={styles["message-body"]}>
         {message.replyToId ? (
           <button
             type="button"
-            className={styles.replyButton}
+            className={styles["message-reply-button"]}
             onClick={() => scrollToMessage(message.replyToId!)}
           >
-              <span className={styles.replyTitle}>
-                Ответ на {message.replyToAuthor ?? "сообщение"}
-              </span>
-            <span className={styles.replyText}>
-                {message.replyToText ?? "Перейти к сообщению"}
-              </span>
+            <span className={styles["message-reply-button__title"]}>
+              Ответ на {message.replyToAuthor ?? "сообщение"}
+            </span>
+            <span className={styles["message-reply-button__text"]}>
+              {message.replyToText ?? "Перейти к сообщению"}
+            </span>
           </button>
         ) : null}
         {message.kind === "image" && (message.attachments?.length ?? 0) > 0 ? (
-          <div className={styles.attachments}>
+          <div className={styles["message-attachmens-wrapper"]}>
             {message.text ? (
-              <p className={styles.text}>
-                {message.text}
-              </p>
+              <p className={styles["message-text"]}>{message.text}</p>
             ) : null}
             {message.attachments?.map((attachment, idx) => (
               <ImageAttachment
@@ -116,12 +115,11 @@ export function MessageContent({
               />
             ))}
           </div>
-        ) : message.kind === "audio" && (message.attachments?.length ?? 0) > 0 ? (
-          <div className={styles.attachments}>
+        ) : message.kind === "audio" &&
+          (message.attachments?.length ?? 0) > 0 ? (
+          <div className={styles["message-attachmens-wrapper"]}>
             {message.text ? (
-              <p className={styles.text}>
-                {message.text}
-              </p>
+              <p className={styles["message-text"]}>{message.text}</p>
             ) : null}
             {message.attachments?.map((attachment, idx) => (
               <AudioAttachmentPlayer
@@ -130,15 +128,15 @@ export function MessageContent({
               />
             ))}
           </div>
-        ) : message.kind === "file" && (message.attachments?.length ?? 0) > 0 ? (
-          <div className={styles.fileAttachments}>
+        ) : message.kind === "file" &&
+          (message.attachments?.length ?? 0) > 0 ? (
+          <div className={styles["message-file-attachments-wrapper"]}>
             {message.text ? (
-              <p className={styles.text}>
-                {message.text}
-              </p>
+              <p className={styles["message-text"]}>{message.text}</p>
             ) : null}
             {message.attachments?.map((attachment, idx) =>
-              attachment.type === "audio" || isAudioAttachmentUrl(attachment.src) ? (
+              attachment.type === "audio" ||
+              isAudioAttachmentUrl(attachment.src) ? (
                 <AudioAttachmentPlayer
                   key={`${message.id}-file-audio-${idx}`}
                   src={attachment.src}
@@ -149,32 +147,30 @@ export function MessageContent({
                   href={attachment.src}
                   target="_blank"
                   rel="noreferrer"
-                  className={styles.fileLink}
+                  className={styles["message-file-link"]}
                 >
                   Файл ({Math.max(1, Math.round(attachment.size / 1024))} KB)
                 </a>
-              ),
+              )
             )}
           </div>
-        ) : (
-          hasInviteCard ? (
-            <div className={styles.inviteCard}>
-              <p className={styles.inviteText}>Вас пригласили на сервер «{invite?.serverName}»</p>
-              <Button
-                type="button"
-                size="sm"
-                className={styles.inviteButton}
-                disabled={joiningInvite}
-                onClick={() => void acceptInvite()}
-              >
-                {joiningInvite ? "Подключение..." : "Принять приглашение"}
-              </Button>
-            </div>
-          ) : (
-            <p className={styles.text}>
-              {message.text}
+        ) : hasInviteCard ? (
+          <div className={styles["invite-wrapper"]}>
+            <p className={styles["invite-text"]}>
+              Вас пригласили на сервер «{invite?.serverName}»
             </p>
-          )
+            <Button
+              type="button"
+              size="sm"
+              className={styles["accept-invite-button"]}
+              disabled={joiningInvite}
+              onClick={() => void acceptInvite()}
+            >
+              {joiningInvite ? "Подключение..." : "Принять приглашение"}
+            </Button>
+          </div>
+        ) : (
+          <p className={styles["message-text"]}>{message.text}</p>
         )}
       </div>
     </div>
@@ -193,7 +189,11 @@ function ImageAttachment({
   return (
     <button
       type="button"
-      className={failed ? styles.imageButtonFailed : styles.imageButton}
+      className={
+        failed
+          ? styles["image-attachment--unavailable"]
+          : styles["image-attachment"]
+      }
       onClick={() => {
         if (!failed) onPreviewImage(src)
       }}
@@ -201,7 +201,7 @@ function ImageAttachment({
     >
       {failed ? (
         <div
-          className={styles.imageFallback}
+          className={styles["image-attachment-fallback"]}
           style={{
             background:
               "radial-gradient(circle,rgba(0, 0, 0, 0.35) 0%, rgba(77, 77, 77, 0.28) 100%)",
@@ -215,7 +215,7 @@ function ImageAttachment({
           height={720}
           unoptimized
           onError={() => setFailed(true)}
-          className={styles.image}
+          className={styles["image-attachment__image"]}
         />
       )}
     </button>

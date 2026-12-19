@@ -1,18 +1,16 @@
-.wrapper {
+.message-actions-toggle-menu-wrapper {
     position: absolute;
     top: 0.5rem;
     right: 0.5rem;
     opacity: 0;
-    transition-property: opacity;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
+    transition: var(--transition-400);
 }
 
-.wrapper:hover {
+.message-actions-toggle-menu-wrapper:hover {
     opacity: 1;
 }
 
-.trigger {
+.message-actions-toggle-menu__show-button {
     height: 1.75rem;
     min-width: 2rem;
     border-color: transparent;
@@ -23,11 +21,11 @@
     box-shadow: none;
 }
 
-.trigger:hover {
+.message-actions-toggle-menu__show-button:hover {
     background-color: color-mix(in oklab, var(--accent) 40%, transparent);
     color: var(--foreground);
 }
 
-.trigger svg {
+.message-actions-toggle-menu__show-button svg {
     display: none;
 }

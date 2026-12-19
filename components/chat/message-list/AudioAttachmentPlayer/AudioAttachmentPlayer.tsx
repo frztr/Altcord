@@ -26,7 +26,7 @@ export const AudioAttachmentPlayer = memo(function AudioAttachmentPlayer({
   )
 
   return (
-    <div className={styles.wrapper}>
+    <div className={styles["audio-attachment-wrapper"]}>
       <Plyr source={source} options={options} />
     </div>
   )

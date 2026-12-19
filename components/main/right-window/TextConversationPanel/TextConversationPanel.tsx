@@ -12,9 +12,9 @@ import {
 } from "react"
 
 import MessageInput from "@/components/chat/message-list/MessageInput/MessageInput"
-import MessageList, {
+import Chat, {
   type UiMessage,
-} from "@/components/chat/message-list/MessageList/MessageList"
+} from "@/components/chat/message-list/Chat/Chat"
 import { readStoredMessages, writeStoredMessages } from "../message-storage"
 import ForwardDialog from "../text-conversation-panel/ForwardDialog/ForwardDialog"
 import GroupActions from "../text-conversation-panel/GroupActions/GroupActions"
@@ -324,7 +324,7 @@ export default function TextConversationPanel({
         )}
       >
         <div className={styles.mainColumn}>
-          <MessageList
+          <Chat
             key={channelId}
             messages={visibleMessages}
             onReply={(m) => void handleReply(m)}

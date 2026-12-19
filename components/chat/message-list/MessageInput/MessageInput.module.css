@@ -1,46 +1,55 @@
-.root {
-    border-top: 1px solid var(--border);
-    padding: 0.75rem;
-}
-
-.form {
+.message-input-wrapper {
     display: flex;
+    flex-direction: column;
     flex-wrap: nowrap;
-    align-items: center;
     gap: 0.5rem;
     border-radius: 0.375rem;
+    border-top: 1px solid var(--border);
+    padding: 0.75rem;
+    align-items: start;
 }
 
-.formDragActive {
+.message-input {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.message-input-wrapper--drag-active {
     background-color: color-mix(in oklab, var(--accent) 40%, transparent);
 }
 
-.fileLabel {
+.message-input-attachment-button-wrapper {
     display: inline-flex;
     flex-shrink: 0;
 }
 
-.fileInput {
+.message-input-file-input {
     display: none;
 }
 
-.attachButton {
+.message-input-attachment-button {
     padding: 0.375rem;
+    height: 100%;
 }
 
-.textInput {
+.message-input-text-input {
     height: 2.5rem;
     min-width: 0;
     flex: 1 1 0%;
 }
 
-.sendButton {
+.message-input-send-button {
     flex-shrink: 0;
     padding-left: 0.75rem;
     padding-right: 0.75rem;
+    height: 100%;
+    font-size: 1rem;
 }
 
-.filesBar {
+.files-wrapper {
     margin-top: 0.5rem;
     display: flex;
     flex-wrap: wrap;
@@ -51,8 +60,12 @@
     color: var(--muted-foreground);
 }
 
-.fileChip {
+.file {
     border-radius: 0.25rem;
     background-color: var(--muted);
     padding: 0.25rem 0.5rem;
+}
+
+.message-input-footer {
+    display: flex;
 }

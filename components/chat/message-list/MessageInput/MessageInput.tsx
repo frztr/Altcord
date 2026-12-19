@@ -1,10 +1,9 @@
 "use client"
 
 import { FormEvent, useEffect, useRef, useState } from "react"
-
+import { Paperclip, SendHorizonal } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
-import { Paperclip, SendHorizonal } from "lucide-react"
 import styles from "./MessageInput.module.css"
 
 type MessageInputProps = {
@@ -65,35 +64,35 @@ export default function MessageInput({
   }
 
   return (
-    <div className={styles.root}>
-      <form
-        className={`${styles.form} ${dragActive ? styles.formDragActive : ""}`}
-        onSubmit={onSubmit}
-        onDragEnter={(e) => {
-          e.preventDefault()
-          setDragActive(true)
-        }}
-        onDragOver={(e) => {
-          e.preventDefault()
-          setDragActive(true)
-        }}
-        onDragLeave={(e) => {
-          e.preventDefault()
-          setDragActive(false)
-        }}
-        onDrop={(e) => {
-          e.preventDefault()
-          setDragActive(false)
-          addFiles(e.dataTransfer.files)
-        }}
-      >
-        <label className={styles.fileLabel}>
+    <form
+      className={`${styles["message-input-wrapper"]} ${dragActive ? styles["message-input-wrapper--drag-active"] : ""}`}
+      onSubmit={onSubmit}
+      onDragEnter={(e) => {
+        e.preventDefault()
+        setDragActive(true)
+      }}
+      onDragOver={(e) => {
+        e.preventDefault()
+        setDragActive(true)
+      }}
+      onDragLeave={(e) => {
+        e.preventDefault()
+        setDragActive(false)
+      }}
+      onDrop={(e) => {
+        e.preventDefault()
+        setDragActive(false)
+        addFiles(e.dataTransfer.files)
+      }}
+    >
+      <div className={styles["message-input"]}>
+        <label className={styles["message-input-attachment-button-wrapper"]}>
           <input
             ref={fileInputRef}
             type="file"
             multiple
             accept="image/*,audio/*,.pdf,.doc,.docx,.zip,.txt"
-            className={styles.fileInput}
+            className={styles["message-input-file-input"]}
             disabled={disabled}
             onChange={(e) => {
               addFiles(e.target.files)
@@ -101,13 +100,13 @@ export default function MessageInput({
             }}
           />
           <Button
-            className={styles.attachButton}
+            className={styles["message-input-attachment-button"]}
             type="button"
             variant="ghost"
             disabled={disabled}
             asChild
           >
-            <Paperclip size={44} />
+            <Paperclip size={36} />
           </Button>
         </label>
         <Input
@@ -140,39 +139,41 @@ export default function MessageInput({
             files.length > 0 ? "Подпись к файлу (необязательно)…" : placeholder
           }
           disabled={disabled}
-          className={styles.textInput}
+          className={styles["message-input-text-input"]}
         />
         <Button
           type="submit"
           size="sm"
-          className={styles.sendButton}
+          className={styles["message-input-send-button"]}
           disabled={disabled || (!value.trim() && files.length === 0)}
         >
           Отправить
           <SendHorizonal size="4" />
         </Button>
-      </form>
-      {files.length > 0 ? (
-        <div className={styles.filesBar}>
-          {files.map((file, idx) => (
-            <span key={`${file.name}-${idx}`} className={styles.fileChip}>
-              {file.name}
-            </span>
-          ))}
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost"
-            disabled={disabled}
-            onClick={() => {
-              setFiles([])
-              if (fileInputRef.current) fileInputRef.current.value = ""
-            }}
-          >
-            Очистить
-          </Button>
-        </div>
-      ) : null}
-    </div>
+      </div>
+      <div className={styles["message-input-footer"]}>
+        {files.length > 0 ? (
+          <div className={styles["files-wrapper"]}>
+            {files.map((file, idx) => (
+              <span key={`${file.name}-${idx}`} className={styles["file"]}>
+                {file.name}
+              </span>
+            ))}
+            <Button
+              type="button"
+              size="xs"
+              variant="ghost"
+              disabled={disabled}
+              onClick={() => {
+                setFiles([])
+                if (fileInputRef.current) fileInputRef.current.value = ""
+              }}
+            >
+              Очистить
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    </form>
   )
 }
