@@ -3,7 +3,7 @@
 import { Hash, Mic } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
-import UserPresenceBar from "@/components/layout/UserPresenceBar/UserPresenceBar"
+import UserPanel from "@/components/layout/UserPanel/UserPanel"
 import { ChannelGroup } from "@/components/navigation/channel-sidebar/ChannelGroup/ChannelGroup"
 import { ChannelSidebarAddToolbar } from "@/components/navigation/channel-sidebar/AddChannelToolbar/AddChannelToolbar"
 import { ChannelSidebarDialogs } from "@/components/navigation/channel-sidebar/SidebarDialogs/SidebarDialogs"
@@ -252,7 +252,7 @@ export default function ChannelSidebar({
         />
       </div>
 
-      <UserPresenceBar username={username} />
+      <UserPanel username={username} />
 
       <CreateChannelDialog
         open={textOpen}

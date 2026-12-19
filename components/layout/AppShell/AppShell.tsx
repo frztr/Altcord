@@ -67,18 +67,20 @@ export default function AppShell() {
   ])
 
   return (
-    <div className={styles.root}>
+    <div className={styles["application-root"]}>
       <UserDataBootstrap />
       <ClientRecoveryBootstrap />
       <ChatRealtimeBridge />
       <ChatAlertsOverlay />
       <VoiceSessionProvider>
-        <div className={`${currentMobilePane === "left" ? styles.paneVisible : styles.paneHidden} ${styles.leftPane}`}>
+        <div
+          className={`${currentMobilePane === "left" ? styles["panel--visible"] : styles["panel--hidden"]} ${styles["left-panel"]}`}
+        >
           <LeftWindow />
         </div>
 
         <div
-          className={`${currentMobilePane === "right" ? styles.paneVisible : styles.paneHidden} ${styles.rightPane}`}
+          className={`${currentMobilePane === "right" ? styles["panel--visible"] : styles["panel--hidden"]} ${styles["right-panel"]}`}
         >
           <RightWindow onMobileBack={() => setMobilePane("left")} />
         </div>

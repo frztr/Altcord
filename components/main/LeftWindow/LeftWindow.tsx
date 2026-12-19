@@ -1,10 +1,8 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { useRouter } from "next/navigation"
 
-import UserPresenceBar from "@/components/layout/UserPresenceBar/UserPresenceBar"
-import MainMenu from "@/components/navigation/MainMenu/MainMenu"
+import UserPanel from "@/components/layout/UserPanel/UserPanel"
 import ChannelSidebar from "@/components/navigation/ChannelSidebar/ChannelSidebar"
 import NewChatsFriends from "@/components/navigation/NewChatsFriends/NewChatsFriends"
 import ServerRail from "@/components/navigation/ServerRail/ServerRail"
@@ -165,7 +163,7 @@ function AllChatsPanel({ username }: { username: string }) {
       <div className={styles.allChatsScroll}>
         <NewChatsFriends />
       </div>
-      <UserPresenceBar username={username} />
+      <UserPanel username={username} />
     </div>
   )
 }

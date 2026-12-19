@@ -1,4 +1,4 @@
-.root {
+.application-root {
     position: relative;
     display: flex;
     min-height: 100svh;
@@ -9,19 +9,19 @@
     width: 100%;
 }
 
-.paneVisible {
+.panel--visible {
     display: flex;
 }
 
-.paneHidden {
+.panel--hidden {
     display: none;
 }
 
-.leftPane {
+.left-panel {
     width: 100%;
 }
 
-.rightPane {
+.right-panel {
     min-height: 0;
     min-width: 0;
     width: 100%;
@@ -29,11 +29,11 @@
 }
 
 @media (min-width: 640px) {
-    .paneHidden {
+    .panel--hidden {
         display: flex;
     }
 
-    .leftPane {
+    .left-panel {
         width: auto;
     }
 }
