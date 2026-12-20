@@ -11,9 +11,9 @@ import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { readStoredMessages } from "@/components/main/right-window/message-storage"
 import { Users, MessageSquare } from "lucide-react"
 import NewChatDialog from "../NewChatDialog/NewChatDialog"
-import type { SidebarItem } from "../SidebarList/SidebarList"
 import ChatsPanel from "../new-chats-friends/ChatsPanel/ChatsPanel"
 import styles from "./NewChatsFriends.module.css"
+import { SidebarItem } from "@/app/custom/nav-type"
 
 export default function NewChatsFriends() {
   const [isNewChatOpen, setIsNewChatOpen] = useState(false)
