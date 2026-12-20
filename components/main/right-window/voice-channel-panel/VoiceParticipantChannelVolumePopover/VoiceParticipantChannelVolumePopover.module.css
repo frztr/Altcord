@@ -1,4 +1,4 @@
-.panel {
+.voice-client-volume-panel {
     position: fixed;
     z-index: 300;
     min-width: 220px;
@@ -11,7 +11,7 @@
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
 }
 
-.name {
+.voice-client-volume-panel__username {
     margin-bottom: 0.75rem;
     overflow: hidden;
     text-overflow: ellipsis;

@@ -17,24 +17,28 @@ export default function ServerMembersPanel({
     const initials = (m.name || "??").slice(0, 2).toUpperCase()
 
     return (
-      <div key={m.id} className={styles.row}>
-        <div className={styles.avatar}>{initials}</div>
-        <div className={styles.content}>
-          <span className={styles.name}>{m.name}</span>
+      <div key={m.id} className={styles["server-member-card"]}>
+        <div className={styles["server-member-card__avatar"]}>{initials}</div>
+        <div className={styles["server-member-card-content"]}>
+          <span className={styles["server-member__username"]}>{m.name}</span>
         </div>
       </div>
     )
   }
 
   return (
-    <div className={styles.root}>
-      <h3 className={styles.title}>{title}</h3>
+    <div className={styles["server-members-panel"]}>
+      <h3 className={styles["server-title"]}>{title}</h3>
       {members.length === 0 ? (
-        <p className={styles.empty}>Нет участников</p>
+        <p className={styles["server-members-list-empty-message"]}>
+          Нет участников
+        </p>
       ) : null}
-      <ul className={styles.list}>{online.map(renderRow)}</ul>
+      <ul className={styles["server-members-list"]}>{online.map(renderRow)}</ul>
       {offline.length > 0 && (
-        <ul className={styles.list}>{offline.map(renderRow)}</ul>
+        <ul className={styles["server-members-list"]}>
+          {offline.map(renderRow)}
+        </ul>
       )}
     </div>
   )

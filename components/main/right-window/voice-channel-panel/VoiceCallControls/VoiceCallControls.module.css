@@ -1,108 +1,66 @@
-.root {
+.voice-call-controls-container-wrapper{
     display: flex;
-    flex-shrink: 0;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    background-color: transparent;
+    padding: 0.5rem;
 }
 
-.rootCompact {
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-}
-
-.rootRegular {
+.voice-call-controls-container {
+    display: flex;
     gap: 0.75rem;
-    padding: 0.75rem 1rem;
+    background-color: var(--card-400);
+    padding: 0.5rem;
+    border-radius: 0.75rem;
 }
 
-.button {
+.voice-call-control-button {
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 9999px;
+    border-radius: 0.75rem;
     transition: background-color 150ms, color 150ms;
-}
-
-.buttonCompact {
-    width: 2.5rem;
-    height: 2.5rem;
-}
-
-.buttonRegular {
-    width: 3.5rem;
-    height: 3.5rem;
-}
-
-.buttonIdle {
-    background-color: var(--card);
+    width: 3.25rem;
+    height: 3.25rem;
+    background-color: var(--card-300);
     color: var(--foreground);
 }
 
-.buttonIdle:hover {
+.voice-call-control-button:hover {
     background-color: var(--accent);
 }
 
-.buttonDanger {
+.voice-call-control-button--danger {
     background-color: #ed4245;
     color: #fff;
 }
 
-.buttonDanger:hover {
+.voice-call-control-button--danger:hover {
     background-color: #c03537;
 }
 
-.buttonActive {
+.screen-share-active {
     background-color: #23a559;
     color: #fff;
 }
 
-.buttonActive:hover {
+.screen-share-active:hover {
     background-color: #1e8f4d;
 }
 
-.buttonLeave {
+.voice-call-leave-button {
     background-color: #ed4245;
     color: #fff;
 }
 
-.buttonLeave:hover {
+.voice-call-leave-button:hover {
     background-color: #c03537;
 }
 
-.buttonLeave:disabled {
+.voice-call-leave-button:disabled {
     opacity: 0.5;
 }
 
-.iconCompact {
-    width: 1rem;
-    height: 1rem;
-}
-
-.iconRegular {
+.voice-call-control-button__icon {
     width: 1.5rem;
     height: 1.5rem;
-}
-
-@media (min-width: 640px) {
-    .rootCompact {
-        gap: 0.625rem;
-        padding-top: 0.625rem;
-        padding-bottom: 0.625rem;
-    }
-
-    .rootRegular {
-        gap: 1rem;
-    }
-
-    .buttonCompact {
-        width: 2.75rem;
-        height: 2.75rem;
-    }
-
-    .iconCompact {
-        width: 18px;
-        height: 18px;
-    }
 }

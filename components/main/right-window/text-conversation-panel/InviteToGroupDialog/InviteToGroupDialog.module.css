@@ -1,12 +1,12 @@
-.trigger {
+.user-select-trigger {
     width: 100%;
 }
 
-.content {
+.user-select-content {
     min-width: 11rem;
 }
 
-.empty {
+.user-select-list-empty-message {
     font-size: 0.75rem;
     line-height: 1rem;
     color: var(--muted-foreground);

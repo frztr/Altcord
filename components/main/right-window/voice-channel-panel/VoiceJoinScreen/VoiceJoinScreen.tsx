@@ -4,8 +4,8 @@ import { useCallback, useState } from "react"
 
 import { Button } from "@/components/ui/Button"
 import { PhoneCall } from "lucide-react"
-import { ConnectingDots } from "../ConnectingDots/ConnectingDots"
-import styles from "./VoicePrejoinScreen.module.css"
+import { VoiceConnectLoading } from "@/components/main/right-window/voice-channel-panel/VoiceConnectLoading/VoiceConnectLoading"
+import styles from "./VoiceJoinScreen.module.css"
 
 const MIC_HINT = "Проверьте разрешения сайта для микрофона."
 
@@ -19,7 +19,7 @@ type VoicePrejoinScreenProps = {
   onJoin: () => void | Promise<void>
 }
 
-export function VoicePrejoinScreen({
+export function VoiceJoinScreen({
   initials,
   channelTitle,
   phaseLabel,
@@ -55,32 +55,38 @@ export function VoicePrejoinScreen({
   }, [clientId, onJoin])
 
   return (
-    <div className={styles.root}>
-      <div className={styles.avatarWrap}>
-        <div className={styles.avatar}>{initials}</div>
+    <div className={styles["voice-join-screen"]}>
+      <div className={styles["user-avatar-wrap"]}>
+        <div className={styles["user-avatar"]}>{initials}</div>
         {showConnectingDots ? (
-          <div className={styles.connectingDots}>
-            <ConnectingDots />
+          <div className={styles["voice-chat-connecting-loading-wrapper"]}>
+            <VoiceConnectLoading />
           </div>
         ) : null}
       </div>
-      <div className={styles.header}>
-        <h2 className={styles.title}>{channelTitle}</h2>
-        {phaseLabel ? <p className={styles.phaseLabel}>{phaseLabel}</p> : null}
+      <div className={styles["voice-join-info"]}>
+        <h2 className={styles["voice-join-info__title"]}>{channelTitle}</h2>
+        {phaseLabel ? (
+          <p className={styles["connecting-status"]}>{phaseLabel}</p>
+        ) : null}
       </div>
-      <div className={styles.actions}>
+      <div className={styles["voice-join-screen-controls"]}>
         <Button
           type="button"
           variant="secondary"
           size="lg"
-          className={styles.joinButton}
+          className={styles["voice-join-screen-join-button"]}
           disabled={busy}
           onClick={() => void handleJoinClick()}
         >
-          <PhoneCall className={styles.joinIcon} />
+          <PhoneCall
+            className={styles["voice-join-screen-join-button__icon"]}
+          />
           {busy ? "Подключение…" : "Подключиться к голосу"}
         </Button>
-        {joinHint ? <p className={styles.hint}>{joinHint}</p> : null}
+        {joinHint ? (
+          <p className={styles["voice-join-screen-join-hint"]}>{joinHint}</p>
+        ) : null}
       </div>
     </div>
   )

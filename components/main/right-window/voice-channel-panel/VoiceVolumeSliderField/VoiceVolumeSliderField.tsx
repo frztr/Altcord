@@ -21,14 +21,18 @@ export function VoiceVolumeSliderField({
   const volVar = `${pct}%` as const
 
   return (
-    <div className={cn(styles.root, className)}>
+    <div className={cn(styles["voice-volume-popup-content"], className)}>
       {showHeader ? (
-        <div className={styles.header}>
-          <span className={styles.headerLabel}>Громкость</span>
-          <span className={styles.headerValue}>{pct}%</span>
+        <div className={styles["voice-volume-popup-header"]}>
+          <span className={styles["voice-volume-popup-header__title"]}>
+            Громкость
+          </span>
+          <span className={styles["voice-volume-popup-header__volume-level"]}>
+            {pct}%
+          </span>
         </div>
       ) : null}
-      <div className={styles.sliderWrap}>
+      <div className={styles["volume-track-wrapper"]}>
         <input
           type="range"
           min={0}
@@ -39,7 +43,7 @@ export function VoiceVolumeSliderField({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={pct}
-          className={cn(styles.slider)}
+          className={cn(styles["volume-track"])}
           style={{ "--vol": volVar } as CSSProperties}
         />
       </div>

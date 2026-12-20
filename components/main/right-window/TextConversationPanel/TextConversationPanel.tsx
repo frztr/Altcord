@@ -15,12 +15,6 @@ import MessageInput from "@/components/chat/message-list/MessageInput/MessageInp
 import Chat, {
   type UiMessage,
 } from "@/components/chat/message-list/Chat/Chat"
-import { readStoredMessages, writeStoredMessages } from "../message-storage"
-import ForwardDialog from "../text-conversation-panel/ForwardDialog/ForwardDialog"
-import GroupActions from "../text-conversation-panel/GroupActions/GroupActions"
-import InviteToGroupDialog from "../text-conversation-panel/InviteToGroupDialog/InviteToGroupDialog"
-import LeaveGroupDialog from "../text-conversation-panel/LeaveGroupDialog"
-import UploadOverlay from "../text-conversation-panel/UploadOverlay/UploadOverlay"
 import { useConversationMessages } from "@/hooks/chat/use-conversation-messages"
 import { useForwardOptions } from "@/hooks/chat/use-forward-options"
 import {
@@ -38,6 +32,12 @@ import { cn } from "@/lib/utils"
 import { notifyError } from "@/lib/notify"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
 import ServerMembersPanel from "../ServerMembersPanel/ServerMembersPanel"
+import ForwardDialog from "../text-conversation-panel/ForwardDialog/ForwardDialog"
+import GroupActions from "../text-conversation-panel/GroupActions/GroupActions"
+import InviteToGroupDialog from "../text-conversation-panel/InviteToGroupDialog/InviteToGroupDialog"
+import LeaveGroupDialog from "../text-conversation-panel/LeaveGroupDialog"
+import UploadOverlay from "../text-conversation-panel/UploadOverlay/UploadOverlay"
+import { readStoredMessages, writeStoredMessages } from "../message-storage"
 import styles from "./TextConversationPanel.module.css"
 
 import type { ServerMemberDto, SimpleUserDto } from "@/lib/api/dto"
@@ -48,7 +48,6 @@ type TextConversationPanelProps = {
   className: string
   groupMembers?: SimpleUserDto[]
   mobileBackAction?: ReactNode
-  /** Рядом с голосом: без колонки участников, стили под тёмную панель. */
   embedMode?: boolean
 }
 
@@ -287,14 +286,14 @@ export default function TextConversationPanel({
 
   return (
     <section
-      className={cn(styles.root, className)}
+      className={cn(styles["chat-panel"], className)}
       onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
       <div
-        className={styles.dragZone}
+        className={styles["drag-n-drop-element"]}
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -302,12 +301,14 @@ export default function TextConversationPanel({
       ></div>
       <div
         className={cn(
-          styles.header,
-          embedMode ? styles.headerEmbed : styles.headerDefault
+          styles["chat-header"],
+          embedMode
+            ? styles["chat-header--default"]
+            : styles["chat-header--embedded"]
         )}
       >
         {!embedMode ? mobileBackAction : null}
-        <span className={styles.headerTitle}>{title}</span>
+        <span className={styles["chat-header__title"]}>{title}</span>
         {isGroupChat ? (
           <GroupActions
             inviteBusy={inviteBusy}
@@ -319,11 +320,11 @@ export default function TextConversationPanel({
       </div>
       <div
         className={cn(
-          styles.body,
-          shouldShowMembersPanel && styles.bodyWithSidebar
+          styles["chat-wrapper"],
+          shouldShowMembersPanel && styles["chat-wrapper-with-panel"]
         )}
       >
-        <div className={styles.mainColumn}>
+        <div className={styles["chat-main-content"]}>
           <Chat
             key={channelId}
             messages={visibleMessages}
@@ -336,21 +337,21 @@ export default function TextConversationPanel({
             autoScrollToBottom={autoScrollToBottom}
           />
           {replyMessage ? (
-            <div className={styles.replyBar}>
-              <div className={styles.replyBarHeader}>
-                <span className={styles.replyBarLabel}>
+            <div className={styles["reply-bar"]}>
+              <div className={styles["reply-bar-header"]}>
+                <span className={styles["reply-bar__description"]}>
                   Ответ на {replyMessage.author}
                 </span>
                 <button
                   type="button"
-                  className={styles.replyBarClose}
+                  className={styles["reply-bar-close-button"]}
                   onClick={() => setReplyMessage(null)}
                   aria-label="Отменить ответ"
                 >
                   ✕
                 </button>
               </div>
-              <p className={styles.replyBarText}>{replyMessage.text}</p>
+              <p className={styles["reply-bar__text"]}>{replyMessage.text}</p>
             </div>
           ) : null}
           <MessageInput
@@ -378,7 +379,7 @@ export default function TextConversationPanel({
           />
         </div>
         {shouldShowMembersPanel ? (
-          <aside className={styles.sidebar}>
+          <aside className={styles["server-members-panel-wrapper"]}>
             <ServerMembersPanel title={sideTitle} members={sideMembers} />
           </aside>
         ) : null}

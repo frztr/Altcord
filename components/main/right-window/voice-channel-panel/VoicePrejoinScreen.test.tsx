@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import type { ComponentProps } from "react"
 
-import { VoicePrejoinScreen } from "./VoicePrejoinScreen/VoicePrejoinScreen"
+import { VoiceJoinScreen } from "@/components/main/right-window/voice-channel-panel/VoiceJoinScreen/VoiceJoinScreen"
 
 type MediaDevicesMock = {
   getUserMedia?: ReturnType<typeof vi.fn>
@@ -16,9 +16,9 @@ function setMediaDevices(mediaDevices: MediaDevicesMock | undefined) {
 }
 
 function renderPrejoin(
-  overrides: Partial<ComponentProps<typeof VoicePrejoinScreen>> = {},
+  overrides: Partial<ComponentProps<typeof VoiceJoinScreen>> = {},
 ) {
-  const props: ComponentProps<typeof VoicePrejoinScreen> = {
+  const props: ComponentProps<typeof VoiceJoinScreen> = {
     initials: "ВД",
     channelTitle: "Общий голосовой канал",
     phaseLabel: null,
@@ -29,7 +29,7 @@ function renderPrejoin(
     ...overrides,
   }
 
-  render(<VoicePrejoinScreen {...props} />)
+  render(<VoiceJoinScreen {...props} />)
 
   return props
 }
@@ -40,7 +40,7 @@ afterEach(() => {
   setMediaDevices(undefined)
 })
 
-describe("VoicePrejoinScreen", () => {
+describe("VoiceJoinScreen", () => {
   it("shows channel title and join button", () => {
     renderPrejoin()
 

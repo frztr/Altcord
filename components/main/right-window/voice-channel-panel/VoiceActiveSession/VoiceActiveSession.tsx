@@ -6,7 +6,7 @@ import type { LocalVideoTrack } from "livekit-client"
 import type { VoiceMember } from "@/hooks/voice/voice-state"
 import type { RemoteScreenShareVideo } from "@/hooks/voice/use-voice-room-session"
 import { cn } from "@/lib/utils"
-import { VoiceParticipantTile } from "../VoiceParticipantTile/VoiceParticipantTile"
+import { VoiceChatClientCard } from "@/components/main/right-window/voice-channel-panel/VoiceChatClient/VoiceChatClientCard"
 import { VoiceCallControls } from "../VoiceCallControls/VoiceCallControls"
 import { VOICE_STRIP_TILE_CELL } from "../constants"
 import { voiceParticipantGridDims } from "../voice-participant-grid-layout"
@@ -85,13 +85,6 @@ export function VoiceActiveSession({
   const { cols } = voiceParticipantGridDims(totalCells)
   const dense = totalCells > 4
 
-  const gridMax =
-    totalCells <= 2
-      ? styles.gridMaxSm
-      : totalCells <= 4
-        ? styles.gridMaxMd
-        : styles.gridMaxLg
-
   const focusedSpec = useMemo(() => {
     if (!screenFocus) return null
     if (screenFocus === "local" && localScreenVideoTrack) {
@@ -169,12 +162,12 @@ export function VoiceActiveSession({
 
   return (
     <>
-      <div className={styles.root}>
+      <div className={styles["voice-chat"]}>
         {phaseLabel ? (
-          <div className={styles.phaseLabel}>{phaseLabel}</div>
+          <div className={styles["connecting-status"]}>{phaseLabel}</div>
         ) : null}
         {showFocusShell ? (
-          <div className={styles.focusShell}>
+          <div className={styles["screen-share-wrapper"]}>
             {focusedSpec ? (
               <>
                 <VoiceScreenShareFocusedView
@@ -186,11 +179,11 @@ export function VoiceActiveSession({
                   screenShareChannelVolumes={screenShareChannelVolumes}
                   setScreenShareChannelVolume={setScreenShareChannelVolume}
                 />
-                <div className={styles.stripWrap}>
-                  <div className={styles.strip}>
+                <div className={styles["session-client-list-wrapper"]}>
+                  <div className={styles["session-client-list"]}>
                     {members.map((member, index) => (
-                      <div key={member.id} className={VOICE_STRIP_TILE_CELL}>
-                        <VoiceParticipantTile
+                      <div key={member.id} className={styles["session-client-small"]}>
+                        <VoiceChatClientCard
                           member={member}
                           index={index}
                           dense
@@ -233,12 +226,14 @@ export function VoiceActiveSession({
                 </div>
               </>
             ) : (
-              <div className={styles.connecting}>
-                <p className={styles.connectingText}>Подключение к стриму…</p>
+              <div className={styles["connecting-skeleton"]}>
+                <p className={styles["connecting-skeleton__text"]}>
+                  Подключение к стриму…
+                </p>
                 <button
                   type="button"
                   onClick={() => exitScreenFocus()}
-                  className={styles.exitButton}
+                  className={styles["connecting-skeleton__exit-button"]}
                 >
                   Выйти
                 </button>
@@ -246,62 +241,56 @@ export function VoiceActiveSession({
             )}
           </div>
         ) : (
-          <div className={styles.gridWrap}>
-            <div
-              className={cn(styles.grid, gridMax)}
-              style={{
-                gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-              }}
-            >
-              {members.map((member, index) => (
-                <div key={member.id} className={styles.cell}>
-                  <VoiceParticipantTile
-                    member={member}
+          <div className={styles["voice-chat-users-container"]}>
+            {members.map((member, index) => (
+              <div key={member.id} className={styles["voice-chat-cell"]}>
+                <VoiceChatClientCard
+                  member={member}
+                  index={index}
+                  dense={dense}
+                  showConnectingDots={showConnectingDots}
+                  toInitials={toInitials}
+                  participantChannelVolumes={participantChannelVolumes}
+                  setParticipantChannelVolume={setParticipantChannelVolume}
+                />
+              </div>
+            ))}
+            {sharers.map((member, i) => {
+              const index = members.length + i
+              const label = member.isLocal ? `${member.name} (вы)` : member.name
+              return (
+                <div
+                  key={`stream-${member.id}`}
+                  className={styles["voice-chat-cell"]}
+                >
+                  <VoiceStreamWatchTile
+                    sharerParticipantId={member.id}
+                    sharerLabel={label}
                     index={index}
                     dense={dense}
-                    showConnectingDots={showConnectingDots}
-                    toInitials={toInitials}
-                    participantChannelVolumes={participantChannelVolumes}
-                    setParticipantChannelVolume={setParticipantChannelVolume}
+                    onWatch={() => openShareForMember(member)}
+                    screenShareChannelVolumes={screenShareChannelVolumes}
+                    setScreenShareChannelVolume={setScreenShareChannelVolume}
                   />
                 </div>
-              ))}
-              {sharers.map((member, i) => {
-                const index = members.length + i
-                const label = member.isLocal
-                  ? `${member.name} (вы)`
-                  : member.name
-                return (
-                  <div key={`stream-${member.id}`} className={styles.cell}>
-                    <VoiceStreamWatchTile
-                      sharerParticipantId={member.id}
-                      sharerLabel={label}
-                      index={index}
-                      dense={dense}
-                      onWatch={() => openShareForMember(member)}
-                      screenShareChannelVolumes={screenShareChannelVolumes}
-                      setScreenShareChannelVolume={setScreenShareChannelVolume}
-                    />
-                  </div>
-                )
-              })}
-            </div>
+              )
+            })}
           </div>
         )}
+        <VoiceCallControls
+          busy={busy}
+          clientId={clientId}
+          micMuted={micMuted}
+          deafened={deafened}
+          micReady={micReady}
+          screenSharing={localScreenSharing}
+          onToggleMute={onToggleMute}
+          onToggleDeafen={onToggleDeafen}
+          onToggleScreenShare={onToggleScreenShare}
+          onLeave={onLeave}
+          className={styles["voice-chat-controls"]}
+        />
       </div>
-      <VoiceCallControls
-        busy={busy}
-        clientId={clientId}
-        micMuted={micMuted}
-        deafened={deafened}
-        micReady={micReady}
-        screenSharing={localScreenSharing}
-        compact={showFocusShell}
-        onToggleMute={onToggleMute}
-        onToggleDeafen={onToggleDeafen}
-        onToggleScreenShare={onToggleScreenShare}
-        onLeave={onLeave}
-      />
     </>
   )
 }

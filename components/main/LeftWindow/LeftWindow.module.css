@@ -1,4 +1,4 @@
-.root {
+.left-window {
     display: flex;
     height: 100svh;
     width: 100%;
@@ -9,7 +9,7 @@
     width: 24rem;
 }
 
-.allChats {
+.chats-panel-wrapper {
     display: flex;
     min-height: 0;
     width: 16rem;
@@ -18,15 +18,15 @@
     flex-direction: column;
 }
 
-.allChatsScroll {
+.chats-panel {
     min-height: 0;
     flex: 1 1 0%;
     overflow-x: hidden;
     overflow-y: auto;
 }
 
-@media (min-width: 640px) {
-    .root {
+@media (min-width: 960px) {
+    .left-window {
         border-width: 1px;
         border-style: solid;
         border-color: var(--border);

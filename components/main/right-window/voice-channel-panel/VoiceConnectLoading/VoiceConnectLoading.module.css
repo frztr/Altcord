@@ -9,7 +9,7 @@
     }
 }
 
-.root {
+.voice-connect-loading {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
@@ -20,7 +20,7 @@
     animation: bounce 1s infinite;
 }
 
-.dotDefault {
+.default-dot {
     width: 0.375rem;
     height: 0.375rem;
     background-color: color-mix(in oklab, #949ba4 80%, transparent);

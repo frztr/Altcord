@@ -51,7 +51,7 @@ export function VoiceParticipantChannelVolumePopover({
       ref={panelRef}
       role="dialog"
       aria-label={`Громкость: ${participantName}`}
-      className={cn(styles.panel)}
+      className={cn(styles["voice-client-volume-panel"])}
       style={{
         left: Math.min(
           anchorX,
@@ -64,7 +64,9 @@ export function VoiceParticipantChannelVolumePopover({
       }}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <p className={styles.name}>{participantName}</p>
+      <p className={styles["voice-client-volume-panel__username"]}>
+        {participantName}
+      </p>
       <VoiceVolumeSliderField volume={volume} onChange={onVolumeChange} />
     </div>,
     document.body

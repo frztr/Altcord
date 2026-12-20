@@ -2,7 +2,7 @@
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { MessageSquare } from "lucide-react"
-
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/Button"
 import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
 import { useAuthStore } from "@/hooks/auth/auth-state"
@@ -20,10 +20,9 @@ import {
 } from "@/lib/realtime/map-chat-message-created"
 import { notifyInfo } from "@/lib/notify"
 import { resolveSenderDisplayName } from "@/lib/chat/resolve-sender-display-name"
-import { cn } from "@/lib/utils"
+import { VoiceJoinScreen } from "@/components/main/right-window/voice-channel-panel/VoiceJoinScreen/VoiceJoinScreen"
 import TextConversationPanel from "../TextConversationPanel/TextConversationPanel"
 import { VoiceActiveSession } from "../voice-channel-panel/VoiceActiveSession/VoiceActiveSession"
-import { VoicePrejoinScreen } from "../voice-channel-panel/VoicePrejoinScreen/VoicePrejoinScreen"
 import styles from "./VoiceChannelPanel.module.css"
 
 import type { ServerMessageHistoryItem } from "@/app/custom/api-message-type"
@@ -214,21 +213,23 @@ export default function VoiceChannelPanel({
   return (
     <section
       className={cn(
-        styles.root,
-        textChatOpen && styles.rootWithChat,
+        styles["voice-channel"],
+        textChatOpen && styles["voice-channel--with-chat"],
         className
       )}
     >
-      <div className={styles.main}>
-        <div className={styles.header}>
+      <div className={styles["voice-channel-main-content"]}>
+        <div className={styles["voice-channel-header"]}>
           {mobileBackAction}
-          <span className={styles.headerTitle}>{header}</span>
+          <span className={styles["voice-channel-header__title"]}>
+            {header}
+          </span>
           <Button
             id="voice-text-chat-toggle"
             type="button"
             variant="ghost"
             size="sm"
-            className={styles.chatToggle}
+            className={styles["voice-channel-toggle-chat-button"]}
             aria-expanded={textChatOpen}
             aria-controls="voice-channel-text-chat"
             aria-label={
@@ -240,22 +241,31 @@ export default function VoiceChannelPanel({
             }
             onClick={handleToggleTextChat}
           >
-            <span className={styles.chatIconWrap}>
-              <MessageSquare className={styles.chatIcon} aria-hidden />
+            <span
+              className={
+                styles["voice-channel-toggle-chat-button__icon-wrapper"]
+              }
+            >
+              <MessageSquare
+                className={styles["voice-channel-chat-button__icon"]}
+                aria-hidden
+              />
               {chatUnread > 0 ? (
-                <span className={styles.unreadBadge}>
+                <span
+                  className={styles["voice-channel-chat-button__unread-badge"]}
+                >
                   {chatUnread > 99 ? "99+" : chatUnread}
                 </span>
               ) : null}
             </span>
-            <span className={styles.chatToggleLabel}>
+            <span className={styles["voice-channel-chat-button__text"]}>
               {textChatOpen ? "Скрыть чат" : "Чат"}
             </span>
           </Button>
         </div>
 
         {!inThisVoiceChannel ? (
-          <VoicePrejoinScreen
+          <VoiceJoinScreen
             initials={initials}
             channelTitle={channelTitle}
             phaseLabel={phaseLabel}
@@ -300,14 +310,17 @@ export default function VoiceChannelPanel({
       </div>
 
       {textChatOpen ? (
-        <div id="voice-channel-text-chat" className={styles.chatPanel}>
+        <div
+          id="voice-channel-text-chat"
+          className={styles["voice-channel-chat-panel-wrapper"]}
+        >
           <TextConversationPanel
             key={`voice-embed-${channelId}`}
             embedMode
             title={chatPanelTitle}
             channelId={channelId}
             selfName={selfName}
-            className={styles.chatConversation}
+            className={styles["voice-channel-chat-panel"]}
           />
         </div>
       ) : null}

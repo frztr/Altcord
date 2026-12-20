@@ -4,7 +4,7 @@ import styles from "./UploadOverlay.module.css"
 export default function UploadOverlay() {
   return (
     <FullScreenLoadingOverlay
-      className={styles.overlay}
+      className={styles["full-screen-upload-overlay"]}
       subtitle="Отпустите файлы, чтобы прикрепить"
     />
   )

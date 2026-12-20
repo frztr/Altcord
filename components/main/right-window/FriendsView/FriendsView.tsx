@@ -211,224 +211,246 @@ export default function FriendsView({
   }
 
   return (
-    <section className={className}>
-      <header className={styles.header}>
-        <div className={styles.headerRow}>
-          {mobileBackAction}
-          <span className={styles.headerTitle}>Друзья</span>
-          <Button
-            type="button"
-            size="lg"
-            variant={tab === "all" ? "secondary" : "ghost"}
-            onClick={() => setTab("all")}
+    <section className={styles["friends-panel"]}>
+      <header className={styles["friends-panel-header"]}>
+        {mobileBackAction}
+        <span className={styles["friends-panel-header__title"]}>Друзья</span>
+        <Button
+          type="button"
+          size="lg"
+          variant={tab === "all" ? "secondary" : "ghost"}
+          onClick={() => setTab("all")}
+        >
+          Все {stats.all}
+        </Button>
+        <Button
+          type="button"
+          size="lg"
+          variant={tab === "pending" ? "secondary" : "ghost"}
+          onClick={() => setTab("pending")}
+        >
+          <span>Ожидают</span>{" "}
+          <span
+            className={cn(
+              styles["pending-badge"],
+              incomingCount > 0
+                ? styles["pending-badge--alert"]
+                : styles["pending-badge--idle"]
+            )}
           >
-            Все {stats.all}
-          </Button>
-          <Button
-            type="button"
-            size="lg"
-            variant={tab === "pending" ? "secondary" : "ghost"}
-            onClick={() => setTab("pending")}
-          >
-            <span>Ожидают</span>{" "}
-            <span
-              className={cn(
-                styles.pendingBadge,
-                incomingCount > 0
-                  ? styles.pendingBadgeAlert
-                  : styles.pendingBadgeIdle
-              )}
+            {stats.pending}
+          </span>
+        </Button>
+        <Tooltip>
+          <TooltipTrigger>
+            <Button
+              type="button"
+              size="lg"
+              variant={"secondary"}
+              onClick={() => setTab("add")}
             >
-              {stats.pending}
-            </span>
-          </Button>
-          <Tooltip>
-            <TooltipTrigger>
-              <Button
-                type="button"
-                size="lg"
-                variant={"secondary"}
-                onClick={() => setTab("add")}
-              >
-                <UserPlus />
-                <span className={styles.addLabel}>Добавить в друзья</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Добавить в друзья</TooltipContent>
-          </Tooltip>
-        </div>
+              <UserPlus />
+              <span>Добавить в друзья</span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Добавить в друзья</TooltipContent>
+        </Tooltip>
       </header>
 
-      <div className={styles.body}>
-        <div className={styles.pane}>
-          {tab === "all" ? (
-            <div className={styles.tabColumn}>
-              <InputGroup className={styles.searchGroup}>
-                <InputGroupInput
-                  value={searchValue}
-                  onChange={(e) => setSearchValue(e.target.value)}
-                  placeholder="Поиск"
-                  className={styles.searchInput}
-                />
-                <InputGroupAddon>
-                  <Search />
-                </InputGroupAddon>
-              </InputGroup>
-              <div className={styles.friendsScroll}>
-                {filteredFriends.length === 0 ? (
-                  <p className={styles.emptyText}>Список друзей пуст.</p>
-                ) : (
-                  <div className={styles.friendsGrid}>
-                    {filteredFriends.map((f) => (
-                      <div key={f.id} className={styles.friendCard}>
-                        <button
-                          type="button"
-                          className={styles.friendButton}
-                          aria-label={`Открыть чат с ${f.name}`}
-                          disabled={openingChatId === f.id}
-                          onClick={() => void openChatWithFriend(f.id, f.name)}
-                        >
-                          <p className={styles.friendName}>{f.name}</p>
-                        </button>
-                        <Tooltip>
-                          <TooltipTrigger>
-                            <Button
-                              type="button"
-                              size="icon-sm"
-                              variant="ghost"
-                              className={styles.removeButton}
-                              disabled={busyId === f.id}
-                              aria-label={`Удалить из друзей ${f.name}`}
-                              onClick={() =>
-                                setRemoveFriendTarget({
-                                  id: f.id,
-                                  name: f.name,
-                                })
+      <div className={styles["friends-panel-content"]}>
+        {tab === "all" ? (
+          <div className={styles["friends-panel-tab"]}>
+            <InputGroup className={styles["friends-panel-search-wrapper"]}>
+              <InputGroupInput
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+                placeholder="Поиск"
+                className={styles["friends-panel-search-input"]}
+              />
+              <InputGroupAddon>
+                <Search />
+              </InputGroupAddon>
+            </InputGroup>
+            <div className={styles["friendlist-panel"]}>
+              {filteredFriends.length === 0 ? (
+                <p className={styles["friendlist-panel-empty-message"]}>
+                  Список друзей пуст.
+                </p>
+              ) : (
+                <div className={styles["friendlist-layout"]}>
+                  {filteredFriends.map((f) => (
+                    <div key={f.id} className={styles["friend-card-wrapper"]}>
+                      <button
+                        type="button"
+                        className={styles["friend-card"]}
+                        aria-label={`Открыть чат с ${f.name}`}
+                        disabled={openingChatId === f.id}
+                        onClick={() => void openChatWithFriend(f.id, f.name)}
+                      >
+                        <p className={styles["friend-card__username"]}>
+                          {f.name}
+                        </p>
+                      </button>
+                      <Tooltip>
+                        <TooltipTrigger>
+                          <Button
+                            type="button"
+                            size="icon-sm"
+                            variant="ghost"
+                            className={
+                              styles["friend-card-remove-friend-button"]
+                            }
+                            disabled={busyId === f.id}
+                            aria-label={`Удалить из друзей ${f.name}`}
+                            onClick={() =>
+                              setRemoveFriendTarget({
+                                id: f.id,
+                                name: f.name,
+                              })
+                            }
+                          >
+                            <Trash
+                              className={
+                                styles["friend-card-remove-friend-button__icon"]
                               }
-                            >
-                              <Trash className={styles.removeIcon} />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>Удалить</TooltipContent>
-                        </Tooltip>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : null}
-
-          {tab === "pending" ? (
-            <div className={styles.pendingRoot}>
-              <section>
-                <p className={styles.sectionTitle}>Входящие</p>
-                <div className={styles.requestList}>
-                  {incoming.length === 0 ? (
-                    <p className={styles.emptyText}>Нет входящих заявок</p>
-                  ) : (
-                    incoming.map((u) => (
-                      <div key={u.id} className={styles.requestRow}>
-                        <span className={styles.requestName}>{u.name}</span>
-                        <div className={styles.requestActions}>
-                          <Button
-                            type="button"
-                            size="xs"
-                            disabled={busyId === u.id}
-                            onClick={() =>
-                              void run(
-                                u.id,
-                                () => acceptInvite(u.id),
-                                "Заявка принята"
-                              )
-                            }
-                          >
-                            Принять
+                            />
                           </Button>
-                          <Button
-                            type="button"
-                            size="xs"
-                            variant="default"
-                            disabled={busyId === u.id}
-                            onClick={() =>
-                              void run(u.id, () => declineInvite(u.id))
-                            }
-                          >
-                            Отклонить
-                          </Button>
-                        </div>
-                      </div>
-                    ))
-                  )}
+                        </TooltipTrigger>
+                        <TooltipContent>Удалить</TooltipContent>
+                      </Tooltip>
+                    </div>
+                  ))}
                 </div>
-              </section>
+              )}
+            </div>
+          </div>
+        ) : null}
 
-              <section>
-                <p className={styles.sectionTitle}>Исходящие</p>
-                <div className={styles.requestList}>
-                  {outgoing.length === 0 ? (
-                    <p className={styles.emptyText}>Нет исходящих заявок</p>
-                  ) : (
-                    outgoing.map((u) => (
-                      <div key={u.id} className={styles.requestRow}>
-                        <span className={styles.requestName}>{u.name}</span>
+        {tab === "pending" ? (
+          <div className={styles["friends-panel-pending-tab"]}>
+            <section>
+              <p className={styles["friends-panel-pending-tab-section__title"]}>
+                Входящие
+              </p>
+              <div className={styles["friends-request-list"]}>
+                {incoming.length === 0 ? (
+                  <p className={styles["friendlist-panel-empty-message"]}>
+                    Нет входящих заявок
+                  </p>
+                ) : (
+                  incoming.map((u) => (
+                    <div key={u.id} className={styles["friend-request-card"]}>
+                      <span className={styles["friend-request-card__username"]}>
+                        {u.name}
+                      </span>
+                      <div
+                        className={styles["friend-request-card-actions-list"]}
+                      >
+                        <Button
+                          type="button"
+                          size="xs"
+                          disabled={busyId === u.id}
+                          onClick={() =>
+                            void run(
+                              u.id,
+                              () => acceptInvite(u.id),
+                              "Заявка принята"
+                            )
+                          }
+                        >
+                          Принять
+                        </Button>
                         <Button
                           type="button"
                           size="xs"
                           variant="default"
                           disabled={busyId === u.id}
                           onClick={() =>
-                            void run(u.id, () => cancelInvite(u.id))
+                            void run(u.id, () => declineInvite(u.id))
                           }
                         >
-                          Отменить
+                          Отклонить
                         </Button>
                       </div>
-                    ))
-                  )}
-                </div>
-              </section>
-            </div>
-          ) : null}
+                    </div>
+                  ))
+                )}
+              </div>
+            </section>
 
-          {tab === "add" ? (
-            <div className={styles.addRoot}>
-              <div className={styles.addRow}>
-                <Input
-                  value={lookupValue}
-                  onChange={(e) => setLookupValue(e.target.value)}
-                  placeholder="Имя пользователя"
-                />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={lookupBusy}
-                  onClick={() => void performLookup()}
-                >
-                  {lookupBusy ? "Поиск..." : "Найти"}
-                </Button>
+            <section>
+              <p className={styles["friends-panel-pending-tab-section__title"]}>
+                Исходящие
+              </p>
+              <div className={styles["friends-panel-pending-tab-request-list"]}>
+                {outgoing.length === 0 ? (
+                  <p className={styles["friendlist-panel-empty-message"]}>
+                    Нет исходящих заявок
+                  </p>
+                ) : (
+                  outgoing.map((u) => (
+                    <div key={u.id} className={styles["friend-request-card"]}>
+                      <span className={styles["friend-request-card__username"]}>
+                        {u.name}
+                      </span>
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="default"
+                        disabled={busyId === u.id}
+                        onClick={() => void run(u.id, () => cancelInvite(u.id))}
+                      >
+                        Отменить
+                      </Button>
+                    </div>
+                  ))
+                )}
               </div>
-              {lookupError ? (
-                <p className={styles.lookupError}>{lookupError}</p>
-              ) : null}
-              <div className={styles.requestList}>
-                {lookupResults.map((u) => (
-                  <div key={u.id} className={styles.requestRow}>
-                    <span className={styles.requestName}>{u.name}</span>
-                    <Button
-                      type="button"
-                      size="xs"
-                      disabled={busyId === u.id}
-                      onClick={() => void handleSendInviteFromLookup(u.id)}
-                    >
-                      Добавить
-                    </Button>
-                  </div>
-                ))}
-              </div>
+            </section>
+          </div>
+        ) : null}
+
+        {tab === "add" ? (
+          <div className={styles["friends-panel-add-tab"]}>
+            <div className={styles["add-friend-card"]}>
+              <Input
+                value={lookupValue}
+                onChange={(e) => setLookupValue(e.target.value)}
+                placeholder="Имя пользователя"
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={lookupBusy}
+                onClick={() => void performLookup()}
+              >
+                {lookupBusy ? "Поиск..." : "Найти"}
+              </Button>
             </div>
-          ) : null}
-        </div>
+            {lookupError ? (
+              <p className={styles["add-friend-tab-error-message"]}>
+                {lookupError}
+              </p>
+            ) : null}
+            <div className={styles["friends-request-list"]}>
+              {lookupResults.map((u) => (
+                <div key={u.id} className={styles["friend-request-card"]}>
+                  <span className={styles["friend-request-card__username"]}>
+                    {u.name}
+                  </span>
+                  <Button
+                    type="button"
+                    size="xs"
+                    disabled={busyId === u.id}
+                    onClick={() => void handleSendInviteFromLookup(u.id)}
+                  >
+                    Добавить
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <Dialog

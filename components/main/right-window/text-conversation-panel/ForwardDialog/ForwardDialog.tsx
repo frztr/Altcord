@@ -51,10 +51,10 @@ export default function ForwardDialog({
           </DialogDescription>
         </DialogHeader>
         <Select value={target || undefined} onValueChange={onTargetChange}>
-          <SelectTrigger className={styles.trigger}>
+          <SelectTrigger className={styles["forward-dialog-select"]}>
             <SelectValue placeholder="Куда переслать..." />
           </SelectTrigger>
-          <SelectContent position="popper" className={styles.content}>
+          <SelectContent position="popper" className={styles["forward-dialog-content"]}>
             {options.serverOptions.length > 0 ? (
               <SelectGroup>
                 <SelectLabel>Серверы</SelectLabel>

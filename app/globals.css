@@ -51,6 +51,9 @@
     --background: #CCCCCC;
     --foreground: #1D2733;
     --card: rgb(150, 150, 150, 0.2);
+    --card-200: rgb(150, 150, 150, 0.25);
+    --card-300: rgb(150, 150, 150, 0.4);
+    --card-400: rgb(150, 150, 150, 0.5);
     --card-foreground: #1D2733;
     --popover: #CCCCCC;
     --popover-foreground: #1D2733;
@@ -89,6 +92,9 @@
     --background: #1D2733;
     --foreground: #FFFFFF;
     --card: rgba(0, 0, 0, 0.2);
+    --card-200: rgb(26, 33, 47);
+    --card-300: rgb(20, 25, 36);
+    --card-400: rgb(15, 19, 27);
     --card-foreground: #FFFFFF;
     --popover: oklch(0.202 0.025 256.48);
     --popover-foreground: oklch(0.985 0 0);

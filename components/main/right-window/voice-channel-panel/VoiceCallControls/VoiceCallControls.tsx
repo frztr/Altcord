@@ -10,7 +10,6 @@ import {
 import { cn } from "@/lib/utils"
 import { useVoiceSession } from "@/hooks/voice/VoiceSessionContext"
 import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
-import { useVoiceStore } from "@/hooks/voice/voice-state"
 import styles from "./VoiceCallControls.module.css"
 
 type VoiceCallControlsProps = {
@@ -24,10 +23,10 @@ type VoiceCallControlsProps = {
   onToggleDeafen: () => void
   onToggleScreenShare: () => void
   onLeave: () => void
-  compact?: boolean
+  className?: string
 }
 
-export function VoiceCallControls({ compact }: VoiceCallControlsProps) {
+export function VoiceCallControls({ className }: VoiceCallControlsProps) {
   const {
     busy,
     micReady,
@@ -44,102 +43,85 @@ export function VoiceCallControls({ compact }: VoiceCallControlsProps) {
 
   const clientId = useRealtimeClientStore.getState().clientId
 
-  const connected = useVoiceStore((s) => s.connected)
-
   return (
     <div
-      className={cn(
-        styles.root,
-        compact ? styles.rootCompact : styles.rootRegular
-      )}
+      className={cn(styles["voice-call-controls-container-wrapper"], className)}
     >
-      <button
-        type="button"
-        title={micAvailable ? "Включить микрофон" : "Выключить микрофон"}
-        disabled={busy || !micReady}
-        onClick={() => void toggleMic()}
-        className={cn(
-          styles.button,
-          compact ? styles.buttonCompact : styles.buttonRegular,
-          micAvailable ? styles.buttonIdle : styles.buttonDanger
-        )}
-      >
-        {micAvailable ? (
-          <Mic className={compact ? styles.iconCompact : styles.iconRegular} />
-        ) : (
-          <MicOff
-            className={compact ? styles.iconCompact : styles.iconRegular}
-          />
-        )}
-      </button>
-      <button
-        type="button"
-        title={
-          headphonesOn
-            ? "Выключить звук канала и микрофон"
-            : "Включить звук канала (микрофон останется как есть)"
-        }
-        disabled={busy || !micReady}
-        onClick={() => void toggleHeadphones()}
-        className={cn(
-          styles.button,
-          compact ? styles.buttonCompact : styles.buttonRegular,
-          headphonesOn ? styles.buttonIdle : styles.buttonDanger
-        )}
-      >
-        {headphonesOn ? (
-          <Headphones
-            className={compact ? styles.iconCompact : styles.iconRegular}
-          />
-        ) : (
-          <HeadphoneOff
-            className={compact ? styles.iconCompact : styles.iconRegular}
-          />
-        )}
-      </button>
-      <button
-        type="button"
-        title={
-          screenSharing
-            ? "Остановить демонстрацию экрана"
-            : "Демонстрация экрана"
-        }
-        disabled={busy || !micReady}
-        onClick={() => void toggleScreenShare()}
-        className={cn(
-          styles.button,
-          compact ? styles.buttonCompact : styles.buttonRegular,
-          screenSharing ? styles.buttonActive : styles.buttonIdle
-        )}
-      >
-        {screenSharing ? (
-          <MonitorOff
-            className={compact ? styles.iconCompact : styles.iconRegular}
-          />
-        ) : (
-          <Monitor
-            className={compact ? styles.iconCompact : styles.iconRegular}
-          />
-        )}
-      </button>
-      <button
-        type="button"
-        title="Отключиться от голоса"
-        disabled={busy || !clientId}
-        className={cn(
-          styles.button,
-          compact ? styles.buttonCompact : styles.buttonRegular,
-          styles.buttonLeave
-        )}
-        onClick={async () => {
-          if (!clientId) throw new Error("Нет соединения с событиями.")
-          await leaveVoice(clientId)
-        }}
-      >
-        <PhoneOff
-          className={compact ? styles.iconCompact : styles.iconRegular}
-        />
-      </button>
+      <div className={cn(styles["voice-call-controls-container"])}>
+        <button
+          type="button"
+          title={micAvailable ? "Включить микрофон" : "Выключить микрофон"}
+          disabled={busy || !micReady}
+          onClick={() => void toggleMic()}
+          className={cn(
+            styles["voice-call-control-button"],
+            !micAvailable && styles["voice-call-control-button--danger"]
+          )}
+        >
+          {micAvailable ? (
+            <Mic className={styles["voice-call-control-button__icon"]} />
+          ) : (
+            <MicOff className={styles["voice-call-control-button__icon"]} />
+          )}
+        </button>
+        <button
+          type="button"
+          title={
+            headphonesOn
+              ? "Выключить звук канала и микрофон"
+              : "Включить звук канала (микрофон останется как есть)"
+          }
+          disabled={busy || !micReady}
+          onClick={() => void toggleHeadphones()}
+          className={cn(
+            styles["voice-call-control-button"],
+            !headphonesOn && styles["voice-call-control-button--danger"]
+          )}
+        >
+          {headphonesOn ? (
+            <Headphones className={styles["voice-call-control-button__icon"]} />
+          ) : (
+            <HeadphoneOff
+              className={styles["voice-call-control-button__icon"]}
+            />
+          )}
+        </button>
+        <button
+          type="button"
+          title={
+            screenSharing
+              ? "Остановить демонстрацию экрана"
+              : "Демонстрация экрана"
+          }
+          disabled={busy || !micReady}
+          onClick={() => void toggleScreenShare()}
+          className={cn(
+            styles["voice-call-control-button"],
+            screenSharing ? styles["screen-share-active"] : styles.buttonIdle
+          )}
+        >
+          {screenSharing ? (
+            <MonitorOff className={styles["voice-call-control-button__icon"]} />
+          ) : (
+            <Monitor className={styles["voice-call-control-button__icon"]} />
+          )}
+        </button>
+        <button
+          type="button"
+          title="Отключиться от голоса"
+          disabled={busy || !clientId}
+          className={cn(
+            styles["voice-call-control-button"],
+            styles["voice-call-leave-button"]
+          )}
+          onClick={async () => {
+            if (!clientId) throw new Error("Нет соединения с событиями.")
+            await leaveVoice(clientId)
+          }}
+        >
+          <PhoneOff className={styles["voice-call-control-button__icon"]} />
+        </button>
+      </div>
     </div>
   )
 }

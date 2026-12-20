@@ -54,7 +54,7 @@ export default function RightWindow({
       type="button"
       size="icon-xs"
       variant="ghost"
-      className={styles.backButton}
+      className={styles["back-button"]}
       aria-label="Назад"
       onClick={() => {
         if (selectedDmChatId) {
@@ -68,14 +68,14 @@ export default function RightWindow({
         onMobileBack?.()
       }}
     >
-      <ChevronLeft className={styles.backIcon} />
+      <ChevronLeft className={styles["back-button__icon"]} />
     </Button>
   )
 
   if (mainView === "friends" && !selectedServerId && !selectedDmChatId) {
     return (
       <FriendsView
-        className={styles.panelShell}
+        className={styles["view-wrapper"]}
         mobileBackAction={backButton}
       />
     )
@@ -94,7 +94,7 @@ export default function RightWindow({
         title={title}
         channelId={selectedDmChatId}
         selfName={selfName}
-        className={styles.panelShell}
+        className={styles["view-wrapper"]}
         groupMembers={groupMembers}
         mobileBackAction={backButton}
       />
@@ -102,12 +102,15 @@ export default function RightWindow({
   }
 
   if (selectedServerId && (!selectedChannelId || !selectedChannelKind)) {
-    return <PickChannelPlaceholder className={styles.panelShell} />
+    return <PickChannelPlaceholder className={styles["view-wrapper"]} />
   }
 
   if (!selectedServerId || !selectedChannelId || !selectedChannelKind) {
     return (
-      <HomePlaceholder className={styles.panelShell} loadError={loadError} />
+      <HomePlaceholder
+        className={styles["view-wrapper"]}
+        loadError={loadError}
+      />
     )
   }
 
@@ -121,7 +124,7 @@ export default function RightWindow({
   if (selectedChannelKind === "voice") {
     return (
       <VoiceChannelPanel
-        className={styles.panelShell}
+        className={styles["view-wrapper"]}
         header={header}
         channelId={selectedChannelId}
         mobileBackAction={backButton}
@@ -135,7 +138,7 @@ export default function RightWindow({
       title={header}
       channelId={selectedChannelId}
       selfName={selfName}
-      className={styles.panelShell}
+      className={styles["view-wrapper"]}
       mobileBackAction={backButton}
     />
   )

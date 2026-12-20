@@ -1,4 +1,4 @@
-.videoRoot {
+.screen-share-wrapper {
     display: flex;
     min-height: 0;
     min-width: 0;
@@ -7,7 +7,7 @@
     gap: 0.375rem;
 }
 
-.videoFrame {
+.screen-share-video-frame {
     position: relative;
     display: flex;
     min-height: 0;
@@ -18,20 +18,23 @@
     background-color: #000;
 }
 
-.videoInner {
+.screen-share-stream-wrapper {
     position: absolute;
     inset: 0;
     overflow: hidden;
     border-radius: 0.5rem;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
 }
 
-.video {
+.screen-share-stream {
     height: 100%;
     width: 100%;
     object-fit: contain;
 }
 
-.caption {
+.screen-share__source {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -42,7 +45,7 @@
     color: #b5bac1;
 }
 
-.volumeAnchor {
+.screen-share-volume-button-wrapper {
     pointer-events: none;
     position: absolute;
     bottom: 0.5rem;
@@ -53,7 +56,7 @@
     justify-content: flex-end;
 }
 
-.volumeInner {
+.screen-share-volume-button-container {
     pointer-events: auto;
     position: relative;
     display: flex;
@@ -61,7 +64,7 @@
     align-items: flex-end;
 }
 
-.volumePanel {
+.screen-share-volume-panel {
     position: absolute;
     bottom: 100%;
     right: 0;
@@ -81,21 +84,21 @@
     transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
 }
 
-.volumePanelOpen {
+.screen-share-volume-panel--open {
     visibility: visible;
     pointer-events: auto;
     transform: translateY(0);
     opacity: 1;
 }
 
-.volumePanelClosed {
+.screen-share-volume-panel--closed {
     visibility: hidden;
     pointer-events: none;
     transform: translateY(0.5rem);
     opacity: 0;
 }
 
-.volumeButton {
+.volume-button {
     border-radius: 9999px;
     background-color: color-mix(in oklab, #000 40%, transparent);
     padding: 0.375rem;
@@ -107,26 +110,26 @@
     transition-duration: 150ms;
 }
 
-.volumeButton:hover {
+.volume-button:hover {
     background-color: color-mix(in oklab, #000 55%, transparent);
     color: color-mix(in oklab, #fff 80%, transparent);
 }
 
-.volumeButton:focus-visible {
+.volume-button:focus-visible {
     box-shadow: 0 0 0 2px color-mix(in oklab, #fff 25%, transparent);
 }
 
-.volumeButtonOpen {
+.volume-button--open {
     background-color: color-mix(in oklab, #000 55%, transparent);
     color: color-mix(in oklab, #23a559 95%, transparent);
 }
 
-.volumeButtonIcon {
+.volume-button__icon {
     width: 1rem;
     height: 1rem;
 }
 
-.shell {
+.screen-share-window {
     display: flex;
     min-height: 0;
     min-width: 0;
@@ -139,13 +142,13 @@
     padding: 0.375rem;
 }
 
-.shellFullscreen {
+.screen-share-window--fullscreen {
     height: 100%;
     border-radius: 0;
     border: 0;
 }
 
-.header {
+.screen-share-window-header {
     display: flex;
     flex-shrink: 0;
     flex-wrap: wrap;
@@ -155,7 +158,7 @@
     padding-bottom: 0.375rem;
 }
 
-.liveBadge {
+.screen-share-window__live-badge {
     border-radius: 0.25rem;
     background-color: #ed4245;
     padding: 0.125rem 0.375rem;
@@ -166,7 +169,7 @@
     color: #fff;
 }
 
-.headerLabel {
+.screen-share-window-header__title {
     min-width: 0;
     flex: 1 1 0%;
     overflow: hidden;
@@ -178,14 +181,14 @@
     color: #dbdee1;
 }
 
-.headerActions {
+.screen-share-window-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem;
 }
 
-.exitButton {
+.screen-share-close-button {
     display: inline-flex;
     align-items: center;
     gap: 0.125rem;
@@ -197,11 +200,11 @@
     color: #fff;
 }
 
-.exitButton:hover {
+.screen-share-close-button:hover {
     background-color: #5d6169;
 }
 
-.fullscreenButton {
+.screen-share-fullscreen-button {
     display: inline-flex;
     align-items: center;
     gap: 0.125rem;
@@ -213,24 +216,24 @@
     color: #fff;
 }
 
-.fullscreenButton:hover {
+.screen-share-fullscreen-button:hover {
     background-color: #1e8f4d;
 }
 
-.headerIcon {
+.screen-share-control-button__icon {
     width: 0.75rem;
     height: 0.75rem;
     flex-shrink: 0;
 }
 
-.body {
+.screen-share-window__content {
     display: flex;
     min-height: 0;
     flex: 1 1 0%;
     flex-direction: column;
 }
 
-.videoFullscreen {
+.screen-share-fullscreen {
     height: 100%;
     max-height: none;
     min-height: 0;
@@ -238,19 +241,19 @@
     flex: 1 1 0%;
 }
 
-.videoWindowed {
+.screen-share--windowed {
     max-height: min(66vh, 720px);
     min-height: 34vh;
     width: 100%;
     flex: 1 1 0%;
 }
 
-@media (min-width: 640px) {
-    .videoFrame {
+@media (max-width: 1280px) {
+    .screen-share-video-frame {
         gap: 0.5rem;
     }
 
-    .volumeAnchor {
+    .screen-share-volume-button-wrapper {
         bottom: 0.625rem;
         right: 0.625rem;
     }

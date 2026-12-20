@@ -17,7 +17,7 @@ export default function GroupActions({
                                        onLeaveClick,
                                      }: GroupActionsProps) {
   return (
-    <div className={styles.root}>
+    <div className={styles["group-actions-list"]}>
       <Button
         type="button"
         size="sm"

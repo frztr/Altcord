@@ -129,7 +129,7 @@ export default function LeftWindow() {
   ])
 
   return (
-    <section className={styles.root}>
+    <section className={styles["left-window"]}>
       <ServerRail
         servers={serverItems}
         selectedServerId={selectedServerId}
@@ -159,8 +159,8 @@ export default function LeftWindow() {
 
 function AllChatsPanel({ username }: { username: string }) {
   return (
-    <div className={styles.allChats}>
-      <div className={styles.allChatsScroll}>
+    <div className={styles["chats-panel-wrapper"]}>
+      <div className={styles["chats-panel"]}>
         <NewChatsFriends />
       </div>
       <UserPanel username={username} />

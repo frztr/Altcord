@@ -16,8 +16,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select"
-import styles from "./InviteToGroupDialog.module.css"
 import type { SimpleUserDto } from "@/lib/api/dto"
+import styles from "./InviteToGroupDialog.module.css"
 
 type InviteToGroupDialogProps = {
   open: boolean
@@ -51,10 +51,13 @@ export default function InviteToGroupDialog({
           value={inviteUserId || undefined}
           onValueChange={onInviteUserIdChange}
         >
-          <SelectTrigger className={styles.trigger}>
+          <SelectTrigger className={styles["user-select-trigger"]}>
             <SelectValue placeholder="Пользователь..." />
           </SelectTrigger>
-          <SelectContent position="popper" className={styles.content}>
+          <SelectContent
+            position="popper"
+            className={styles["user-select-content"]}
+          >
             {inviteCandidates.map((friend) => (
               <SelectItem key={friend.id} value={friend.id}>
                 {friend.name}
@@ -63,7 +66,9 @@ export default function InviteToGroupDialog({
           </SelectContent>
         </Select>
         {inviteCandidates.length === 0 ? (
-          <p className={styles.empty}>Все друзья уже добавлены в эту группу</p>
+          <p className={styles["user-select-list-empty-message"]}>
+            Все друзья уже добавлены в эту группу
+          </p>
         ) : null}
         <DialogFooter>
           <Button

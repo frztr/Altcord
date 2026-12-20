@@ -9,7 +9,7 @@ export default function Logo({
   className?: string
 }) {
   return (
-    <span className={`${styles.root} ${className ?? ""}`.trim()}>
+    <span className={`${styles["logo-icon"]} ${className ?? ""}`.trim()}>
       <Rocket size={size} />
     </span>
   )

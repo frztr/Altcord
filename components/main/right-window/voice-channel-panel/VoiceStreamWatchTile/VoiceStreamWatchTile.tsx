@@ -41,33 +41,23 @@ export function VoiceStreamWatchTile({
 
   return (
     <>
-      <div onContextMenuCapture={onContextMenuCapture} className={styles.wrap}>
+      <div
+        onContextMenuCapture={onContextMenuCapture}
+        className={styles["voice-chat-watch-screen-share-wrapper"]}
+      >
         <button
           type="button"
           title={`Смотреть стрим: ${sharerLabel}`}
           aria-label={`Смотреть стрим: ${sharerLabel}`}
           onClick={() => onWatch()}
-          className={cn(
-            styles.tile,
-            dense ? VOICE_TILE_CARD_MIN_H.dense : VOICE_TILE_CARD_MIN_H.normal,
-            dense ? styles.tileDense : styles.tileNormal,
-            VOICE_TILE_BACKGROUNDS[index % VOICE_TILE_BACKGROUNDS.length]
-          )}
+          className={cn(styles["voice-chat-screen-share-client"])}
         >
           <Monitor
-            className={cn(
-              styles.icon,
-              dense ? styles.iconDense : styles.iconNormal
-            )}
+            className={cn(styles["voice-chat-screen-share-client__icon"])}
             strokeWidth={1.75}
             aria-hidden
           />
-          <p
-            className={cn(
-              styles.label,
-              dense ? styles.labelDense : styles.labelNormal
-            )}
-          >
+          <p className={cn(styles["voice-chat-screen-share-client__username"])}>
             {sharerLabel}
           </p>
         </button>

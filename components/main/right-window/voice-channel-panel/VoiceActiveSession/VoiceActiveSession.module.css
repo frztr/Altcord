@@ -1,13 +1,15 @@
-.root {
+.voice-chat {
     display: flex;
     min-height: 0;
     flex: 1 1 0%;
     flex-direction: column;
     gap: 0.5rem;
     padding: 0.5rem;
+    justify-content: center;
+    position: relative;
 }
 
-.phaseLabel {
+.connecting-status {
     flex-shrink: 0;
     border-radius: 0.5rem;
     background-color: #3f4248;
@@ -18,7 +20,7 @@
     color: #b5bac1;
 }
 
-.focusShell {
+.screen-share-wrapper {
     display: flex;
     min-height: 0;
     min-width: 0;
@@ -28,13 +30,13 @@
     overflow: hidden;
 }
 
-.stripWrap {
+.session-client-list-wrapper {
     flex-shrink: 0;
     border-top: 1px solid color-mix(in oklab, #000 15%, transparent);
     padding: 0.5rem 0.5rem 0.25rem;
 }
 
-.strip {
+.session-client-list {
     display: flex;
     max-width: 100%;
     justify-content: center;
@@ -44,7 +46,12 @@
     padding-bottom: 0.25rem;
 }
 
-.connecting {
+.session-client-small {
+    aspect-ratio: 16/9;
+    min-width: min(12rem, 40%);
+}
+
+.connecting-skeleton {
     display: flex;
     min-height: 0;
     flex: 1 1 0%;
@@ -58,14 +65,14 @@
     padding: 2.5rem 1.5rem;
 }
 
-.connectingText {
+.connecting-skeleton__text {
     text-align: center;
     font-size: 0.875rem;
     line-height: 1.25rem;
     color: #b5bac1;
 }
 
-.exitButton {
+.connecting-skeleton__exit-button {
     border-radius: 0.375rem;
     background-color: #4e5058;
     padding: 0.5rem 1rem;
@@ -75,64 +82,41 @@
     color: #fff;
 }
 
-.exitButton:hover {
+.connecting-skeleton__exit-button:hover {
     background-color: #5d6169;
 }
 
-.gridWrap {
-    display: flex;
-    min-height: 0;
-    min-width: 0;
-    flex: 1 1 0%;
+.voice-chat-users-container {
     align-items: center;
     justify-content: center;
     overflow: auto;
     padding: 0.75rem;
-}
-
-.grid {
-    margin-left: auto;
-    margin-right: auto;
-    display: grid;
+    display: flex;
+    flex-direction: row;
     width: 100%;
-    min-width: 0;
-    justify-items: stretch;
     gap: 0.5rem;
+    flex-wrap: wrap;
 }
 
-.gridMaxSm {
-    max-width: 28rem;
-}
-
-.gridMaxMd {
-    max-width: 36rem;
-}
-
-.gridMaxLg {
-    max-width: 48rem;
-}
-
-.cell {
+.voice-chat-cell {
     display: flex;
     min-height: 0;
-    height: 100%;
+    width: calc((100% - 0.5rem * (round(up, sqrt(sibling-count())) - 1)) / round(up, sqrt(sibling-count())));
+    max-height: calc((100% - 0.5rem * (round(sqrt(sibling-count())) - 1)) / round(sqrt(sibling-count())));
+    aspect-ratio: 16/9;
     min-width: 0;
 }
 
-@media (min-width: 640px) {
-    .grid {
-        gap: 0.75rem;
-    }
+.voice-chat .voice-chat-controls {
+    position: absolute;
+    width: 100%;
+    transition: var(--transition-400);
+    bottom: 0;
+    opacity: 0;
+    transform: translateY(100%);
+}
 
-    .gridMaxSm {
-        max-width: 32rem;
-    }
-
-    .gridMaxMd {
-        max-width: 42rem;
-    }
-
-    .gridMaxLg {
-        max-width: 56rem;
-    }
+.voice-chat:hover .voice-chat-controls {
+    opacity: 1;
+    transform: translateY(0);
 }

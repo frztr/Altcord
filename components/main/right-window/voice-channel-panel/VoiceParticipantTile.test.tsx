@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 
 import type { VoiceMember } from "@/hooks/voice/voice-state"
-import { VoiceParticipantTile } from "./VoiceParticipantTile/VoiceParticipantTile"
+import { VoiceChatClientCard } from "@/components/main/right-window/voice-channel-panel/VoiceChatClient/VoiceChatClientCard"
 
 function member(overrides: Partial<VoiceMember> = {}): VoiceMember {
   return {
@@ -27,7 +27,7 @@ function renderTile(overrides: Partial<VoiceMember> = {}) {
     setParticipantChannelVolume: vi.fn(),
   }
 
-  render(<VoiceParticipantTile {...props} />)
+  render(<VoiceChatClientCard {...props} />)
 
   return props
 }
@@ -37,7 +37,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe("VoiceParticipantTile", () => {
+describe("VoiceChatClientCard", () => {
   it("renders remote participant name and initials", () => {
     renderTile({ name: "Борис" })
 

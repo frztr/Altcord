@@ -37,15 +37,15 @@ function AttachedScreenVideo({
   }, [track])
 
   return (
-    <div className={styles.videoRoot}>
+    <div className={styles["screen-share-wrapper"]}>
       <div
-        className={styles.videoFrame}
+        className={styles["screen-share-video-frame"]}
         onContextMenuCapture={(e) => e.preventDefault()}
       >
-        <div className={styles.videoInner}>
+        <div className={styles["screen-share-stream-wrapper"]}>
           <video
             ref={ref}
-            className={cn(styles.video, videoClassName)}
+            className={cn(styles["screen-share-stream"], videoClassName)}
             playsInline
             muted={previewMuted}
             aria-label={label}
@@ -54,7 +54,9 @@ function AttachedScreenVideo({
         </div>
         {videoOverlay}
       </div>
-      {hideCaption ? null : <p className={styles.caption}>{label}</p>}
+      {hideCaption ? null : (
+        <p className={styles["screen-share__source"]}>{label}</p>
+      )}
     </div>
   )
 }
@@ -94,8 +96,11 @@ function VoiceStreamShareVolumeOverlay({
   }, [streamVolumeOpen])
 
   return (
-    <div ref={streamVolumeAnchorRef} className={styles.volumeAnchor}>
-      <div className={styles.volumeInner}>
+    <div
+      ref={streamVolumeAnchorRef}
+      className={styles["screen-share-volume-button-wrapper"]}
+    >
+      <div className={styles["screen-share-volume-button-container"]}>
         <div
           id="voice-stream-volume-panel"
           role="dialog"
@@ -103,8 +108,10 @@ function VoiceStreamShareVolumeOverlay({
           aria-hidden={!streamVolumeOpen}
           inert={!streamVolumeOpen ? true : undefined}
           className={cn(
-            styles.volumePanel,
-            streamVolumeOpen ? styles.volumePanelOpen : styles.volumePanelClosed
+            styles["screen-share-volume-panel"],
+            streamVolumeOpen
+              ? styles["screen-share-volume-panel--open"]
+              : styles["screen-share-volume-panel--closed"]
           )}
           onKeyDownCapture={(e) => {
             if (e.key !== "Escape") return
@@ -127,11 +134,11 @@ function VoiceStreamShareVolumeOverlay({
           aria-controls="voice-stream-volume-panel"
           onClick={() => setStreamVolumeOpen((o) => !o)}
           className={cn(
-            styles.volumeButton,
-            streamVolumeOpen && styles.volumeButtonOpen
+            styles["volume-button"],
+            streamVolumeOpen && styles["volume-button--open"]
           )}
         >
-          <Volume2 className={styles.volumeButtonIcon} aria-hidden />
+          <Volume2 className={styles["volume-button__icon"]} aria-hidden />
         </button>
       </div>
     </div>
@@ -184,9 +191,9 @@ export function VoiceScreenShareFocusedView({
     } catch {}
   }, [])
 
-  const videoClass = browserFullscreen
-    ? styles.videoFullscreen
-    : styles.videoWindowed
+  const videoClassName = browserFullscreen
+    ? styles["screen-share-fullscreen"]
+    : styles["screen-share--windowed"]
 
   const handleExit = useCallback(async () => {
     const el = shellRef.current
@@ -203,19 +210,29 @@ export function VoiceScreenShareFocusedView({
   return (
     <div
       ref={shellRef}
-      className={cn(styles.shell, browserFullscreen && styles.shellFullscreen)}
+      className={cn(
+        styles["screen-share-window"],
+        browserFullscreen && styles["screen-share-window--fullscreen"]
+      )}
     >
-      <div className={styles.header}>
-        <span className={styles.liveBadge}>В эфире</span>
-        <span className={styles.headerLabel}>{label}</span>
-        <div className={styles.headerActions}>
+      <div className={styles["screen-share-window-header"]}>
+        <span className={styles["screen-share-window__live-badge"]}>
+          В эфире
+        </span>
+        <span className={styles["screen-share-window-header__title"]}>
+          {label}
+        </span>
+        <div className={styles["screen-share-window-controls"]}>
           <button
             type="button"
             title="Вернуться к сетке"
             onClick={() => void handleExit()}
-            className={styles.exitButton}
+            className={styles["screen-share-close-button"]}
           >
-            <LayoutGrid className={styles.headerIcon} aria-hidden />
+            <LayoutGrid
+              className={styles["screen-share-control-button__icon"]}
+              aria-hidden
+            />
             Выйти
           </button>
           <button
@@ -224,24 +241,30 @@ export function VoiceScreenShareFocusedView({
               browserFullscreen ? "Выйти из полного экрана" : "На весь экран"
             }
             onClick={() => void toggleBrowserFullscreen()}
-            className={styles.fullscreenButton}
+            className={styles["screen-share-fullscreen-button"]}
           >
             {browserFullscreen ? (
-              <Shrink className={styles.headerIcon} aria-hidden />
+              <Shrink
+                className={styles["screen-share-control-button__icon"]}
+                aria-hidden
+              />
             ) : (
-              <Expand className={styles.headerIcon} aria-hidden />
+              <Expand
+                className={styles["screen-share-control-button__icon"]}
+                aria-hidden
+              />
             )}
             {browserFullscreen ? "Окно" : "На весь экран"}
           </button>
         </div>
       </div>
-      <div className={styles.body}>
+      <div className={styles["screen-share-window__content"]}>
         <AttachedScreenVideo
           track={track}
           label={label}
           previewMuted={previewMuted}
           hideCaption
-          videoClassName={videoClass}
+          videoClassName={videoClassName}
           videoOverlay={
             showStreamVolume ? (
               <VoiceStreamShareVolumeOverlay
