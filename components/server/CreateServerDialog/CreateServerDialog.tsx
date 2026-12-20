@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/Button"
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -57,19 +56,21 @@ export default function CreateServerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Сервер</DialogTitle>
-          <DialogDescription>Создай новый сервер</DialogDescription>
+          <DialogTitle>Создание сервера</DialogTitle>
         </DialogHeader>
 
-        <div className={styles.body}>
-          <p className={styles.label}>Создать сервер</p>
+        <div className={styles["create-server-dialog-content"]}>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Мой сервер"
+            placeholder="Имя сервера"
             disabled={creating}
           />
-          {createError ? <p className={styles.error}>{createError}</p> : null}
+          {createError ? (
+            <p className={styles["create-server-dialog__error-message"]}>
+              {createError}
+            </p>
+          ) : null}
         </div>
 
         <DialogFooter>

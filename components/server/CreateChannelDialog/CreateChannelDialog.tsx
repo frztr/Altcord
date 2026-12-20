@@ -79,7 +79,9 @@ export default function CreateChannelDialog({
           placeholder="general"
           disabled={loading}
         />
-        {error ? <p className={styles.error}>{error}</p> : null}
+        {error ? (
+          <p className={styles["create-channel-dialog__error"]}>{error}</p>
+        ) : null}
         <DialogFooter>
           <Button
             type="button"
