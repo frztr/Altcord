@@ -3,10 +3,12 @@ export type Friend = {
     name: string
 }
 export type SidebarItem = {
-    id: string
-    label: string
-    meta?: string
-    badge?: number
+  id: string
+  label: string
+  isGroup?: boolean
+  subtitle?: string
+  meta?: string
+  badge?: number
 }
 export type ServerItem = {
     id: string

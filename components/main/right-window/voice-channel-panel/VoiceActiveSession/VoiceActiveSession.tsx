@@ -5,7 +5,6 @@ import type { LocalVideoTrack } from "livekit-client"
 
 import type { VoiceMember } from "@/hooks/voice/voice-state"
 import type { RemoteScreenShareVideo } from "@/hooks/voice/use-voice-room-session"
-import { cn } from "@/lib/utils"
 import { VoiceChatClientCard } from "@/components/main/right-window/voice-channel-panel/VoiceChatClient/VoiceChatClientCard"
 import { VoiceCallControls } from "../VoiceCallControls/VoiceCallControls"
 import { VOICE_STRIP_TILE_CELL } from "../constants"

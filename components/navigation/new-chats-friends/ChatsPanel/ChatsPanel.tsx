@@ -1,9 +1,9 @@
 "use client"
 
 import { Users } from "lucide-react"
-import type { SidebarItem } from "@/components/navigation/SidebarList/SidebarList"
 import { cn } from "@/lib/utils"
 import styles from "./ChatsPanel.module.css"
+import { SidebarItem } from "@/app/custom/nav-type"
 
 type ChatsPanelProps = {
   items: SidebarItem[]
