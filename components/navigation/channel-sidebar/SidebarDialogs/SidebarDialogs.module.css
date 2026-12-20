@@ -1,4 +1,4 @@
-.inviteList {
+.invite-list {
     max-height: 18rem;
     display: flex;
     flex-direction: column;
@@ -6,13 +6,13 @@
     overflow-y: auto;
 }
 
-.empty {
+.invite-list-empty-message {
     font-size: 0.875rem;
     line-height: 1.25rem;
     color: var(--muted-foreground);
 }
 
-.inviteRow {
+.invite-list-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -22,7 +22,7 @@
     padding: 0.375rem 0.5rem;
 }
 
-.inviteName {
+.invite-list-item__username {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

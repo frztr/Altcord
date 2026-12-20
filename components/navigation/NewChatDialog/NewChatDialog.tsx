@@ -105,10 +105,13 @@ export default function NewChatDialog({
         </DialogHeader>
 
         <Select value={mode} onValueChange={(v) => setMode(v as ChatMode)}>
-          <SelectTrigger className={styles.trigger}>
+          <SelectTrigger className={styles["new-chat-dialog-select"]}>
             <SelectValue />
           </SelectTrigger>
-          <SelectContent position="popper" className={styles.content}>
+          <SelectContent
+            position="popper"
+            className={styles["new-chat-dialog-select__item-list"]}
+          >
             <SelectItem value="dialogue">Открыть существующий чат</SelectItem>
             <SelectItem value="group">Создать группу</SelectItem>
           </SelectContent>
@@ -117,10 +120,13 @@ export default function NewChatDialog({
         {mode === "dialogue" ? (
           <>
             <Select value={chatId || undefined} onValueChange={setChatId}>
-              <SelectTrigger className={styles.trigger}>
+              <SelectTrigger className={styles["new-chat-dialog-select"]}>
                 <SelectValue placeholder="Чат…" />
               </SelectTrigger>
-              <SelectContent position="popper" className={styles.content}>
+              <SelectContent
+                position="popper"
+                className={styles["new-chat-dialog-select__item-list"]}
+              >
                 {chats.map((chat) => (
                   <SelectItem key={chat.chatId} value={chat.chatId}>
                     {getChatDisplayLabel(chat, selfUserId)}
@@ -129,17 +135,21 @@ export default function NewChatDialog({
               </SelectContent>
             </Select>
             {chats.length === 0 ? (
-              <p className={styles.hint}>
+              <p className={styles["new-chat-dialog-hint"]}>
                 Нет чатов. Они появятся из ответа /users/getInfo.
               </p>
             ) : null}
           </>
         ) : (
-          <div className={styles.groupRoot}>
-            <p className={styles.hint}>Выбери участников группы</p>
-            <div className={styles.friendsList}>
+          <div className={styles["new-chat-dialog-group"]}>
+            <p className={styles["new-chat-dialog-hint"]}>
+              Выбери участников группы
+            </p>
+            <div className={styles["new-chat-dialog-friend-list"]}>
               {friends.length === 0 ? (
-                <p className={styles.hint}>Нет друзей для выбора</p>
+                <p className={styles["new-chat-dialog-hint"]}>
+                  Нет друзей для выбора
+                </p>
               ) : (
                 friends.map((f) => {
                   const selected = groupParticipantIds.includes(f.id)
@@ -148,10 +158,10 @@ export default function NewChatDialog({
                       key={f.id}
                       type="button"
                       className={cn(
-                        styles.friendButton,
+                        styles["friend-button"],
                         selected
-                          ? styles.friendButtonSelected
-                          : styles.friendButtonIdle
+                          ? styles["friend-button--selected"]
+                          : styles["friend-button--idle"]
                       )}
                       onClick={() => toggleGroupUser(f.id)}
                     >
@@ -162,7 +172,9 @@ export default function NewChatDialog({
                 })
               )}
             </div>
-            {groupError ? <p className={styles.error}>{groupError}</p> : null}
+            {groupError ? (
+              <p className={styles["group-error"]}>{groupError}</p>
+            ) : null}
           </div>
         )}
 

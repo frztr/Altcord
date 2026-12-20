@@ -31,12 +31,12 @@ export default function RequestsPanel({
   }
 
   return (
-    <ul className={styles.list}>
+    <ul className={styles["friend-request-list"]}>
       {users.map((u) => (
-        <li key={u.id} className={styles.row}>
-          <span className={styles.name}>{u.name}</span>
+        <li key={u.id} className={styles["friend-request"]}>
+          <span className={styles["friend-request__username"]}>{u.name}</span>
           {mode === "incoming" ? (
-            <div className={styles.actions}>
+            <div className={styles["friend-request-actions"]}>
               <Button
                 type="button"
                 size="xs"
@@ -60,7 +60,7 @@ export default function RequestsPanel({
               type="button"
               size="xs"
               variant="default"
-              className={styles.cancelButton}
+              className={styles["cancel-button"]}
               disabled={busyId === u.id}
               onClick={() => onCancel?.(u.id)}
             >

@@ -154,13 +154,17 @@ export function ChannelSidebarDialogs({
               выбери друга из списка и отправь приглашение в личный чат
             </DialogDescription>
           </DialogHeader>
-          <div className={styles.inviteList}>
+          <div className={styles["invite-list"]}>
             {inviteCandidates.length === 0 ? (
-              <p className={styles.empty}>нет друзей для приглашения</p>
+              <p className={styles["invite-list-empty-message"]}>
+                нет друзей для приглашения
+              </p>
             ) : (
               inviteCandidates.map((f) => (
-                <div key={f.id} className={styles.inviteRow}>
-                  <span className={styles.inviteName}>{f.name}</span>
+                <div key={f.id} className={styles["invite-list-item"]}>
+                  <span className={styles["invite-list-item__username"]}>
+                    {f.name}
+                  </span>
                   <Button
                     type="button"
                     size="xs"

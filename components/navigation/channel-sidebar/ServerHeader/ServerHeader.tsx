@@ -48,9 +48,9 @@ export function ChannelSidebarServerHeader({
   }, [serverActionsOpen])
 
   return (
-    <div className={styles.root}>
-      <h1 className={styles.title}>{serverName}</h1>
-      <div className={styles.actions} ref={actionsMenuRef}>
+    <div className={styles["server-header"]}>
+      <h1 className={styles["server-header__server-name"]}>{serverName}</h1>
+      <div className={styles["server-controls"]} ref={actionsMenuRef}>
         <Button
           type="button"
           size="lg"
@@ -72,23 +72,25 @@ export function ChannelSidebarServerHeader({
           </Button>
         ) : null}
         {canManageServer ? (
-          <div className={styles.menuWrap}>
+          <div className={styles["server-controls-menu-wrapper"]}>
             <button
               type="button"
-              className={styles.menuButton}
+              className={styles["server-controls-menu-button"]}
               disabled={busy}
               onClick={() => setServerActionsOpen((v) => !v)}
               aria-haspopup="menu"
               aria-expanded={serverActionsOpen}
               aria-label="Действия сервера"
             >
-              <MoreHorizontal className={styles.menuIcon} />
+              <MoreHorizontal
+                className={styles["server-controls-menu-button__icon"]}
+              />
             </button>
             {serverActionsOpen ? (
-              <div className={styles.menu}>
+              <div className={styles["server-controls-menu"]}>
                 <button
                   type="button"
-                  className={styles.menuItem}
+                  className={styles["server-controls-menu__item"]}
                   onClick={() => {
                     onRequestDeleteServer()
                     setServerActionsOpen(false)

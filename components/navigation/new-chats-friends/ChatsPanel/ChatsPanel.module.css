@@ -1,4 +1,4 @@
-.list {
+.chat-list {
     display: flex;
     flex-direction: column;
     gap: 0.125rem;
@@ -7,7 +7,7 @@
     padding: 0;
 }
 
-.button {
+.chat-button {
     display: flex;
     width: 100%;
     align-items: center;
@@ -23,21 +23,21 @@
     transition-duration: 150ms;
 }
 
-.buttonActive {
+.chat-button--active {
     background-color: var(--accent);
     color: var(--accent-foreground);
 }
 
-.buttonIdle {
+.chat-button--idle {
     color: var(--muted-foreground);
 }
 
-.buttonIdle:hover {
+.chat-button--idle:hover {
     background-color: color-mix(in oklab, var(--muted) 60%, transparent);
     color: var(--foreground);
 }
 
-.avatar {
+.chat-button__avatar {
     display: flex;
     width: 2rem;
     height: 2rem;
@@ -51,12 +51,12 @@
     color: var(--muted-foreground);
 }
 
-.body {
+.chat-info {
     min-width: 0;
     flex: 1 1 0%;
 }
 
-.label {
+.chat-info__name {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -64,7 +64,7 @@
     font-weight: 500;
 }
 
-.subtitle {
+.chat-info__subtitle {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -74,7 +74,7 @@
     color: var(--muted-foreground);
 }
 
-.badge {
+.chat-info__badge {
     flex-shrink: 0;
     border-radius: 9999px;
     background-color: #ed4245;
@@ -84,7 +84,7 @@
     color: #fff;
 }
 
-.groupIcon {
+.chat-info__group-icon {
     width: 0.875rem;
     height: 0.875rem;
     flex-shrink: 0;

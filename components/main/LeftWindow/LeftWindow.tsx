@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react"
 import UserPanel from "@/components/layout/UserPanel/UserPanel"
 import ChannelSidebar from "@/components/navigation/ChannelSidebar/ChannelSidebar"
 import NewChatsFriends from "@/components/navigation/NewChatsFriends/NewChatsFriends"
-import ServerRail from "@/components/navigation/ServerRail/ServerRail"
+import AppMenu from "@/components/navigation/AppMenu/AppMenu"
 import CreateServerDialog from "@/components/server/CreateServerDialog/CreateServerDialog"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useChatInboxStore } from "@/hooks/chat/chat-inbox-state"
@@ -130,7 +130,7 @@ export default function LeftWindow() {
 
   return (
     <section className={styles["left-window"]}>
-      <ServerRail
+      <AppMenu
         servers={serverItems}
         selectedServerId={selectedServerId}
         activeServerIds={activeServerIds}

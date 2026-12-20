@@ -53,14 +53,12 @@ export function ChannelGroup({
 }: ChannelGroupProps) {
   return (
     <section>
-      <p className={styles.title}>
+      <p className={styles["channel-group__title"]}>
         {icon}
         {title}
       </p>
-      <div className={styles.list}>
-        {items.length === 0 && showEmptyPlaceholder ? (
-          <p className={styles.empty}></p>
-        ) : items.length > 0 ? (
+      <div className={styles["group-channel-list"]}>
+        {items.length > 0 ? (
           items.map((ch) => {
             const active = ch.id === selectedId
             const unreadCount =
@@ -93,24 +91,32 @@ export function ChannelGroup({
                   )
                 : []
             return (
-              <div key={ch.id} className={styles.item}>
-                <div className={styles.row}>
+              <div key={ch.id} className={styles["channel"]}>
+                <div className={styles["channel-info"]}>
                   <Button
                     type="button"
                     variant={active ? "secondary" : "ghost"}
-                    className={styles.channelButton}
+                    className={styles["channel-button"]}
                     disabled={busy}
                     onClick={() => onSelect(ch)}
                   >
                     {ch.name}
                     {ch.kind === "voice" &&
                     activeVoiceChannelIds?.has(chKey) ? (
-                      <span className={styles.voiceActiveIcon}>
-                        <Volume2 className={styles.voiceActiveIconSvg} />
+                      <span
+                        className={
+                          styles["voicechannel-not-empty-icon-wrapper"]
+                        }
+                      >
+                        <Volume2
+                          className={
+                            styles["voicechannel-not-empty-icon-wrapper__icon"]
+                          }
+                        />
                       </span>
                     ) : null}
                     {ch.kind === "text" && unreadCount > 0 ? (
-                      <span className={styles.unreadBadge}>
+                      <span className={styles["channel-unread-message-badge"]}>
                         {unreadCount > 99 ? "99+" : unreadCount}
                       </span>
                     ) : null}
@@ -120,18 +126,20 @@ export function ChannelGroup({
                       type="button"
                       variant="ghost"
                       size="icon-xs"
-                      className={styles.deleteButton}
+                      className={styles["delete-channel-button"]}
                       disabled={busy}
                       aria-label={`Удалить ${ch.name}`}
                       onClick={() => onDelete(ch)}
                     >
-                      <Trash2 className={styles.deleteIcon} />
+                      <Trash2
+                        className={styles["delete-channel-button__icon"]}
+                      />
                     </Button>
                   ) : null}
                 </div>
                 {voiceParticipants.length > 0 ? (
                   <ul
-                    className={styles.participants}
+                    className={styles["voicechannel-participant-list"]}
                     aria-label={`Участники канала ${ch.name}`}
                   >
                     {voiceParticipants.map((m) => {
@@ -139,24 +147,50 @@ export function ChannelGroup({
                         m.displayName.trim().slice(0, 2).toUpperCase() || "??"
                       return (
                         <li key={m.id}>
-                          <div className={cn(styles.participantRow)}>
-                            <span className={cn(styles.participantAvatar)}>
+                          <div
+                            className={cn(styles["voicechannel-participant"])}
+                          >
+                            <span
+                              className={cn(
+                                styles["voicechannel-participant__avatar"]
+                              )}
+                            >
                               {initials}
                             </span>
-                            <span className={styles.participantBody}>
-                              <span className={styles.participantNames}>
-                                <span className={styles.participantName}>
+                            <span
+                              className={
+                                styles["voicechannel-participant-info-wrapper"]
+                              }
+                            >
+                              <span
+                                className={
+                                  styles["voicechannel-participant-info"]
+                                }
+                              >
+                                <span
+                                  className={
+                                    styles["voicechannel-participant__name"]
+                                  }
+                                >
                                   {m.displayName}
                                 </span>
                                 {m.subtitle ? (
-                                  <span className={styles.participantSubtitle}>
+                                  <span
+                                    className={
+                                      styles[
+                                        "voicechannel-participant__subtitle"
+                                      ]
+                                    }
+                                  >
                                     {m.subtitle}
                                   </span>
                                 ) : null}
                               </span>
                               {m.micMuted || m.deafened ? (
                                 <span
-                                  className={styles.participantStatus}
+                                  className={
+                                    styles["voicechannel-participant-status"]
+                                  }
                                   aria-label={
                                     [
                                       m.micMuted && !m.deafened
@@ -170,13 +204,21 @@ export function ChannelGroup({
                                 >
                                   {m.micMuted && !m.deafened ? (
                                     <MicOff
-                                      className={styles.participantStatusIcon}
+                                      className={
+                                        styles[
+                                          "voicechannel-participant-status__icon"
+                                        ]
+                                      }
                                       aria-hidden
                                     />
                                   ) : null}
                                   {m.deafened ? (
                                     <HeadphoneOff
-                                      className={styles.participantStatusIcon}
+                                      className={
+                                        styles[
+                                          "voicechannel-participant-status__icon"
+                                        ]
+                                      }
                                       aria-hidden
                                     />
                                   ) : null}

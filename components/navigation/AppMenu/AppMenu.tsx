@@ -1,13 +1,13 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { Plus, Volume2, CirclePlus } from "lucide-react"
+import { Volume2, CirclePlus } from "lucide-react"
 import { TooltipTrigger } from "@radix-ui/react-tooltip"
 import { Tooltip, TooltipContent } from "@/components/ui/Tooltip"
 import { Button } from "@/components/ui/Button"
 import Logo from "@/components/main/Logo/Logo"
 import { cn } from "@/lib/utils"
-import styles from "./ServerRail.module.css"
+import styles from "./AppMenu.module.css"
 
 type Server = {
   id: string
@@ -28,7 +28,7 @@ type ServerRailProps = {
   footer?: ReactNode
 }
 
-export default function ServerRail({
+export default function AppMenu({
   servers,
   selectedServerId,
   activeServerIds,
@@ -38,17 +38,16 @@ export default function ServerRail({
   onSelectServer,
   onBack,
   onAddServer,
-  footer,
 }: ServerRailProps) {
   const homeBadgeTotal = unreadDialogsCount + incomingFriendRequestCount
 
   return (
-    <aside className={styles.root}>
-      <div className={styles.scrollArea}>
+    <aside className={styles["app-menu"]}>
+      <div className={styles["server-menu-controls"]}>
         <button
           type="button"
           onClick={onBack}
-          className={styles.homeButton}
+          className={styles["home-button"]}
           aria-label={
             homeBadgeTotal > 0
               ? `Домой, непрочитано: ${homeBadgeTotal}`
@@ -56,25 +55,23 @@ export default function ServerRail({
           }
         >
           {homeBadgeTotal > 0 ? (
-            <span className={styles.badge}>
+            <span className={styles["badge"]}>
               {homeBadgeTotal > 99 ? "99+" : homeBadgeTotal}
             </span>
           ) : null}
           <Logo />
         </button>
 
-        <div className={styles.divider} />
-
         {onAddServer ? (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 type="button"
-                className={styles.addButton}
+                className={styles["add-server-button"]}
                 onClick={onAddServer}
                 aria-label="Создать сервер"
               >
-                <CirclePlus className={styles.addIcon} />
+                <CirclePlus className={styles["add-server-button__icon"]} />
               </Button>
             </TooltipTrigger>
             <TooltipContent side={"bottom"}>
@@ -82,8 +79,9 @@ export default function ServerRail({
             </TooltipContent>
           </Tooltip>
         ) : null}
-
-        <div className={styles.serverList}>
+      </div>
+      <div className={styles["server-list-wrapper"]}>
+        <div className={styles["server-list"]}>
           {servers.map((server) => {
             const isActive = server.id === selectedServerId
             const unreadServerCount = unreadServerCountById?.[server.id] ?? 0
@@ -94,23 +92,25 @@ export default function ServerRail({
                 type="button"
                 onClick={() => onSelectServer(server.id)}
                 className={cn(
-                  styles.serverButton,
-                  isActive ? styles.serverButtonActive : styles.serverButtonIdle
+                  styles["server-button"],
+                  isActive
+                    ? styles["server-button--active"]
+                    : styles["server-button--idle"]
                 )}
               >
                 {unreadServerCount > 0 ? (
-                  <span className={styles.serverBadge}>
+                  <span className={styles["badge"]}>
                     {unreadServerCount > 99 ? "99+" : unreadServerCount}
                   </span>
                 ) : null}
                 {server.icon ?? server.label}
                 {hasVoice ? (
                   <span
-                    className={styles.voiceIndicator}
+                    className={styles["server-voice-badge"]}
                     aria-label="На сервере кто-то в голосовом канале"
                   >
                     <Volume2
-                      className={styles.voiceIcon}
+                      className={styles["server-voice-badge__icon"]}
                       strokeWidth={2.75}
                       aria-hidden
                     />
@@ -120,10 +120,6 @@ export default function ServerRail({
             )
           })}
         </div>
-      </div>
-
-      <div className={styles.footer}>
-        {footer ? <div className={styles.footerContent}>{footer}</div> : null}
       </div>
     </aside>
   )

@@ -1,4 +1,4 @@
-.root {
+.empty-line {
     border-radius: 0.375rem;
     background-color: color-mix(in oklab, var(--muted) 40%, transparent);
     padding: 0.625rem;

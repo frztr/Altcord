@@ -1,4 +1,4 @@
-.title {
+.channel-group__title {
     margin-bottom: 0.5rem;
     display: flex;
     align-items: center;
@@ -9,31 +9,25 @@
     color: var(--muted-foreground);
 }
 
-.list {
+.group-channel-list {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
 }
 
-.empty {
-    font-size: 0.75rem;
-    line-height: 1rem;
-    color: var(--muted-foreground);
-}
-
-.item {
+.channel {
     display: flex;
     flex-direction: column;
     gap: 0;
 }
 
-.row {
+.channel-info {
     display: flex;
     align-items: center;
     gap: 0.125rem;
 }
 
-.channelButton {
+.channel-button {
     position: relative;
     display: flex;
     min-width: 0;
@@ -46,7 +40,7 @@
     white-space: nowrap;
 }
 
-.voiceActiveIcon {
+.voicechannel-not-empty-icon-wrapper {
     display: flex;
     width: 1.25rem;
     height: 1.25rem;
@@ -56,13 +50,13 @@
     background-color: transparent;
 }
 
-.voiceActiveIconSvg {
+.voicechannel-not-empty-icon-wrapper__icon {
     width: 0.75rem;
     height: 0.75rem;
     color: #34d399;
 }
 
-.unreadBadge {
+.channel-unread-message-badge {
     min-width: 1rem;
     border-radius: 9999px;
     background-color: #ed4245;
@@ -73,21 +67,21 @@
     font-weight: 600;
 }
 
-.deleteButton {
+.delete-channel-button {
     flex-shrink: 0;
     color: var(--muted-foreground);
 }
 
-.deleteButton:hover {
+.delete-channel-button:hover {
     color: var(--destructive);
 }
 
-.deleteIcon {
+.delete-channel-button__icon {
     width: 0.875rem;
     height: 0.875rem;
 }
 
-.participants {
+.voicechannel-participant-list {
     margin-top: 0.125rem;
     margin-bottom: 0.25rem;
     display: flex;
@@ -98,7 +92,7 @@
     list-style: none;
 }
 
-.participantRow {
+.voicechannel-participant {
     display: flex;
     width: 100%;
     max-width: 100%;
@@ -116,12 +110,12 @@
     transition-duration: 150ms;
 }
 
-.participantRow:hover {
+.voicechannel-participant:hover {
     background-color: color-mix(in oklab, var(--muted) 60%, transparent);
     color: var(--foreground);
 }
 
-.participantAvatar {
+.voicechannel-participant__avatar {
     display: flex;
     width: 1.75rem;
     height: 1.75rem;
@@ -135,7 +129,7 @@
     color: var(--muted-foreground);
 }
 
-.participantBody {
+.voicechannel-participant-info-wrapper {
     display: flex;
     min-width: 0;
     flex: 1 1 0%;
@@ -143,12 +137,12 @@
     gap: 0.25rem;
 }
 
-.participantNames {
+.voicechannel-participant-info {
     min-width: 0;
     flex: 1 1 0%;
 }
 
-.participantName {
+.voicechannel-participant__name {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -157,7 +151,7 @@
     color: var(--foreground);
 }
 
-.participantSubtitle {
+.voicechannel-participant__subtitle {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -166,7 +160,7 @@
     color: var(--muted-foreground);
 }
 
-.participantStatus {
+.voicechannel-participant-status {
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -174,7 +168,7 @@
     color: var(--muted-foreground);
 }
 
-.participantStatusIcon {
+.voicechannel-participant-status__icon {
     width: 0.875rem;
     height: 0.875rem;
     flex-shrink: 0;

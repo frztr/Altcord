@@ -19,7 +19,7 @@ export default function ChatsPanel({
   if (items.length === 0) return null
 
   return (
-    <ul className={styles.list}>
+    <ul className={styles["chat-list"]}>
       {items.map((item) => {
         const active = selectedChatId === item.id
         const initials = item.label.trim().slice(0, 2).toUpperCase() || "??"
@@ -28,22 +28,31 @@ export default function ChatsPanel({
             <button
               type="button"
               className={cn(
-                styles.button,
-                active ? styles.buttonActive : styles.buttonIdle
+                styles["chat-button"],
+                active
+                  ? styles["chat-button--active"]
+                  : styles["chat-button--idle"]
               )}
               onClick={() => onSelectChat(item.id)}
             >
-              <span className={cn(styles.avatar)}>{initials}</span>
-              <span className={styles.body}>
-                <span className={styles.label}>{item.label}</span>
+              <span className={cn(styles["chat-button__avatar"])}>
+                {initials}
+              </span>
+              <span className={styles["chat-info"]}>
+                <span className={styles["chat-info__name"]}>{item.label}</span>
                 {item.subtitle ? (
-                  <span className={styles.subtitle}>{item.subtitle}</span>
+                  <span className={styles["chat-info__subtitle"]}>
+                    {item.subtitle}
+                    {item.subtitle}
+                  </span>
                 ) : null}
               </span>
               {item.badge ? (
-                <span className={styles.badge}>{item.badge}</span>
+                <span className={styles["chat-info__badge"]}>{item.badge}</span>
               ) : null}
-              {item.isGroup ? <Users className={styles.groupIcon} /> : null}
+              {item.isGroup ? (
+                <Users className={styles["chat-info__group-icon"]} />
+              ) : null}
             </button>
           </li>
         )

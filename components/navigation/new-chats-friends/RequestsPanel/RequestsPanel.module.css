@@ -1,4 +1,4 @@
-.list {
+.friend-request-list {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -7,7 +7,7 @@
     padding: 0;
 }
 
-.row {
+.friend-request {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -17,7 +17,7 @@
     padding: 0.5rem;
 }
 
-.name {
+.friend-request__username {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -27,19 +27,19 @@
     font-weight: 500;
 }
 
-.actions {
+.friend-request-actions {
     display: flex;
     flex-shrink: 0;
     flex-wrap: wrap;
     gap: 0.375rem;
 }
 
-.cancelButton {
+.cancel-button {
     flex-shrink: 0;
 }
 
 @media (min-width: 960px) {
-    .row {
+    .friend-request {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;

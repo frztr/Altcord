@@ -17,27 +17,25 @@ export function ChannelSidebarAddToolbar({
   onAddVoice,
 }: AddChannelToolbarProps) {
   return (
-    <div className={styles.root}>
-      <Button
+    <div className={styles["channel-controls"]}>
+      <button
+        className={styles["channel-add-button"]}
         type="button"
-        size="xs"
-        variant="default"
         disabled={busy}
         onClick={onAddText}
       >
-        <Plus className={styles.icon} />
+        <Plus className={styles["channel-add-button__icon"]} />
         Текст
-      </Button>
-      <Button
+      </button>
+      <button
+        className={styles["channel-add-button"]}
         type="button"
-        size="xs"
-        variant="default"
         disabled={busy}
         onClick={onAddVoice}
       >
-        <Plus className={styles.icon} />
+        <Plus className={styles["channel-add-button__icon"]} />
         Голос
-      </Button>
+      </button>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-.root {
+.app-menu {
     display: flex;
     height: 100%;
     width: 4rem;
@@ -8,7 +8,7 @@
     background-color: var(--muted);
 }
 
-.scrollArea {
+.server-list-wrapper {
     display: flex;
     min-height: 0;
     flex: 1 1 0%;
@@ -19,7 +19,7 @@
     padding: 0.75rem 0.5rem;
 }
 
-.homeButton {
+.home-button {
     position: relative;
     display: flex;
     height: 2.75rem;
@@ -36,7 +36,7 @@
     transition-duration: 150ms;
 }
 
-.homeButton:hover {
+.home-button:hover {
     background-color: var(--foreground);
     color: var(--background);
 }
@@ -55,14 +55,7 @@
     color: #fff;
 }
 
-.divider {
-    margin-top: 0.25rem;
-    height: 1px;
-    width: 100%;
-    background-color: var(--border);
-}
-
-.addButton {
+.add-server-button {
     margin-top: 0.5rem;
     display: flex;
     height: 2.75rem;
@@ -79,18 +72,18 @@
     transition-duration: 150ms;
 }
 
-.addButton:hover {
+.add-server-button:hover {
     background-color: var(--foreground);
     color: var(--accent);
 }
 
-.addIcon {
+.add-server-button__icon {
     color: inherit;
     width: 1.5rem;
     height: 1.5rem;
 }
 
-.serverList {
+.server-list {
     margin-top: 0.5rem;
     display: flex;
     width: 100%;
@@ -99,7 +92,7 @@
     gap: 0.5rem;
 }
 
-.serverButton {
+.server-button {
     position: relative;
     display: flex;
     height: 2.75rem;
@@ -117,37 +110,22 @@
     transition-duration: 150ms;
 }
 
-.serverButtonActive {
+.server-button--active {
     background-color: var(--foreground);
     color: var(--accent);
 }
 
-.serverButtonIdle {
+.server-button--idle {
     background-color: var(--background);
     color: var(--foreground);
 }
 
-.serverButtonIdle:hover {
+.server-button--idle:hover {
     background-color: var(--foreground);
     color: var(--background);
 }
 
-.serverBadge {
-    position: absolute;
-    top: -0.375rem;
-    right: -0.375rem;
-    z-index: 10;
-    min-width: 1.25rem;
-    border-radius: 9999px;
-    background-color: #ed4245;
-    padding: 0.125rem 0.25rem;
-    text-align: center;
-    font-size: 10px;
-    font-weight: 600;
-    color: #fff;
-}
-
-.voiceIndicator {
+.server-voice-badge {
     position: absolute;
     right: -0.125rem;
     bottom: -0.125rem;
@@ -164,22 +142,15 @@
     box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1), 0 0 0 2px var(--muted);
 }
 
-.voiceIcon {
+.server-voice-badge__icon {
     width: 0.625rem;
     height: 0.625rem;
     flex-shrink: 0;
 }
 
-.footer {
+.server-menu-controls {
     display: flex;
-    flex-shrink: 0;
     flex-direction: column;
-    align-items: center;
     gap: 0.5rem;
-    border-top: 1px solid var(--border);
-}
-
-.footerContent {
-    display: flex;
-    justify-content: center;
+    padding: 0.5rem;
 }

@@ -2,9 +2,6 @@
 
 import { useMemo, useState } from "react"
 
-import NewChatDialog from "../NewChatDialog/NewChatDialog"
-import type { SidebarItem } from "../SidebarList/SidebarList"
-import ChatsPanel from "../new-chats-friends/ChatsPanel/ChatsPanel"
 import { Button } from "@/components/ui/Button"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 import { useChatInboxStore } from "@/hooks/chat/chat-inbox-state"
@@ -13,6 +10,9 @@ import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
 import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
 import { readStoredMessages } from "@/components/main/right-window/message-storage"
 import { Users, MessageSquare } from "lucide-react"
+import NewChatDialog from "../NewChatDialog/NewChatDialog"
+import type { SidebarItem } from "../SidebarList/SidebarList"
+import ChatsPanel from "../new-chats-friends/ChatsPanel/ChatsPanel"
 import styles from "./NewChatsFriends.module.css"
 
 export default function NewChatsFriends() {
@@ -72,12 +72,12 @@ export default function NewChatsFriends() {
   }, [chats, previewByChatId, selfUserId, unreadByChatId])
 
   return (
-    <div className={styles.root}>
-      <div className={styles.header}>
+    <div className={styles["chat-tab"]}>
+      <div className={styles["chat-tab-header"]}>
         <Button
           type="button"
           size="lg"
-          className={styles.friendsButton}
+          className={styles["open-friends-tab-button"]}
           variant={mainView === "friends" ? "secondary" : "ghost"}
           onClick={() => setSelectedDmChat(null)}
         >
@@ -87,15 +87,15 @@ export default function NewChatsFriends() {
         <Button
           type="button"
           variant="ghost"
-          className={styles.newChatButton}
+          className={styles["open-chat-button"]}
           onClick={() => setIsNewChatOpen(true)}
         >
           <MessageSquare strokeWidth={2} size={36} />
         </Button>
       </div>
 
-      <div className={styles.list}>
-        <p className={styles.sectionTitle}>Личные сообщения</p>
+      <div className={styles["chat-list"]}>
+        <p className={styles["chat-list__title"]}>Личные сообщения</p>
         {chatItems.length > 0 ? (
           <ChatsPanel
             items={chatItems}
@@ -106,7 +106,7 @@ export default function NewChatsFriends() {
             }}
           />
         ) : (
-          <p className={styles.empty}>Нет диалогов</p>
+          <p className={styles["chat-list__empty-message"]}>Нет диалогов</p>
         )}
       </div>
 

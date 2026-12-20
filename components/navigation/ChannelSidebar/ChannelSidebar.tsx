@@ -24,13 +24,13 @@ import {
 } from "@/hooks/workspace/workspace-store"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
 import { useAuthStore } from "@/hooks/auth/auth-state"
-import { clearStoredMessages } from "../../main/right-window/message-storage"
 import { sendMessage } from "@/lib/api/messages"
 import { findChatWithFriendUser } from "@/lib/chat/find-chat-with-friend"
 import { canDeleteServer } from "@/lib/server-permissions"
 import { useVoiceStore } from "@/hooks/voice/voice-state"
 import { mergeActiveVoiceChannelIds } from "@/lib/voice/active-voice"
 import { notifyError, notifySuccess } from "@/lib/notify"
+import { clearStoredMessages } from "../../main/right-window/message-storage"
 import styles from "./ChannelSidebar.module.css"
 
 type ChannelSidebarProps = {
@@ -205,7 +205,7 @@ export default function ChannelSidebar({
   }
 
   return (
-    <aside className={styles.root}>
+    <aside className={styles["channel-sidebar"]}>
       <ChannelSidebarServerHeader
         serverName={serverName}
         busy={busy}
@@ -221,10 +221,10 @@ export default function ChannelSidebar({
         onAddVoice={() => setVoiceOpen(true)}
       />
 
-      <div className={styles.channels}>
+      <div className={styles["channel-group-list"]}>
         <ChannelGroup
           title="Текстовые каналы"
-          icon={<Hash className={styles.channelIcon} />}
+          icon={<Hash className={styles["channel-group__icon"]} />}
           items={textChannels}
           selectedId={selectedChannelId}
           onSelect={(ch) => setSelectedChannel(ch.id, "text")}
@@ -236,7 +236,7 @@ export default function ChannelSidebar({
         />
         <ChannelGroup
           title="Голосовые каналы"
-          icon={<Mic className={styles.channelIcon} />}
+          icon={<Mic className={styles["channel-group__icon"]} />}
           items={voiceChannels}
           selectedId={selectedChannelId}
           onSelect={(ch) => setSelectedChannel(ch.id, "voice")}
