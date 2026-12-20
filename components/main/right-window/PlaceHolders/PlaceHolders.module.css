@@ -1,0 +1,60 @@
+.section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+}
+
+.inner {
+    max-width: 28rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.alert {
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in oklab, var(--destructive) 40%, transparent);
+    background-color: color-mix(in oklab, var(--destructive) 10%, transparent);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--destructive);
+}
+
+.alertTitle {
+    font-weight: 500;
+}
+
+.alertMessage {
+    margin-top: 0.25rem;
+    overflow-wrap: break-word;
+    color: color-mix(in oklab, var(--destructive) 90%, transparent);
+}
+
+.alertHint {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--muted-foreground);
+}
+
+.code {
+    border-radius: 0.25rem;
+    background-color: var(--muted);
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+}
+
+.retryButton {
+    margin-top: 0.75rem;
+}
+
+.pickInner {
+    max-width: 28rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}

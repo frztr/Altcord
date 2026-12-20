@@ -1,0 +1,54 @@
+.new-chat-dialog-select {
+    width: 100%;
+}
+
+.new-chat-dialog-select__item-list {
+    min-width: 11rem;
+}
+
+.new-chat-dialog-hint {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--muted-foreground);
+}
+
+.new-chat-dialog-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.new-chat-dialog-friend-list {
+    max-height: 11rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow-y: auto;
+    border-radius: 0.375rem;
+    border: 1px solid var(--border);
+    padding: 0.5rem;
+}
+
+.friend-button {
+    width: 100%;
+    border-radius: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    text-align: left;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.friend-button--selected {
+    background-color: color-mix(in oklab, var(--primary) 15%, transparent);
+    color: var(--foreground);
+}
+
+.friend-button--idle:hover {
+    background-color: color-mix(in oklab, var(--accent) 40%, transparent);
+}
+
+.group-error {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--destructive);
+}

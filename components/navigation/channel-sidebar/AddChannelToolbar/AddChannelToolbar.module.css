@@ -1,0 +1,29 @@
+.channel-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem;
+}
+
+.channel-add-button {
+    display: flex;
+    flex-direction: row;
+    gap: 0.25rem;
+    background-color: var(--primary);
+    color: var(--secondary);
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.25rem;
+    transition: var(--transition-400);
+    font-size: 0.875rem;
+}
+
+.channel-add-button:hover {
+    background-color: var(--primary-300);
+}
+
+.channel-add-button__icon {
+    width: 0.75rem;
+    height: 0.75rem;
+}

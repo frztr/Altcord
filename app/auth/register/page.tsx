@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation"
 import { useAuthStore } from "@/hooks/auth/auth-state"
 
-import { AuthCard } from "@/components/auth/auth-card"
-import { AuthForm } from "@/components/auth/auth-form"
+import { AuthCard } from "@/components/auth/AuthCard/AuthCard"
+import { AuthForm } from "@/components/auth/AuthForm/AuthForm"
 import type { AuthField } from "@/app/custom/auth-type"
 import { register as registerRequest } from "@/lib/auth-service"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"

@@ -8,7 +8,7 @@ import {
   PhoneOff,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import MainMenu from "@/components/navigation/main-menu"
+import Settings from "@/components/navigation/Settings/Settings"
 import styles from './UserVoicePanel.module.css';
 import { useUserVoicePanel } from "@/components/main/UserVoicePanel/useUserVoicePanel"
 
@@ -97,7 +97,7 @@ export function UserVoicePanel() {
           <PhoneOff className={styles["user-voice-panel-button-icon"]} />
         </button>
       ) : null}
-      <MainMenu menuValue={menuValue} onMenuValueChange={handleMenuAction} />
+      <Settings menuValue={menuValue} onMenuValueChange={handleMenuAction} />
     </div>
   )
 }

@@ -1,0 +1,122 @@
+.voice-chat {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    justify-content: center;
+    position: relative;
+}
+
+.connecting-status {
+    flex-shrink: 0;
+    border-radius: 0.5rem;
+    background-color: #3f4248;
+    padding: 0.5rem 0.75rem;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: #b5bac1;
+}
+
+.screen-share-wrapper {
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: 0.5rem;
+    overflow: hidden;
+}
+
+.session-client-list-wrapper {
+    flex-shrink: 0;
+    border-top: 1px solid color-mix(in oklab, #000 15%, transparent);
+    padding: 0.5rem 0.5rem 0.25rem;
+}
+
+.session-client-list {
+    display: flex;
+    max-width: 100%;
+    justify-content: center;
+    gap: 0.5rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 0.25rem;
+}
+
+.session-client-small {
+    aspect-ratio: 16/9;
+    min-width: min(12rem, 40%);
+}
+
+.connecting-skeleton {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 0%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in oklab, #000 25%, transparent);
+    background-color: #202225;
+    padding: 2.5rem 1.5rem;
+}
+
+.connecting-skeleton__text {
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: #b5bac1;
+}
+
+.connecting-skeleton__exit-button {
+    border-radius: 0.375rem;
+    background-color: #4e5058;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: #fff;
+}
+
+.connecting-skeleton__exit-button:hover {
+    background-color: #5d6169;
+}
+
+.voice-chat-users-container {
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.voice-chat-cell {
+    display: flex;
+    min-height: 0;
+    width: calc((100% - 0.5rem * (round(up, sqrt(sibling-count())) - 1)) / round(up, sqrt(sibling-count())));
+    max-height: calc((100% - 0.5rem * (round(sqrt(sibling-count())) - 1)) / round(sqrt(sibling-count())));
+    aspect-ratio: 16/9;
+    min-width: 0;
+}
+
+.voice-chat .voice-chat-controls {
+    position: absolute;
+    width: 100%;
+    transition: var(--transition-400);
+    bottom: 0;
+    opacity: 0;
+    transform: translateY(100%);
+}
+
+.voice-chat:hover .voice-chat-controls {
+    opacity: 1;
+    transform: translateY(0);
+}

@@ -1,0 +1,31 @@
+.message-actions-toggle-menu-wrapper {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    opacity: 0;
+    transition: var(--transition-400);
+}
+
+.message-actions-toggle-menu-wrapper:hover {
+    opacity: 1;
+}
+
+.message-actions-toggle-menu__show-button {
+    height: 1.75rem;
+    min-width: 2rem;
+    border-color: transparent;
+    background-color: transparent;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    color: var(--muted-foreground);
+    box-shadow: none;
+}
+
+.message-actions-toggle-menu__show-button:hover {
+    background-color: color-mix(in oklab, var(--accent) 40%, transparent);
+    color: var(--foreground);
+}
+
+.message-actions-toggle-menu__show-button svg {
+    display: none;
+}

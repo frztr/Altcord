@@ -1,0 +1,59 @@
+.voice-chat-watch-screen-share-wrapper {
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-shrink: 0;
+    cursor: context-menu;
+}
+
+.voice-chat-screen-share-client {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    text-align: left;
+    outline: none;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+    font-weight: 600;
+    background: var(--card);
+    transition: var(--transition-400);
+}
+
+.voice-chat-screen-share-client:hover {
+    background: var(--card-400);
+}
+
+.voice-chat-screen-share-client:focus-visible {
+    box-shadow: 0 0 0 2px color-mix(in oklab, #fff 25%, transparent);
+}
+
+.voice-chat-screen-share-client__icon {
+    flex-shrink: 0;
+    color: #dbdee1;
+    width: 2.75rem;
+    height: 2.75rem;
+}
+
+.voice-chat-screen-share-client__username {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+    font-weight: 500;
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1rem;
+}

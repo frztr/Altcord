@@ -1,0 +1,32 @@
+.view-wrapper {
+    display: flex;
+    height: 100svh;
+    min-width: 0;
+    flex: 1 1 0%;
+    flex-direction: row;
+    overflow: hidden;
+    border: 0;
+    background-color: var(--card);
+    color: var(--card-foreground);
+}
+
+.back-button {
+    display: inline-flex;
+}
+
+.back-button__icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+@media (max-width: 1280px) {
+    .panelShell{
+        flex-direction: column;
+    }
+}
+
+@media (min-width: 960px) {
+    .backButton {
+        display: none;
+    }
+}

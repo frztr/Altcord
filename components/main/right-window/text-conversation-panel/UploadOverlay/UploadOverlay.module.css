@@ -1,0 +1,5 @@
+.full-screen-upload-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+}

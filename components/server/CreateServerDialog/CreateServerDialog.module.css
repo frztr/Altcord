@@ -1,0 +1,11 @@
+.create-server-dialog-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.create-server-dialog__error-message {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--destructive);
+}
