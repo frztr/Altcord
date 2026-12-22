@@ -74,13 +74,13 @@ export default function AppShell() {
       <ChatAlertsOverlay />
       <VoiceSessionProvider>
         <div
-          className={`${currentMobilePane === "left" ? styles["panel--visible"] : styles["panel--hidden"]} ${styles["left-panel"]}`}
+          className={`${currentMobilePane === "left" ? styles["panel--visible"] : null} ${styles["left-panel"]}`}
         >
           <LeftWindow />
         </div>
 
         <div
-          className={`${currentMobilePane === "right" ? styles["panel--visible"] : styles["panel--hidden"]} ${styles["right-panel"]}`}
+          className={`${currentMobilePane === "right" ? styles["panel--visible"] : null} ${styles["right-panel"]}`}
         >
           <RightWindow onMobileBack={() => setMobilePane("left")} />
         </div>

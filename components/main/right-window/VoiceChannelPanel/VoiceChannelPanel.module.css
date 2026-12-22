@@ -12,6 +12,8 @@
     min-height: 0;
     flex: 1 1 0%;
     flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .voice-channel-header {
@@ -92,6 +94,8 @@
     flex-shrink: 0;
     background: var(--card);
     height: 100%;
+    max-width: 28rem;
+    z-index: 10;
 }
 
 .voice-channel-chat-panel {
@@ -103,16 +107,6 @@
     overflow: hidden;
     border: 0;
     box-shadow: none;
-}
-
-@media (min-width: 960px) {
-    .voice-channel-chat-button__text {
-        display: inline;
-    }
-
-    .voice-channel-chat-panel {
-        border-radius: 0;
-    }
 }
 
 @media (max-width: 1280px) {
@@ -128,6 +122,11 @@
         flex: none;
         border-top-width: 0;
         border-left-width: 1px;
-        max-height: 60%;
+    }
+}
+
+@media (max-width: 720px) {
+    .voice-channel--with-chat {
+        flex-direction: column !important;
     }
 }
