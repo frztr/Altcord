@@ -13,27 +13,9 @@
     display: flex;
 }
 
-.panel--hidden {
-    display: none;
-}
-
-.left-panel {
-    width: 100%;
-}
-
 .right-panel {
     min-height: 0;
     min-width: 0;
     width: 100%;
     flex: 1 1 0%;
-}
-
-@media (min-width: 960px) {
-    .panel--hidden {
-        display: flex;
-    }
-
-    .left-panel {
-        width: auto;
-    }
 }
