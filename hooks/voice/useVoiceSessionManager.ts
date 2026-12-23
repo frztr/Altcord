@@ -12,15 +12,12 @@ import { voiceChannelConnect, voiceDisconnect } from "@/lib/api/voice"
 export function useVoiceSessionManager(): VoiceRoomSessionControllerValue {
   const voice = useVoiceRoomSessionController()
   const { disconnectRoom } = voice
-
   const token = useAuthStore((s) => s.token)
   const hasHydrated = useAuthStore((s) => s.hasHydrated)
   const clientId = useRealtimeClientStore((s) => s.clientId)
-
   const voiceConnected = useVoiceStore((s) => s.connected)
   const voiceSession = useVoiceStore((s) => s.session)
   const setVoiceSession = useVoiceStore((s) => s.setSession)
-
   const voiceMigrateGenRef = useRef(0)
 
   useEffect(() => {
@@ -54,7 +51,6 @@ export function useVoiceSessionManager(): VoiceRoomSessionControllerValue {
 
     void voiceChannelConnect(clientId, voiceChatId)
       .then((next) => {
-        // Защита от гонок (race conditions): если генерация устарела, игнорируем
         if (gen !== voiceMigrateGenRef.current) return
         if (!useVoiceStore.getState().connected) return
 

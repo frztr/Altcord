@@ -10,10 +10,10 @@ type VoiceSessionContextValue = VoiceRoomSessionControllerValue
 const VoiceSessionContext = createContext<VoiceSessionContextValue | null>(null)
 
 export function VoiceSessionProvider({ children }: { children: ReactNode }) {
-  const voice = useVoiceSessionManager()
+  const voiceSessionManager = useVoiceSessionManager()
 
   return (
-    <VoiceSessionContext.Provider value={voice}>
+    <VoiceSessionContext.Provider value={voiceSessionManager}>
       {children}
     </VoiceSessionContext.Provider>
   )

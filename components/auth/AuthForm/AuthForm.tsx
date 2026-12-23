@@ -9,6 +9,7 @@ import { useAuthForm } from "@/hooks/auth/useAuthForm"
 
 import type { AuthField } from "@/app/custom/auth-type"
 import styles from "./AuthForm.module.css"
+import { ChangeEvent, FormEvent } from "react"
 
 type AuthFormProps = {
   fields: AuthField[]
@@ -19,16 +20,44 @@ type AuthFormProps = {
   switchLinkText: string
   switchHref: string
   validate: (values: Record<string, string>) => string
-  onSubmit: (values: Record<string, string>) => Promise<{ success: boolean; message?: string }>
+  onSubmit: (
+    values: Record<string, string>
+  ) => Promise<{ success: boolean; message?: string }>
 }
 
-export function AuthForm({ fields, submitText, loadingText, initialValues, switchText,
+export function AuthForm({
+  fields,
+  submitText,
+  loadingText,
+  initialValues,
+  switchText,
   switchLinkText,
   switchHref,
   validate,
   onSubmit,
 }: AuthFormProps) {
-  const { values, isLoading, error, visiblePasswords, handleChange, togglePasswordVisibility, handleSubmit, } = useAuthForm({ initialValues, validate, onSubmit })
+  const {
+    values,
+    isLoading,
+    error,
+    visiblePasswords,
+    setValue,
+    togglePasswordVisibility,
+    submitForm,
+  } = useAuthForm({ initialValues, validate, onSubmit })
+
+  const handleInputChange = (name: string) =>
+    (event: ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
+      setValue(name, event.target.value)
+    }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    await submitForm()
+  }
+
+  const handleShowPasswordButtonClick = (field: AuthField) => () =>
+    togglePasswordVisibility(field.name)
 
   return (
     <form className={styles["auth-form"]} onSubmit={handleSubmit}>
@@ -55,9 +84,7 @@ export function AuthForm({ fields, submitText, loadingText, initialValues, switc
                 placeholder={field.placeholder}
                 autoComplete={field.autoComplete}
                 value={values[field.name] ?? ""}
-                onChange={(event) =>
-                  handleChange(field.name, event.target.value)
-                }
+                onChange={handleInputChange(field.name)}
                 className={styles["password-field"]}
               />
               {isPasswordField ? (
@@ -65,7 +92,7 @@ export function AuthForm({ fields, submitText, loadingText, initialValues, switc
                   type="button"
                   variant="default"
                   size="icon"
-                  onClick={() => togglePasswordVisibility(field.name)}
+                  onClick={handleShowPasswordButtonClick(field)}
                   aria-label={isVisible ? "Скрыть пароль" : "Показать пароль"}
                 >
                   {isVisible ? <EyeOff /> : <Eye />}

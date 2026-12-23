@@ -11,7 +11,7 @@ export type ChatAlertItem = {
   target: AlertTarget
 }
 
-type UseChatAlertState = {
+type ChatAlertState = {
   items: ChatAlertItem[]
   push: (item: Omit<ChatAlertItem, "id">, durationMs?: number) => void
   remove: (id: string) => void
@@ -24,7 +24,7 @@ function nextId(): string {
   return `ca-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-export const useChatAlertStore = create<UseChatAlertState>((set, get) => ({
+export const useChatAlertStore = create<ChatAlertState>((set, get) => ({
   items: [],
   push: (item, durationMs = 4500) => {
     const id = nextId()

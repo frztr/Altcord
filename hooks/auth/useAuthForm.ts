@@ -20,7 +20,7 @@ export function useAuthForm({
     Record<string, boolean>
   >({})
 
-  const handleChange = (name: string, value: string) => {
+  const setValue = (name: string, value: string) => {
     setValues((prev) => ({ ...prev, [name]: value }))
   }
 
@@ -28,8 +28,7 @@ export function useAuthForm({
     setVisiblePasswords((prev) => ({ ...prev, [name]: !prev[name] }))
   }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const submitForm = async () => {
     setError("")
 
     const validationError = validate(values)
@@ -56,8 +55,8 @@ export function useAuthForm({
     isLoading,
     error,
     visiblePasswords,
-    handleChange,
+    setValue,
     togglePasswordVisibility,
-    handleSubmit,
+    submitForm,
   }
 }
