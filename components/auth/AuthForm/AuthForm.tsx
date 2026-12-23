@@ -2,10 +2,10 @@
 
 import { Eye, EyeOff } from "lucide-react"
 import Link from "next/link"
-import { FormEvent, useState } from "react"
 
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
+import { useAuthForm } from "@/hooks/auth/useAuthForm"
 
 import type { AuthField } from "@/app/custom/auth-type"
 import styles from "./AuthForm.module.css"
@@ -22,47 +22,13 @@ type AuthFormProps = {
   onSubmit: (values: Record<string, string>) => Promise<{ success: boolean; message?: string }>
 }
 
-export function AuthForm({fields, submitText, loadingText, initialValues, switchText,
+export function AuthForm({ fields, submitText, loadingText, initialValues, switchText,
   switchLinkText,
   switchHref,
   validate,
   onSubmit,
 }: AuthFormProps) {
-  const [values, setValues] = useState<Record<string, string>>(initialValues)
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState("")
-  const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({})
-
-  const handleChange = (name: string, value: string) => {
-    setValues((prev) => ({ ...prev, [name]: value }))
-  }
-
-  const togglePasswordVisibility = (name: string) => {
-    setVisiblePasswords((prev) => ({ ...prev, [name]: !prev[name] }))
-  }
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setError("")
-
-    const validationError = validate(values)
-    if (validationError) {
-      setError(validationError)
-      return
-    }
-
-    setIsLoading(true)
-    try {
-      const result = await onSubmit(values)
-      if (!result.success) {
-        setError(result.message ?? "Ошибка запроса")
-      }
-    } catch {
-      setError("Ошибка сети. Попробуйте еще раз.")
-    } finally {
-      setIsLoading(false)
-    }
-  }
+  const { values, isLoading, error, visiblePasswords, handleChange, togglePasswordVisibility, handleSubmit, } = useAuthForm({ initialValues, validate, onSubmit })
 
   return (
     <form className={styles["auth-form"]} onSubmit={handleSubmit}>
