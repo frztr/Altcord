@@ -1,8 +1,8 @@
 import { useMemo } from "react"
 
 import type { ForwardOptions } from "@/app/custom/forward-option-type"
-import { useAuthStore } from "@/hooks/auth/auth-state"
-import { useWorkspaceStore } from "../workspace/workspace-store"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
+import { useWorkspaceStore } from "../workspace/useWorkspaceStore"
 
 export type { ForwardOption, ForwardOptions } from "@/app/custom/forward-option-type"
 

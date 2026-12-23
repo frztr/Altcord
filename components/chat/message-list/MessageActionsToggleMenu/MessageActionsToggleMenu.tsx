@@ -5,7 +5,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select"
-import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
 import type { UiMessage } from "../types"
 import styles from "./MessageActionsToggleMenu.module.css"
 

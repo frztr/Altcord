@@ -2,13 +2,14 @@
 
 import { Eye, EyeOff } from "lucide-react"
 import Link from "next/link"
-import { FormEvent, useState } from "react"
 
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
+import { useAuthForm } from "@/hooks/auth/useAuthForm"
 
 import type { AuthField } from "@/app/custom/auth-type"
 import styles from "./AuthForm.module.css"
+import { ChangeEvent, FormEvent } from "react"
 
 type AuthFormProps = {
   fields: AuthField[]
@@ -19,50 +20,44 @@ type AuthFormProps = {
   switchLinkText: string
   switchHref: string
   validate: (values: Record<string, string>) => string
-  onSubmit: (values: Record<string, string>) => Promise<{ success: boolean; message?: string }>
+  onSubmit: (
+    values: Record<string, string>
+  ) => Promise<{ success: boolean; message?: string }>
 }
 
-export function AuthForm({fields, submitText, loadingText, initialValues, switchText,
+export function AuthForm({
+  fields,
+  submitText,
+  loadingText,
+  initialValues,
+  switchText,
   switchLinkText,
   switchHref,
   validate,
   onSubmit,
 }: AuthFormProps) {
-  const [values, setValues] = useState<Record<string, string>>(initialValues)
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState("")
-  const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({})
+  const {
+    values,
+    isLoading,
+    error,
+    visiblePasswords,
+    setValue,
+    togglePasswordVisibility,
+    submitForm,
+  } = useAuthForm({ initialValues, validate, onSubmit })
 
-  const handleChange = (name: string, value: string) => {
-    setValues((prev) => ({ ...prev, [name]: value }))
-  }
-
-  const togglePasswordVisibility = (name: string) => {
-    setVisiblePasswords((prev) => ({ ...prev, [name]: !prev[name] }))
-  }
+  const handleInputChange = (name: string) =>
+    (event: ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
+      setValue(name, event.target.value)
+    }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setError("")
-
-    const validationError = validate(values)
-    if (validationError) {
-      setError(validationError)
-      return
-    }
-
-    setIsLoading(true)
-    try {
-      const result = await onSubmit(values)
-      if (!result.success) {
-        setError(result.message ?? "Ошибка запроса")
-      }
-    } catch {
-      setError("Ошибка сети. Попробуйте еще раз.")
-    } finally {
-      setIsLoading(false)
-    }
+    await submitForm()
   }
+
+  const handleShowPasswordButtonClick = (field: AuthField) => () =>
+    togglePasswordVisibility(field.name)
 
   return (
     <form className={styles["auth-form"]} onSubmit={handleSubmit}>
@@ -89,9 +84,7 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
                 placeholder={field.placeholder}
                 autoComplete={field.autoComplete}
                 value={values[field.name] ?? ""}
-                onChange={(event) =>
-                  handleChange(field.name, event.target.value)
-                }
+                onChange={handleInputChange(field.name)}
                 className={styles["password-field"]}
               />
               {isPasswordField ? (
@@ -99,7 +92,7 @@ export function AuthForm({fields, submitText, loadingText, initialValues, switch
                   type="button"
                   variant="default"
                   size="icon"
-                  onClick={() => togglePasswordVisibility(field.name)}
+                  onClick={handleShowPasswordButtonClick(field)}
                   aria-label={isVisible ? "Скрыть пароль" : "Показать пароль"}
                 >
                   {isVisible ? <EyeOff /> : <Eye />}

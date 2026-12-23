@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import type { LocalVideoTrack } from "livekit-client"
 
-import type { VoiceMember } from "@/hooks/voice/voice-state"
-import type { RemoteScreenShareVideo } from "@/hooks/voice/use-voice-room-session"
+import type { VoiceMember } from "@/hooks/voice/useVoiceState"
+import type { RemoteScreenShareVideo } from "@/hooks/voice/useVoiceRoomSession"
 import { VoiceChatClientCard } from "@/components/main/right-window/voice-channel-panel/VoiceChatClient/VoiceChatClientCard"
 import { VoiceCallControls } from "../VoiceCallControls/VoiceCallControls"
 import { VOICE_STRIP_TILE_CELL } from "../constants"

@@ -13,9 +13,9 @@ import {
   DialogTitle,
 } from "@/components/ui/Dialog"
 import { Input } from "@/components/ui/Input"
-import { useAuthStore } from "@/hooks/auth/auth-state"
-import { useNavStore } from "@/hooks/nav/nav-state"
-import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
+import { useNavStore } from "@/hooks/nav/useNavState"
+import { useWorkspaceStore } from "@/hooks/workspace/useWorkspaceStore"
 import {
   acceptInvite,
   cancelInvite,

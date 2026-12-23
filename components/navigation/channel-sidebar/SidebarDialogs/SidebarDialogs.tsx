@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/Dialog"
 import type { SimpleUserDto } from "@/lib/api/dto"
-import type { ChannelRow } from "@/hooks/workspace/workspace-store"
+import type { ChannelRow } from "@/hooks/workspace/useWorkspaceStore"
 import styles from "./SidebarDialogs.module.css"
 
 type SidebarDialogsProps = {

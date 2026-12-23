@@ -1,8 +1,8 @@
 "use client"
 
-import { useChatAlertStore } from "@/hooks/chat/chat-alert-state"
-import { useChatInboxStore } from "@/hooks/chat/chat-inbox-state"
-import { useNavStore } from "@/hooks/nav/nav-state"
+import { useChatAlertStore } from "@/hooks/chat/useChatAlertState"
+import { useChatInboxStore } from "@/hooks/chat/useChatInboxState"
+import { useNavStore } from "@/hooks/nav/useNavState"
 
 export default function ChatAlertsOverlay() {
   const items = useChatAlertStore((s) => s.items)

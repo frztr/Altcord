@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useState, type MouseEvent } from "react"
-import type { VoiceMember } from "@/hooks/voice/voice-state"
+import type { VoiceMember } from "@/hooks/voice/useVoiceState"
 import { cn } from "@/lib/utils"
 import { HeadphoneOff, MicOff, Monitor } from "lucide-react"
 import { VoiceConnectLoading } from "@/components/main/right-window/voice-channel-panel/VoiceConnectLoading/VoiceConnectLoading"

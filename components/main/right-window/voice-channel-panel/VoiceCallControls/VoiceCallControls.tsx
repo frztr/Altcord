@@ -8,8 +8,8 @@ import {
   PhoneOff,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useVoiceSession } from "@/hooks/voice/VoiceSessionContext"
-import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
+import { useVoiceSession } from "@/components/voice/VoiceSessionContext"
+import { useRealtimeClientStore } from "@/hooks/realtime/useClientState"
 import styles from "./VoiceCallControls.module.css"
 
 type VoiceCallControlsProps = {

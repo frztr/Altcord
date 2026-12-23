@@ -18,8 +18,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select"
-import { useAuthStore } from "@/hooks/auth/auth-state"
-import { useNavStore } from "@/hooks/nav/nav-state"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
+import { useNavStore } from "@/hooks/nav/useNavState"
 import type { SimpleChatDto, SimpleUserDto } from "@/lib/api/dto"
 import { createGroupChat } from "@/lib/api/chats"
 import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"

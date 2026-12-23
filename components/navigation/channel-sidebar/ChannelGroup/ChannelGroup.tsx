@@ -5,8 +5,8 @@ import type { ReactNode } from "react"
 
 import { Button } from "@/components/ui/Button"
 import type { ActiveVoiceClientBrief } from "@/lib/api/dto"
-import type { VoiceMember } from "@/hooks/voice/voice-state"
-import type { ChannelRow } from "@/hooks/workspace/workspace-store"
+import type { VoiceMember } from "@/hooks/voice/useVoiceState"
+import type { ChannelRow } from "@/hooks/workspace/useWorkspaceStore"
 import { cn } from "@/lib/utils"
 import styles from "./ChannelGroup.module.css"
 

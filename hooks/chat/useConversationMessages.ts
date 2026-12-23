@@ -3,18 +3,18 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import type { ReachTopMeta, UseConversationMessagesParams } from "@/app/custom/conversation-type"
 import type { UiMessage } from "@/components/chat/message-list/Chat/Chat"
 import { readStoredMessages, writeStoredMessages } from "@/components/main/right-window/message-storage"
-import { useAuthStore } from "@/hooks/auth/auth-state"
-import { useChatMessageCreated } from "@/hooks/realtime/use-chat-message-created"
-import { useChatMessageDeleted } from "@/hooks/realtime/use-chat-message-deleted"
-import { useChatInboxStore } from "@/hooks/chat/chat-inbox-state"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
+import { useChatMessageCreated } from "@/hooks/realtime/useChatMessageCreated"
+import { useChatMessageDeleted } from "@/hooks/realtime/useChatMessageDeleted"
+import { useChatInboxStore } from "@/hooks/chat/useChatInboxState"
 import { fetchMessageHistory, sendMessage } from "@/lib/api/messages"
-import { useWorkspaceStore } from "../workspace/workspace-store"
+import { useWorkspaceStore } from "../workspace/useWorkspaceStore"
 
 import {
   formatTime,
   mapHistoryMessage,
   parseMessagePayload,
-} from "@/hooks/chat/message-utils"
+} from "@/hooks/chat/useMessageUtils"
 import { fileIsAudio, fileIsImage } from "@/lib/chat/attachment-utils"
 import { notifyError } from "@/lib/notify"
 import {

@@ -2,11 +2,11 @@ import * as signalR from "@microsoft/signalr"
 
 import { getApiBaseUrl } from "@/lib/config"
 import { fetchServerInfo } from "@/lib/api/servers"
-import { useNavStore } from "@/hooks/nav/nav-state"
-import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import { useNavStore } from "@/hooks/nav/useNavState"
+import { useWorkspaceStore } from "@/hooks/workspace/useWorkspaceStore"
 import { notifySuccess } from "@/lib/notify"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
-import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
+import { useRealtimeClientStore } from "@/hooks/realtime/useClientState"
 
 import { unwrapGuid } from "./ids"
 

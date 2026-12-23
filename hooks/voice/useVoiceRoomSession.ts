@@ -23,14 +23,14 @@ import {
   readVoicePresence,
   VOICE_DEAFEN_DATA_MARK,
 } from "@/lib/voice/voice-presence"
-import type { VoiceMember, VoicePhase } from "@/hooks/voice/voice-state"
-import { useVoiceStore } from "@/hooks/voice/voice-state"
-import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
-import { useAuthStore } from "@/hooks/auth/auth-state"
+import type { VoiceMember, VoicePhase } from "@/hooks/voice/useVoiceState"
+import { useVoiceStore } from "@/hooks/voice/useVoiceState"
+import { useRealtimeClientStore } from "@/hooks/realtime/useClientState"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
 import { fetchServerInfo } from "@/lib/api/servers"
 import { voiceChannelConnect, voiceDisconnect } from "@/lib/api/voice"
-import { useNavStore } from "@/hooks/nav/nav-state"
-import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import { useNavStore } from "@/hooks/nav/useNavState"
+import { useWorkspaceStore } from "@/hooks/workspace/useWorkspaceStore"
 import { notifyError, notifyInfo } from "@/lib/notify"
 import { AudioPresets } from "livekit-client"
 import {
