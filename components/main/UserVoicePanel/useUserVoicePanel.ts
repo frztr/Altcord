@@ -1,5 +1,5 @@
 import { useNavStore } from "@/hooks/nav/useNavState"
-import { useVoiceSession } from "@/hooks/voice/VoiceSessionContext"
+import { useVoiceSession } from "@/components/voice/VoiceSessionContext"
 import { useTheme } from "next-themes"
 import { useWorkspaceStore } from "@/hooks/workspace/useWorkspaceStore"
 import { useAuthStore } from "@/hooks/auth/useAuthState"
