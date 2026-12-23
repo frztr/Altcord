@@ -15,19 +15,19 @@ import MessageInput from "@/components/chat/message-list/MessageInput/MessageInp
 import Chat, {
   type UiMessage,
 } from "@/components/chat/message-list/Chat/Chat"
-import { useConversationMessages } from "@/hooks/chat/use-conversation-messages"
-import { useForwardOptions } from "@/hooks/chat/use-forward-options"
+import { useConversationMessages } from "@/hooks/chat/useConversationMessages"
+import { useForwardOptions } from "@/hooks/chat/useForwardOptions"
 import {
   buildForwardPayloadWithAuthor,
   buildReplyPayload,
   formatTime,
-} from "@/hooks/chat/message-utils"
+} from "@/hooks/chat/useMessageUtils"
 import { sendMessage, deleteMessage } from "@/lib/api/messages"
 import { fetchServerInfo } from "@/lib/api/servers"
 import { addUserToGroup, leaveGroupChat } from "@/lib/api/chats"
-import { useNavStore } from "@/hooks/nav/nav-state"
-import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
-import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useNavStore } from "@/hooks/nav/useNavState"
+import { useWorkspaceStore } from "@/hooks/workspace/useWorkspaceStore"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
 import { cn } from "@/lib/utils"
 import { notifyError } from "@/lib/notify"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"

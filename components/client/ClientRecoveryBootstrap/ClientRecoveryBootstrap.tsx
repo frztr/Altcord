@@ -3,7 +3,7 @@
 import { useEffect } from "react"
 
 import { FullScreenLoadingOverlay } from "@/components/ui/FullScreenLoadingOverlay"
-import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
 import { useRecoverOverlayStore } from "@/lib/client/recover-overlay-store"
 import { installStaleBundleRecovery } from "@/lib/client/recover-stale-bundle"
 import { ensureRealtimeConnected } from "@/lib/realtime/signalr-client"

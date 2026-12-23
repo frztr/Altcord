@@ -1,11 +1,11 @@
-import { useNavStore } from "@/hooks/nav/nav-state"
+import { useNavStore } from "@/hooks/nav/useNavState"
 import { useVoiceSession } from "@/hooks/voice/VoiceSessionContext"
 import { useTheme } from "next-themes"
-import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
-import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useWorkspaceStore } from "@/hooks/workspace/useWorkspaceStore"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
 import { useRouter } from "next/navigation"
-import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
-import { useVoiceStore } from "@/hooks/voice/voice-state"
+import { useRealtimeClientStore } from "@/hooks/realtime/useClientState"
+import { useVoiceStore } from "@/hooks/voice/useVoiceState"
 
 export const useUserVoicePanel = () => {
   const {

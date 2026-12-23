@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/Select"
 import styles from "./ForwardDialog.module.css"
 
-import type { ForwardOptions } from "@/hooks/chat/use-forward-options"
+import type { ForwardOptions } from "@/hooks/chat/useForwardOptions"
 
 type ForwardDialogProps = {
   open: boolean

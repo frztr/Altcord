@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react"
 
-import { useAuthStore } from "@/hooks/auth/auth-state"
-import { useChatAlertStore } from "@/hooks/chat/chat-alert-state"
-import { useChatInboxStore } from "@/hooks/chat/chat-inbox-state"
-import { useNavStore } from "@/hooks/nav/nav-state"
-import { useChatMessageCreated } from "@/hooks/realtime/use-chat-message-created"
-import { useVoiceStore } from "@/hooks/voice/voice-state"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
+import { useChatAlertStore } from "@/hooks/chat/useChatAlertState"
+import { useChatInboxStore } from "@/hooks/chat/useChatInboxState"
+import { useNavStore } from "@/hooks/nav/useNavState"
+import { useChatMessageCreated } from "@/hooks/realtime/useChatMessageCreated"
+import { useVoiceStore } from "@/hooks/voice/useVoiceState"
 import { isVoiceChannelTextChatOpen } from "@/lib/chat/voice-channel-text-chat-open"
-import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import { useWorkspaceStore } from "@/hooks/workspace/useWorkspaceStore"
 import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
 import { resolveSenderDisplayName } from "@/lib/chat/resolve-sender-display-name"
 import {

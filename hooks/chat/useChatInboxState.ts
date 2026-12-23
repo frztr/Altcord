@@ -8,7 +8,7 @@ type ChatPreview = {
   author?: string
 }
 
-type ChatInboxState = {
+type UseChatInboxState = {
   unreadByChatId: Record<string, number>
   lastReadAtByChatId: Record<string, string>
   previewByChatId: Record<string, ChatPreview>
@@ -21,7 +21,7 @@ function normalizeChatId(chatId: string): string {
   return chatId.trim().toLowerCase()
 }
 
-export const useChatInboxStore = create<ChatInboxState>()(
+export const useChatInboxStore = create<UseChatInboxState>()(
   persist(
     (set) => ({
       unreadByChatId: {},

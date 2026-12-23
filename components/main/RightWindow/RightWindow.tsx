@@ -4,10 +4,10 @@ import { useEffect } from "react"
 import { ChevronLeft } from "lucide-react"
 
 import { Button } from "@/components/ui/Button"
-import { useAuthStore } from "@/hooks/auth/auth-state"
-import { useNavStore } from "@/hooks/nav/nav-state"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
+import { useNavStore } from "@/hooks/nav/useNavState"
 import { getChatDisplayLabel } from "@/lib/chat/get-chat-display-label"
-import { useWorkspaceStore } from "@/hooks/workspace/workspace-store"
+import { useWorkspaceStore } from "@/hooks/workspace/useWorkspaceStore"
 import {
   HomePlaceholder,
   PickChannelPlaceholder,

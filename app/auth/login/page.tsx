@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
 import { AuthCard } from "@/components/auth/AuthCard/AuthCard"
 import { AuthForm } from "@/components/auth/AuthForm/AuthForm"
 import type { AuthField } from "@/app/custom/auth-type"

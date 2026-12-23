@@ -1,5 +1,5 @@
 "use client"
-import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 

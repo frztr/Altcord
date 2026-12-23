@@ -1,5 +1,5 @@
 import { getApiBaseUrl } from "../config"
-import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
 import type { ApiRequestOptions, FormPayload } from "@/app/custom/api-client-type"
 
 export type { ApiRequestOptions, FormPayload, FormPayloadValue } from "@/app/custom/api-client-type"

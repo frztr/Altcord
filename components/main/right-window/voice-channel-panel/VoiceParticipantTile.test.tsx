@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 
-import type { VoiceMember } from "@/hooks/voice/voice-state"
+import type { VoiceMember } from "@/hooks/voice/useVoiceState"
 import { VoiceChatClientCard } from "@/components/main/right-window/voice-channel-panel/VoiceChatClient/VoiceChatClientCard"
 
 function member(overrides: Partial<VoiceMember> = {}): VoiceMember {

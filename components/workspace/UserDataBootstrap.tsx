@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 
-import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
 import { connectRealtime, disconnectRealtime } from "@/lib/realtime/signalr-client"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
 

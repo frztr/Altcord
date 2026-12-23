@@ -9,7 +9,7 @@ import { ChannelSidebarAddToolbar } from "@/components/navigation/channel-sideba
 import { ChannelSidebarDialogs } from "@/components/navigation/channel-sidebar/SidebarDialogs/SidebarDialogs"
 import { ChannelSidebarServerHeader } from "@/components/navigation/channel-sidebar/ServerHeader/ServerHeader"
 import CreateChannelDialog from "@/components/server/CreateChannelDialog/CreateChannelDialog"
-import { useChatInboxStore } from "@/hooks/chat/chat-inbox-state"
+import { useChatInboxStore } from "@/hooks/chat/useChatInboxState"
 import {
   createServerInviteLink,
   deleteServer,
@@ -17,17 +17,17 @@ import {
   leaveServer,
 } from "@/lib/api/servers"
 import { deleteTextChannel, deleteVoiceChannel } from "@/lib/api/channels"
-import { useNavStore } from "@/hooks/nav/nav-state"
+import { useNavStore } from "@/hooks/nav/useNavState"
 import {
   useWorkspaceStore,
   type ChannelRow,
-} from "@/hooks/workspace/workspace-store"
+} from "@/hooks/workspace/useWorkspaceStore"
 import { refreshUserWorkspace } from "@/lib/workspace-sync"
-import { useAuthStore } from "@/hooks/auth/auth-state"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
 import { sendMessage } from "@/lib/api/messages"
 import { findChatWithFriendUser } from "@/lib/chat/find-chat-with-friend"
 import { canDeleteServer } from "@/lib/server-permissions"
-import { useVoiceStore } from "@/hooks/voice/voice-state"
+import { useVoiceStore } from "@/hooks/voice/useVoiceState"
 import { mergeActiveVoiceChannelIds } from "@/lib/voice/active-voice"
 import { notifyError, notifySuccess } from "@/lib/notify"
 import { clearStoredMessages } from "../../main/right-window/message-storage"

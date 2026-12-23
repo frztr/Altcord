@@ -2,13 +2,13 @@
 
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react"
 
-import { useAuthStore } from "@/hooks/auth/auth-state"
-import { useRealtimeClientStore } from "@/hooks/realtime/client-state"
-import { useVoiceStore } from "@/hooks/voice/voice-state"
+import { useAuthStore } from "@/hooks/auth/useAuthState"
+import { useRealtimeClientStore } from "@/hooks/realtime/useClientState"
+import { useVoiceStore } from "@/hooks/voice/useVoiceState"
 import {
   useVoiceRoomSessionController,
   type VoiceRoomSessionControllerValue,
-} from "@/hooks/voice/use-voice-room-session"
+} from "@/hooks/voice/useVoiceRoomSession"
 import { voiceChannelConnect, voiceDisconnect } from "@/lib/api/voice"
 
 type VoiceSessionContextValue = VoiceRoomSessionControllerValue

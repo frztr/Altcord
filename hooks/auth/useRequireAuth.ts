@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { useAuthStore } from "./auth-state"
+import { useAuthStore } from "./useAuthState"
 
 export function useRequireAuth() {
   const router = useRouter()
