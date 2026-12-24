@@ -58,8 +58,6 @@ export const useChat = ({
   const atBottomRef = useRef(true)
   const prevAutoScrollRef = useRef(autoScrollToBottom)
   const [highlightedId, setHighlightedId] = useState<string | null>(null)
-  const [previewImageSrc, setPreviewImageSrc] = useState<string | null>(null)
-  const [previewImageFailed, setPreviewImageFailed] = useState(false)
   const orderedMessages: OrderedMessage[] = useMemo(() => {
     return messages
       .filter((message) => {
@@ -127,20 +125,6 @@ export const useChat = ({
     el.scrollTop = el.scrollTop + restoreScrollDelta
   }, [restoreScrollDelta])
 
-  useEffect(() => {
-    if (!previewImageSrc) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPreviewImageSrc(null)
-    }
-    window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
-  }, [previewImageSrc])
-
-  const handlePreviewImage = useCallback((src: string) => {
-    setPreviewImageFailed(false)
-    setPreviewImageSrc(src)
-  }, [])
-
   const handleScroll = useCallback(() => {
     const el = containerRef.current
     if (!el) return
@@ -172,13 +156,8 @@ export const useChat = ({
     highlightedId,
     containerRef,
     orderedMessages,
-    previewImageSrc,
-    previewImageFailed,
-    setPreviewImageSrc,
-    setPreviewImageFailed,
     scrollToMessage,
     handleScroll,
-    handlePreviewImage,
     onForward,
     onReply,
     onDelete,

@@ -1,0 +1,29 @@
+.message-header {
+    margin-bottom: 0.125rem;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.message__author {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+}
+
+.message__timestamp {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--muted-foreground);
+}
+
+.message--edited {
+    flex-shrink: 0;
+    font-size: 10px;
+    color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
+}

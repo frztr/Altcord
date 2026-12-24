@@ -1,0 +1,20 @@
+.invite-wrapper {
+    display: inline-block;
+    width: 100%;
+    max-width: 22rem;
+    border-radius: 0.375rem;
+    border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+    background-color: color-mix(in oklab, var(--muted) 25%, transparent);
+    padding: 0.75rem;
+}
+
+.invite-text {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+}
+
+.accept-invite-button {
+    margin-top: 0.5rem;
+}

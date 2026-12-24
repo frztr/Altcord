@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import type { ImgHTMLAttributes } from "react"
 
+import { MessageView } from "@/components/chat/message-list/MessageView/MessageView"
 import type { UiMessage } from "./types"
-import { MessageContent } from "./MessageContent/MessageContent"
 
 vi.mock("next/image", () => ({
   default: (props: ImgHTMLAttributes<HTMLImageElement>) => {
@@ -11,11 +11,14 @@ vi.mock("next/image", () => ({
   },
 }))
 
-vi.mock("./audio-attachment-player", () => ({
-  AudioAttachmentPlayer: ({ src }: { src: string }) => (
-    <div data-testid="audio-player">Аудиоплеер: {src}</div>
-  ),
-}))
+vi.mock(
+  "@/components/chat/message-list/AudioAttachmentPlayer/AudioAttachmentPlayer",
+  () => ({
+    AudioAttachmentPlayer: ({ src }: { src: string }) => (
+      <div data-testid="audio-player">Аудиоплеер: {src}</div>
+    ),
+  })
+)
 
 function message(overrides: Partial<UiMessage> = {}): UiMessage {
   return {
@@ -33,11 +36,10 @@ function renderMessageContent(overrides: Partial<UiMessage> = {}) {
   const props = {
     message: message(overrides),
     showAuthorHeader: true,
-    scrollToMessage: vi.fn(),
-    onPreviewImage: vi.fn(),
+    onReplyTagClick: vi.fn(),
   }
 
-  render(<MessageContent {...props} />)
+  render(<MessageView {...props} />)
 
   return props
 }
@@ -47,7 +49,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe("MessageContent", () => {
+describe("MessageView", () => {
   it("renders author header, time and text", () => {
     renderMessageContent()
 
@@ -65,8 +67,8 @@ describe("MessageContent", () => {
     expect(screen.getByText("переслано от Борис")).toBeInTheDocument()
   })
 
-  it("calls scroll handler when reply preview is clicked", () => {
-    const { scrollToMessage } = renderMessageContent({
+  it("calls reply tag handler when reply preview is clicked", () => {
+    const { onReplyTagClick } = renderMessageContent({
       replyToId: "message-parent",
       replyToAuthor: "Виктор",
       replyToText: "Исходное сообщение",
@@ -74,7 +76,7 @@ describe("MessageContent", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /ответ на виктор/i }))
 
-    expect(scrollToMessage).toHaveBeenCalledWith("message-parent")
+    expect(onReplyTagClick).toHaveBeenCalledTimes(1)
   })
 
   it("renders file attachment link with rounded size", () => {
@@ -111,7 +113,7 @@ describe("MessageContent", () => {
   })
 
   it("opens image preview when image attachment is clicked", () => {
-    const { onPreviewImage } = renderMessageContent({
+    renderMessageContent({
       kind: "image",
       attachments: [
         {
@@ -122,8 +124,12 @@ describe("MessageContent", () => {
       ],
     })
 
+    expect(screen.queryByAltText("preview")).not.toBeInTheDocument()
+
     fireEvent.click(screen.getByRole("button", { name: "Открыть изображение" }))
 
-    expect(onPreviewImage).toHaveBeenCalledWith("https://cdn.test/photo.png")
+    const preview = screen.getByAltText("preview")
+    expect(preview).toBeInTheDocument()
+    expect(preview).toHaveAttribute("src", "https://cdn.test/photo.png")
   })
 })

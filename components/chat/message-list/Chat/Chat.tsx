@@ -1,6 +1,5 @@
-import Image from "next/image"
-import { MessageActionsToggleMenu } from "@/components/chat/message-list/MessageActionsToggleMenu/MessageActionsToggleMenu"
-import { MessageContent } from "../MessageContent/MessageContent"
+import { MessageActionsToggleMenu } from "@/components/chat/message-list/MessageView/MessageActionsToggleMenu/MessageActionsToggleMenu"
+import { MessageView } from "@/components/chat/message-list/MessageView/MessageView"
 import styles from "./Chat.module.css"
 import { ChatProps, useChat } from "@/components/chat/message-list/Chat/useChat"
 
@@ -9,11 +8,6 @@ export default function Chat(props: ChatProps) {
     highlightedId,
     containerRef,
     orderedMessages,
-    previewImageSrc,
-    previewImageFailed,
-    handlePreviewImage,
-    setPreviewImageSrc,
-    setPreviewImageFailed,
     handleScroll,
     scrollToMessage,
     onReply,
@@ -43,11 +37,10 @@ export default function Chat(props: ChatProps) {
                     <div className={styles["message-author-avatar-space"]} />
                   )}
 
-                  <MessageContent
+                  <MessageView
                     message={message}
                     showAuthorHeader={message.showAuthorHeader}
-                    scrollToMessage={scrollToMessage}
-                    onPreviewImage={handlePreviewImage}
+                    onReplyTagClick={() => message.replyToId && scrollToMessage(message.replyToId)}
                   />
 
                   <MessageActionsToggleMenu
@@ -62,34 +55,6 @@ export default function Chat(props: ChatProps) {
           }
         )}
       </div>
-      {previewImageSrc ? (
-        <div
-          className={styles["chat-preview-overlay"]}
-          onClick={() => setPreviewImageSrc(null)}
-        >
-          {previewImageFailed ? (
-            <div
-              className={styles["chat-preview-fallback"]}
-              style={{
-                background:
-                  "radial-gradient(circle,rgba(0, 0, 0, 1) 0%, rgba(77, 77, 77, 1) 100%)",
-              }}
-              onClick={(e) => e.stopPropagation()}
-            />
-          ) : (
-            <Image
-              src={previewImageSrc}
-              alt="preview"
-              width={1200}
-              height={900}
-              unoptimized
-              onError={() => setPreviewImageFailed(true)}
-              className={styles["chat-preview-image"]}
-              onClick={(e) => e.stopPropagation()}
-            />
-          )}
-        </div>
-      ) : null}
     </div>
   )
 }
