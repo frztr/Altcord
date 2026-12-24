@@ -5,11 +5,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/Select"
-import { useAuthStore } from "@/hooks/auth/useAuthState"
-import type { UiMessage } from "../types"
+import type { UiMessage } from "../../types"
 import styles from "./MessageActionsToggleMenu.module.css"
+import {
+  useMessageActionToggleMenu
+} from "@/components/chat/message-list/MessageView/MessageActionsToggleMenu/useMessageActionsToggleMenu"
 
-type MessageActionsMenuProps = {
+export type MessageActionsMenuProps = {
   message: UiMessage
   onForward?: (message: UiMessage) => void
   onReply?: (message: UiMessage) => void
@@ -17,10 +19,9 @@ type MessageActionsMenuProps = {
 }
 
 export function MessageActionsToggleMenu({ message, onForward, onReply, onDelete }: MessageActionsMenuProps) {
-  const selfId = useAuthStore((s) => s.user?.id ?? "")
-  const canDelete =
-    Boolean(onDelete && message.fromUserId) &&
-    message.fromUserId!.trim().toLowerCase() === selfId.trim().toLowerCase()
+
+  const { canDelete } = useMessageActionToggleMenu({message, onDelete});
+
   return (
     <div className={styles["message-actions-toggle-menu-wrapper"]}>
       <Select

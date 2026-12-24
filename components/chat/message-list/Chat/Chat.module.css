@@ -28,7 +28,7 @@
     padding-right: 0.75rem;
 }
 
-.article:hover {
+.message:hover {
     background-color: color-mix(in oklab, var(--accent) 30%, transparent);
 }
 
@@ -67,29 +67,4 @@
     width: 2.25rem;
     height: 2.25rem;
     flex-shrink: 0;
-}
-
-.chat-preview-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: color-mix(in oklab, #18181b 55%, transparent);
-    padding: 1rem;
-    backdrop-filter: blur(12px);
-}
-
-.chat-preview-fallback {
-    height: 70vh;
-    width: min(90vw, 900px);
-    border-radius: 0.75rem;
-}
-
-.chat-preview-image {
-    max-height: 90vh;
-    max-width: 90vw;
-    border-radius: 0.375rem;
-    object-fit: contain;
 }

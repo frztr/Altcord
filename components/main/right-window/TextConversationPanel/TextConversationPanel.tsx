@@ -12,9 +12,7 @@ import {
 } from "react"
 
 import MessageInput from "@/components/chat/message-list/MessageInput/MessageInput"
-import Chat, {
-  type UiMessage,
-} from "@/components/chat/message-list/Chat/Chat"
+import Chat from "@/components/chat/message-list/Chat/Chat"
 import { useConversationMessages } from "@/hooks/chat/useConversationMessages"
 import { useForwardOptions } from "@/hooks/chat/useForwardOptions"
 import {
@@ -41,6 +39,7 @@ import { readStoredMessages, writeStoredMessages } from "../message-storage"
 import styles from "./TextConversationPanel.module.css"
 
 import type { ServerMemberDto, SimpleUserDto } from "@/lib/api/dto"
+import { UiMessage } from "@/app/custom/ui-message-type"
 type TextConversationPanelProps = {
   title: string
   channelId: string

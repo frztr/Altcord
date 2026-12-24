@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import type { ReachTopMeta, UseConversationMessagesParams } from "@/app/custom/conversation-type"
-import type { UiMessage } from "@/components/chat/message-list/Chat/Chat"
 import { readStoredMessages, writeStoredMessages } from "@/components/main/right-window/message-storage"
 import { useAuthStore } from "@/hooks/auth/useAuthState"
 import { useChatMessageCreated } from "@/hooks/realtime/useChatMessageCreated"
@@ -26,6 +25,7 @@ import {
 
 
 import { randomUUID } from "@/lib/random-id"
+import { UiMessage } from "@/app/custom/ui-message-type"
 
 export type { ReachTopMeta, UseConversationMessagesParams } from "@/app/custom/conversation-type"
 

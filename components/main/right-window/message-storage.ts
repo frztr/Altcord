@@ -1,4 +1,4 @@
-import type { UiMessage } from "@/components/chat/message-list/Chat/Chat"
+import { UiMessage } from "@/app/custom/ui-message-type"
 
 function messageStorageKey(channelId: string): string {
   return `altcord.messages.v1:${channelId}`

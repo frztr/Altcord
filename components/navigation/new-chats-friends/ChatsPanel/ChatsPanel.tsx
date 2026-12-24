@@ -43,7 +43,6 @@ export default function ChatsPanel({
                 {item.subtitle ? (
                   <span className={styles["chat-info__subtitle"]}>
                     {item.subtitle}
-                    {item.subtitle}
                   </span>
                 ) : null}
               </span>
