@@ -28,7 +28,7 @@
     padding-right: 0.75rem;
 }
 
-.article:hover {
+.message:hover {
     background-color: color-mix(in oklab, var(--accent) 30%, transparent);
 }
 

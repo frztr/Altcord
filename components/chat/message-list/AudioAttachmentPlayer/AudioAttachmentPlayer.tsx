@@ -1,8 +1,9 @@
 "use client"
 
 import { Plyr } from "plyr-react"
-import { memo, useMemo } from "react"
+import { memo } from "react"
 import styles from "./AudioAttachmentPlayer.module.css"
+import { useAudioAttachmentPlayer } from "@/components/chat/message-list/AudioAttachmentPlayer/useAudioAttachmentPlayer"
 
 type AudioAttachmentPlayerProps = {
   src: string
@@ -11,19 +12,8 @@ type AudioAttachmentPlayerProps = {
 export const AudioAttachmentPlayer = memo(function AudioAttachmentPlayer({
   src,
 }: AudioAttachmentPlayerProps) {
-  const source = useMemo(
-    () => ({
-      type: "audio" as const,
-      sources: [{ src }],
-    }),
-    [src],
-  )
-  const options = useMemo(
-    () => ({
-      controls: ["play", "progress", "current-time", "duration", "mute", "volume"],
-    }),
-    [],
-  )
+
+  const { source, options } = useAudioAttachmentPlayer(src);
 
   return (
     <div className={styles["audio-attachment-wrapper"]}>

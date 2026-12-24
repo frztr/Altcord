@@ -1,5 +1,5 @@
-import type { UiMessage } from "@/components/chat/message-list/Chat/Chat"
 import type { ServerMessageHistoryItem } from "@/lib/api/messages"
+import { UiMessage } from "@/app/custom/ui-message-type"
 
 export function formatTime(d: Date): string {
   const clock = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
